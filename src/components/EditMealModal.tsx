@@ -5,6 +5,7 @@ import type { FoodEntry, FoodPer100g } from '../types/fitness';
 import { COMMON_FOODS } from '../data/commonFoods';
 import { storageService } from '../services/storageService';
 import DecimalInput from './DecimalInput';
+import { scaleEntryToWeight } from '../utils/entryScaling';
 import { findServingUnitsByName, formatServingQuantity, formatUnitCount, unitsToGrams } from '../utils/servingUnits';
 
 interface EditMealModalProps {
@@ -20,6 +21,30 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
   const [proteinG, setProteinG] = useState(String(entry.proteinG));
   const [carbsG, setCarbsG] = useState(String(entry.carbsG));
   const [fatG, setFatG] = useState(String(entry.fatG));
+  // Until a value is typed by hand, the numbers follow the weight: changing 150 g to 120 g must change the calories and macros too.
+  const [valuesEditedByHand, setValuesEditedByHand] = useState(false);
+
+  function followWeight(grams: number) {
+    if (valuesEditedByHand) return;
+    const scaled = scaleEntryToWeight(entry, grams);
+    if (!scaled) return;
+    setCalories(String(scaled.calories));
+    setProteinG(String(scaled.proteinG));
+    setCarbsG(String(scaled.carbsG));
+    setFatG(String(scaled.fatG));
+  }
+
+  function changeWeight(text: string) {
+    setWeightGrams(text);
+    followWeight(Number(text));
+  }
+
+  function changeValue(set: (v: string) => void) {
+    return (v: string) => {
+      setValuesEditedByHand(true);
+      set(v);
+    };
+  }
 
   // Units come from the food database by name, so an entry logged in grams can still be edited as "2 eggs".
   const [customFoods, setCustomFoods] = useState<FoodPer100g[]>([]);
@@ -47,13 +72,13 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
     const current = Number(weightGrams);
     const qty = Number.isFinite(current) && current > 0 ? Math.max(Math.round((current / unit.grams) * 2) / 2, 0.5) : 1;
     setUnitQtyText(String(qty));
-    setWeightGrams(String(unitsToGrams(qty, unit)));
+    changeWeight(String(unitsToGrams(qty, unit)));
   }
 
   function handleUnitQtyChange(text: string) {
     setUnitQtyText(text);
     const q = Number(text);
-    if (selectedUnit && Number.isFinite(q) && q > 0) setWeightGrams(String(unitsToGrams(q, selectedUnit)));
+    if (selectedUnit && Number.isFinite(q) && q > 0) changeWeight(String(unitsToGrams(q, selectedUnit)));
   }
 
   const originalWeight = entry.weightGrams;
@@ -66,13 +91,15 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
     currentWeight > 0 &&
     currentWeight !== originalWeight;
 
+  /** For values the user changed by hand: put them back to the weight's ratio. */
   function handleRecalculateByWeight() {
-    if (!canRecalculateByWeight || originalWeight === undefined) return;
-    const ratio = currentWeight / originalWeight;
-    setCalories(String(Math.round(entry.calories * ratio)));
-    setProteinG(String(Math.round(entry.proteinG * ratio)));
-    setCarbsG(String(Math.round(entry.carbsG * ratio)));
-    setFatG(String(Math.round(entry.fatG * ratio)));
+    const scaled = scaleEntryToWeight(entry, currentWeight);
+    if (!canRecalculateByWeight || !scaled) return;
+    setCalories(String(scaled.calories));
+    setProteinG(String(scaled.proteinG));
+    setCarbsG(String(scaled.carbsG));
+    setFatG(String(scaled.fatG));
+    setValuesEditedByHand(false);
   }
 
   function handleSave() {
@@ -173,29 +200,32 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
               <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">משקל (גר׳)</label>
               <DecimalInput
                 value={weightGrams}
-                onValueChange={setWeightGrams}
+                onValueChange={changeWeight}
                 placeholder="לא צויין"
                 className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
               />
             </div>
           )}
 
-          {canRecalculateByWeight && (
+          {canRecalculateByWeight && !valuesEditedByHand && (
+            <p className="-mt-2 text-[11px] text-zinc-600 dark:text-zinc-400">הקלוריות והמאקרו מתעדכנים לפי המשקל ({originalWeight} ← {currentWeight} גר׳).</p>
+          )}
+          {canRecalculateByWeight && valuesEditedByHand && (
             <button
               type="button"
               onClick={handleRecalculateByWeight}
               className="flex items-center justify-center gap-1.5 rounded-lg border border-lime-400/40 bg-lime-400/10 px-3 py-2 text-xs font-semibold text-lime-700 dark:text-lime-400 transition hover:border-lime-400/70 hover:bg-lime-400/20"
             >
               <Calculator className="h-3.5 w-3.5" />
-              חשב מחדש לפי יחס משקל ({originalWeight}g ← {weightGrams}g)
+              החזר את הערכים לפי יחס המשקל ({originalWeight}g ← {weightGrams}g)
             </button>
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <NumberField label="קלוריות" value={calories} onChange={setCalories} valueClassName="text-lime-700 dark:text-lime-400" />
-            <NumberField label="חלבון (גר׳)" value={proteinG} onChange={setProteinG} valueClassName="text-sky-700 dark:text-sky-400" />
-            <NumberField label="פחמימה (גר׳)" value={carbsG} onChange={setCarbsG} valueClassName="text-amber-700 dark:text-amber-400" />
-            <NumberField label="שומן (גר׳)" value={fatG} onChange={setFatG} valueClassName="text-yellow-700 dark:text-yellow-400" />
+            <NumberField label="קלוריות" value={calories} onChange={changeValue(setCalories)} valueClassName="text-lime-700 dark:text-lime-400" />
+            <NumberField label="חלבון (גר׳)" value={proteinG} onChange={changeValue(setProteinG)} valueClassName="text-sky-700 dark:text-sky-400" />
+            <NumberField label="פחמימה (גר׳)" value={carbsG} onChange={changeValue(setCarbsG)} valueClassName="text-amber-700 dark:text-amber-400" />
+            <NumberField label="שומן (גר׳)" value={fatG} onChange={changeValue(setFatG)} valueClassName="text-yellow-700 dark:text-yellow-400" />
           </div>
 
           <button type="button" onClick={handleSave} className="btn-primary">
