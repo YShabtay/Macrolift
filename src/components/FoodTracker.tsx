@@ -157,6 +157,20 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
     [selectedDate, foodLog, nutritionPlan, dayAdjustment, isDayClosed],
   );
   const isCovered = remaining.calories < 0 && !!coverage?.isCovered;
+  // What the day starts with: the week's running balance after the days before it (positive = owed). Yesterday's unspent calories are already part of it:
+  // they pay what the week was over by first (earlier days, and what the previous week left), and only what is left over is room.
+  const entering = useMemo(() => {
+    if (!isToday) return null;
+    const weekStart = getWeekStart(selectedDate);
+    const yesterday = shiftDate(selectedDate, -1);
+    if (getWeekStart(yesterday) !== weekStart) return { owedKcal: Math.round(-coverage.carryInKcal), savedYesterdayKcal: 0, beforeYesterdayKcal: 0 };
+    const adjustment = adjustmentFor(yesterday, 'day');
+    const closed = getOvershootCoverage({ foodLog, plan: nutritionPlan, adjustment, today: yesterday, todayClosed: true });
+    const ate = getEntriesForDate(foodLog, yesterday);
+    const base = getDailyTargets(nutritionPlan, adjustment, yesterday).calories;
+    const savedYesterdayKcal = ate.length > 0 ? Math.max(0, Math.round(base - sumTotals(ate).calories)) : 0;
+    return { owedKcal: closed.weekOverSoFarKcal, savedYesterdayKcal, beforeYesterdayKcal: closed.weekOverSoFarKcal + savedYesterdayKcal };
+  }, [isToday, selectedDate, coverage.carryInKcal, adjustmentFor, foodLog, nutritionPlan]);
   // A debt carried in from earlier weeks is explained on the days it is being paid and no further: once an earlier day of the week ended with the week at or under
   // its target, the debt is settled, and repeating it on the days after (when the week may be over for other reasons) only confuses.
   const carryDebtSettled = useMemo(() => {
@@ -264,6 +278,16 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
       {isCovered && coverage && (
         <p className="rounded-xl border border-lime-400/30 bg-lime-400/5 px-4 py-3 text-xs font-semibold leading-relaxed text-lime-700 dark:text-lime-400">
           מאוזן: עברת את היעד ב-{Math.abs(Math.round(remaining.calories))} קק״ל, אבל {describeCoverage(coverage)}. {isLiveDay && describeRoom(coverage)} {isToday && 'אין צורך באיזון.'}
+        </p>
+      )}
+      {entering && !coverage.isDayClosed && Math.abs(entering.owedKcal) >= 10 && (
+        <p className="-mt-2 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
+          {entering.owedKcal > 0
+            ? `נכנסת להיום עם חוב של ${entering.owedKcal.toLocaleString('he-IL')} קק״ל מהימים הקודמים, כלומר היום אפשר לאכול עד ${(targets.calories - entering.owedKcal).toLocaleString('he-IL')} קק״ל בלי להגדיל את החוב השבועי.`
+            : `נכנסת להיום עם ${Math.abs(entering.owedKcal).toLocaleString('he-IL')} קק״ל שלא אכלת בימים הקודמים: אפשר לאכול עד ${(targets.calories + Math.abs(entering.owedKcal)).toLocaleString('he-IL')} קק״ל היום בלי חריגה שבועית.`}
+          {entering.savedYesterdayKcal >= 10 &&
+            entering.beforeYesterdayKcal > entering.savedYesterdayKcal &&
+            ` אתמול חסכת ${entering.savedYesterdayKcal.toLocaleString('he-IL')} קק״ל, אבל הם כיסו חוב קודם של ${entering.beforeYesterdayKcal.toLocaleString('he-IL')} קק״ל (ימים שעברו על היעד או שבוע שעבר), ולכן נשאר ${entering.owedKcal > 0 ? `חוב של ${entering.owedKcal.toLocaleString('he-IL')}` : 'הכל מכוסה'}.`}
         </p>
       )}
       {isToday && shouldOfferRebalance(coverage) && (
