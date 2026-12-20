@@ -44,8 +44,15 @@ describe('getWeekCarryIn: what an earlier week leaves for the next one', () => {
     expect(getWeekCarryIn(params([...week('2026-09-27', 2350), ...week('2026-10-04', 2457)]), '2026-10-11')).toBe(-49);
   });
 
-  it('forgets weeks older than four', () => {
+  it('a week with nothing logged between ends the chain, however old the credit', () => {
     expect(getWeekCarryIn(params(week('2026-08-30', 2350)), '2026-10-11')).toBe(0);
+  });
+
+  it('is a running total: a credit that paid off a later debt stays settled, and does not come back as a debt when the week it came from is far behind', () => {
+    // 9/6: 350 under (a credit). 9/13: 350 over, which the credit pays off. Then three weeks exactly on target. A count of only the last four weeks would
+    // drop the credit but keep the debt it had paid, and say 350 owed.
+    const food = [...week('2026-09-06', 2350), ...week('2026-09-13', 2450), ...week('2026-09-20', 2400), ...week('2026-09-27', 2400), ...week('2026-10-04', 2400)];
+    expect(getWeekCarryIn(params(food), '2026-10-11')).toBe(0);
   });
 
   it('counts the step calories of that week in the calorie mode: they cover what was eaten over, but unspent step calories do not carry over', () => {
