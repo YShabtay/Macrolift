@@ -37,6 +37,7 @@ import BarcodeIntro from './BarcodeIntro';
 import { hasSeenBarcodeIntro, markBarcodeIntroSeen } from '../utils/barcodeIntro';
 import { copyMealEntries, findFavorite, getRecentFoods, templateToEntry } from '../utils/foodShortcuts';
 import { getDailyTargets } from '../utils/weeklyBalance';
+import { buildWeekLedger, getLedgerDayStatus, CARRY_KEY, SETTLED_TOLERANCE_KCAL, type DayLedger } from '../utils/weekLedger';
 import { COVERAGE_TOLERANCE_KCAL, describeCoverage, describeRoom, getOpenRebalanceDebtKcal, getOvershootCoverage, shouldOfferRebalance } from '../utils/overshoot';
 import BalancedRing from './BalancedRing';
 import { describeRangeShort, getCalorieRange } from '../utils/calorieRange';
@@ -96,6 +97,37 @@ interface FoodTrackerProps {
   onOpenInstallGuide: () => void;
 }
 
+const SETTLEMENT_WEEKDAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+const settlementDayName = (date: string) => `${SETTLEMENT_WEEKDAYS[parseIsoDate(date).getDay()]} ${formatDateDisplay(date)}`;
+
+/** What happened to a day's calories in the week's balance: which later day used its savings, or which savings covered its overshoot, and what is still open. */
+function DaySettlement({ day, selectedDate }: { day: DayLedger | undefined; selectedDate: string }) {
+  if (!day || (Math.abs(day.devKcal) < SETTLED_TOLERANCE_KCAL && day.settledWith.length === 0)) return null;
+  const n = (v: number) => Math.abs(Math.round(v)).toLocaleString('he-IL');
+  const over = day.devKcal > 0;
+  const parts: string[] = [];
+  for (const l of day.settledWith) {
+    const who = l.with === CARRY_KEY ? 'החוב משבוע שעבר' : settlementDayName(l.with);
+    if (over) parts.push(`${n(l.kcal)} קק״ל מהחריגה כוסו מהחיסכון של ${who}`);
+    else parts.push(l.with === CARRY_KEY ? `${n(l.kcal)} קק״ל מהחיסכון כיסו את ${who}` : `${n(l.kcal)} קק״ל מהחיסכון נוצלו ב${who}`);
+  }
+  const open = day.outstandingKcal;
+  const status =
+    Math.abs(open) <= SETTLED_TOLERANCE_KCAL
+      ? 'היום סגור בחישוב השבועי: אין עליו עודף או חיסכון פתוח.'
+      : open > 0
+        ? `נשארו ${n(open)} קק״ל חריגה פתוחה, שעדיין נספרת בשבוע.`
+        : `נשארו ${n(open)} קק״ל חיסכון פתוחים, שעדיין נספרים בשבוע.`;
+  return (
+    <div className="rounded-xl bg-lime-400/10 px-3 py-2.5">
+      <p className="text-[11px] font-semibold leading-relaxed text-lime-800 dark:text-lime-300">
+        {over ? `ב${settlementDayName(selectedDate)} עברת את היעד ב-${n(day.devKcal)} קק״ל.` : `ב${settlementDayName(selectedDate)} חסכת ${n(day.devKcal)} קק״ל מהיעד.`}
+        {parts.length > 0 && ` ${parts.join('. ')}.`} {status}
+      </p>
+    </div>
+  );
+}
+
 function shiftDate(dateStr: string, days: number): string {
   const d = parseIsoDate(dateStr);
   d.setDate(d.getDate() + days);
@@ -137,12 +169,29 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
     () => getWeeklyCalorieBudget(foodLog, nutritionPlan, adjustmentFor(selectedDate, 'week'), selectedDate, liveDate),
     [foodLog, nutritionPlan, adjustmentFor, selectedDate, liveDate],
   );
+  // The week as a ledger: each day over holds a debt and each day under holds savings until a later day uses them. A day's dot is its own colour only while
+  // something is still open on it; once the days after it have settled it, it is green. Derived from the log, so a forgotten meal added to a day updates it.
+  const weekLedger = useMemo(() => {
+    const weekStart = getWeekStart(selectedDate);
+    const weekAdjustment = adjustmentFor(selectedDate, 'week');
+    const weekEnd = shiftDate(weekStart, 6);
+    return buildWeekLedger({
+      weekStart,
+      throughDate: weekEnd < today ? weekEnd : today,
+      foodLog,
+      targetOf: (date) => getDailyTargets(nutritionPlan, weekAdjustment, date).calories,
+      isClosed: (date) => date < today || (closedFoodDays ?? []).includes(date),
+      carryInKcal: weekAdjustment?.carryInKcal ?? 0,
+    });
+  }, [selectedDate, today, foodLog, nutritionPlan, adjustmentFor, closedFoodDays]);
   const stripDay = (date: string): WeekStripDay => {
     const entries = getEntriesForDate(foodLog, date);
     if (entries.length === 0) return { kcal: null, status: 'none' };
     const kcal = Math.round(sumTotals(entries).calories);
     const target = getDailyTargets(nutritionPlan, adjustmentFor(date, 'week'), date).calories;
-    return { kcal, status: kcal > target * 1.1 ? 'over' : kcal < target * 0.9 ? 'under' : 'on-target' };
+    const own = kcal > target * 1.1 ? 'over' : kcal < target * 0.9 ? 'under' : 'on-target';
+    // A day that was on target stays green; a day that was off keeps its colour only while something of it is still open.
+    return { kcal, status: own === 'on-target' ? own : getLedgerDayStatus(weekLedger.days[date]) };
   };
   const eaten = useMemo(() => sumTotals(entriesForDate), [entriesForDate]);
   const dayAdjustment = useMemo(() => adjustmentFor(selectedDate, 'day'), [adjustmentFor, selectedDate]);
@@ -340,7 +389,7 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
         </div>
       )}
       {/* A day that is over is closed too: what it did to the week's overshoot (the offset a person made on it included) stays visible when it is opened from the calendar. */}
-      {coverage.isDayClosed && (isToday || (entriesForDate.length > 0 && coverage.closableKcal > 0)) && (
+      {coverage.isDayClosed && isToday && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-lime-400/10 px-3 py-2.5">
           <p className="text-[11px] font-semibold leading-snug text-lime-800 dark:text-lime-300">
             {(() => {
@@ -362,6 +411,8 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
           )}
         </div>
       )}
+
+      {!isToday && coverage.isDayClosed && <DaySettlement day={weekLedger.days[selectedDate]} selectedDate={selectedDate} />}
 
       <WeeklyCalorieCard budget={calorieBudget} isToday={isToday} hideCarryNote={carryDebtSettled} balanceKcal={coverage.carryInKcal !== 0 ? coverage.weekOverSoFarKcal : null} carriedOutKcal={calorieBudget.isCurrentWeek ? null : (adjustmentFor(shiftDate(calorieBudget.weekEnd, 1), 'day')?.carryInKcal ?? 0)} />
 
