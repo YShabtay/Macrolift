@@ -55,6 +55,7 @@ import { toggleSetEntry, updateSetLogEntry } from './utils/setLogs';
 import { addSavedMeal, toggleFavoriteFood } from './utils/foodShortcuts';
 import { saveStepsForDate } from './utils/stepsCalculations';
 import { requestPersistentStorage } from './utils/persistentStorage';
+import { exportBackup } from './utils/backupExport';
 import UpdatePrompt from './components/UpdatePrompt';
 import StandaloneRestorePrompt from './components/StandaloneRestorePrompt';
 import { hasSeenStandaloneWelcome, hasSeenWelcomeGuide, isStandalone, markStandaloneWelcomeSeen, markWelcomeGuideSeen } from './utils/pwaInstall';
@@ -139,6 +140,8 @@ export default function App() {
 
   // Stored data that can't be read must reach the error screen (with its reset button), not leave the boot spinner up forever.
   const [bootError, setBootError] = useState<Error | null>(null);
+  /** The last automatic save did not go through (storage full or refused): what was entered since is only in memory until it does. */
+  const [saveFailed, setSaveFailed] = useState(false);
   if (bootError) throw bootError;
 
   useEffect(() => {
@@ -188,9 +191,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Fire-and-forget: a write failure here (e.g. quota exceeded) has no direct user action
-    // to report back to, so it's swallowed - unlike the eager, awaited save in handleAddPhoto.
-    if (userId && appState) storageService.saveAppState(userId, appState).catch(() => {});
+    // Fire-and-forget, but a failure is shown: new entries are only in memory until the write goes through, so the person must know to back up.
+    if (!userId || !appState) return;
+    storageService.saveAppState(userId, appState).then(
+      () => setSaveFailed(false),
+      () => setSaveFailed(true),
+    );
   }, [userId, appState]);
 
   // Routine automatic copy of the data: a few seconds after the last change (the store itself limits how often it actually writes).
@@ -808,6 +814,14 @@ export default function App() {
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <UpdatePrompt />
+      {saveFailed && appState && (
+        <div role="alert" className="fixed inset-x-0 top-0 z-[90] flex items-center justify-center gap-3 bg-red-600 px-3 py-2 text-center text-xs font-bold text-white">
+          <span>לא ניתן לשמור את הנתונים במכשיר. מה שהוזן עכשיו עלול ללכת לאיבוד.</span>
+          <button type="button" onClick={() => void exportBackup(appState)} className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-red-700">
+            גבה עכשיו
+          </button>
+        </div>
+      )}
       {weightSyncNote && <Toast message={weightSyncNote} onDismiss={() => setWeightSyncNote(null)} />}
       <Dashboard
         appState={displayState ?? appState}

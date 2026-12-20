@@ -1,6 +1,7 @@
 import type { AppState, FoodPer100g } from '../types/fitness';
 import { safeGetJSON } from '../utils/safeStorage';
 import { syncGuestFlag } from '../utils/guestSession';
+import { deleteAppStateRecord, isAppStateDbAvailable, readAppStateRecord, writeAppStateRecord } from './appStateDb';
 
 export interface AuthUser {
   id: string;
@@ -56,6 +57,15 @@ function appStateKey(userId: string): string {
 
 class LocalStorageService implements StorageService {
   async getAppState(userId: string): Promise<AppState | null> {
+    // IndexedDB first (where the data lives now); the localStorage copy is what an older version saved, read once and moved on the next save.
+    if (isAppStateDbAvailable()) {
+      try {
+        const stored = await readAppStateRecord(userId);
+        if (stored && typeof stored === 'object') return stored as AppState;
+      } catch {
+        // Fall through to the older copy.
+      }
+    }
     try {
       return safeGetJSON<AppState | null>(appStateKey(userId), null);
     } catch {
@@ -64,14 +74,27 @@ class LocalStorageService implements StorageService {
   }
 
   async saveAppState(userId: string, state: AppState): Promise<void> {
-    // Lets QuotaExceededError (and any other write failure) propagate to the caller -
-    // callers on a path with direct user feedback (e.g. adding a progress photo) can then
-    // show a specific message instead of the write silently vanishing.
+    // IndexedDB has room for the whole state with photos; localStorage (about 5 MB) did not, and a failed write there lost new entries.
+    // The write errors propagate to the caller so it can warn the user instead of the data silently vanishing.
+    if (isAppStateDbAvailable()) {
+      try {
+        await writeAppStateRecord(userId, state);
+        try {
+          localStorage.removeItem(appStateKey(userId)); // The older copy is stale now and only takes space.
+        } catch {
+          // Nothing to do.
+        }
+        return;
+      } catch {
+        // IndexedDB refused (blocked, private mode): fall back to localStorage below.
+      }
+    }
     localStorage.setItem(appStateKey(userId), JSON.stringify(state));
   }
 
   async deleteAppState(userId: string): Promise<void> {
     localStorage.removeItem(appStateKey(userId));
+    if (isAppStateDbAvailable()) await deleteAppStateRecord(userId).catch(() => undefined);
   }
 
   async getUsers(): Promise<AuthUser[]> {

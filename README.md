@@ -129,7 +129,7 @@ Most tracking apps share the same weaknesses:
 ```mermaid
 flowchart LR
     UI["React UI<br/>(RTL, Tailwind)"] --> State["App state<br/>(single source of truth)"]
-    State --> Storage["storageService<br/>(localStorage, versioned)"]
+    State --> Storage["storageService<br/>(IndexedDB, versioned)"]
     UI --> Utils["Pure calculation modules<br/>(nutrition, volume, weekly balance, trends)"]
     UI -->|"AI requests"| Proxy["/api/gemini<br/>(Vercel serverless)"]
     Proxy -->|"server-side key"| Gemini["Gemini API"]
