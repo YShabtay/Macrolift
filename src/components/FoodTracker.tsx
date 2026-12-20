@@ -897,6 +897,8 @@ function AddFoodModal({
   const [pickedFromScan, setPickedFromScan] = useState(false);
   // The window stays open after each add, so several foods go in one visit; this is what was added so far (shown above the "done" button).
   const [addedNames, setAddedNames] = useState<string[]>([]);
+  // Raised when a food chosen from the search was added, so the search box is empty and ready for the next one.
+  const [searchClearSignal, setSearchClearSignal] = useState(0);
 
   function addAndStay(entry: Omit<FoodEntry, 'id'>) {
     onAdd(entry);
@@ -983,7 +985,10 @@ function AddFoodModal({
               meal={meal}
               date={date}
               onBack={() => setPickedFood(null)}
-              onAdd={addAndStay}
+              onAdd={(entry) => {
+                addAndStay(entry);
+                setSearchClearSignal((n) => n + 1);
+              }}
               onDone={() => setPickedFood(null)}
               prefillAmount={pickedFromScan}
             />
@@ -1012,6 +1017,7 @@ function AddFoodModal({
           </button>
 
           <FoodSearch
+            clearSignal={searchClearSignal}
             onPick={(food) => {
               setPickedFromScan(false);
               setPickedFood(food);

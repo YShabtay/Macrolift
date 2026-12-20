@@ -18,11 +18,15 @@ const QUICK_UNIT_COUNTS = [1, 2, 3];
 
 interface FoodSearchProps {
   onPick: (food: FoodPer100g) => void;
+  /** Changes each time a food picked from here was added: the box is cleared and focused so the next food can be typed at once. */
+  clearSignal?: number;
 }
 
 /** Search box over the offline database + previously AI-looked-up foods, with a Gemini fallback for anything missing. */
-export function FoodSearch({ onPick }: FoodSearchProps) {
+export function FoodSearch({ onPick, clearSignal = 0 }: FoodSearchProps) {
   const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const seenClearSignal = useRef(clearSignal);
   const [customFoods, setCustomFoods] = useState<FoodPer100g[]>([]);
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -38,6 +42,15 @@ export function FoodSearch({ onPick }: FoodSearchProps) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (clearSignal === seenClearSignal.current) return;
+    seenClearSignal.current = clearSignal;
+    setQuery('');
+    latestQueryRef.current = '';
+    setAiError(null);
+    inputRef.current?.focus();
+  }, [clearSignal]);
 
   const results = useMemo(() => searchFoods(query, [...customFoods, ...COMMON_FOODS]), [query, customFoods]);
   const normalizedQuery = normalizeFoodQuery(query);
@@ -84,6 +97,7 @@ export function FoodSearch({ onPick }: FoodSearchProps) {
       <div className="relative">
         <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
         <input
+          ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => handleQueryChange(e.target.value)}
