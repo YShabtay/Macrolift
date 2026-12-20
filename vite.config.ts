@@ -4,10 +4,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-/** The version name shown to people ("2.0"): the `version` in package.json, so it changes in one place. */
+/**
+ * The version name shown to people, from the `version` in package.json (MAJOR.MINOR.0): a big update raises the major ("3.0.0" shows "v3"), a bug-fix
+ * update raises the minor, which shows as hundredths ("2.1.0" shows "v2.01", "2.12.0" shows "v2.12").
+ */
 function appVersion(): string {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version?: string }
-  return (pkg.version ?? '0.0.0').replace(/\.0$/, '')
+  const [major = '0', minor = '0'] = (pkg.version ?? '0.0.0').split('.')
+  return Number(minor) === 0 ? major : `${major}.${minor.padStart(2, '0')}`
 }
 
 /** A short id of the build shown in the profile, so "which version is on my phone?" has an answer: the commit Vercel builds, or the local one. */
