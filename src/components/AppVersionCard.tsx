@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { checkForAppUpdate, forceAppUpdate, getBuildId, type UpdateStatus } from '../utils/appUpdate';
+import { checkForAppUpdate, forceAppUpdate, getAppVersion, getBuildId, type UpdateStatus } from '../utils/appUpdate';
 
 /** Which version this device runs, a button that asks the server if there is a newer one, and a way to update that works even when the automatic route is stuck. */
 export default function AppVersionCard() {
@@ -20,8 +20,8 @@ export default function AppVersionCard() {
     <div className="glass-card flex flex-col gap-2 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">גרסת האפליקציה</p>
-          <p className="text-[11px] tabular-nums text-zinc-500">{getBuildId()}</p>
+          <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">גרסת האפליקציה{getAppVersion() && <span dir="ltr"> v{getAppVersion()}</span>}</p>
+          <p className="text-[11px] tabular-nums text-zinc-500">מזהה בנייה: {getBuildId()}</p>
         </div>
         <button type="button" onClick={() => void check()} disabled={status === 'checking' || status === 'updating'} className="btn-secondary shrink-0 text-xs disabled:opacity-50">
           <RefreshCw className={`h-3.5 w-3.5 ${status === 'checking' || status === 'updating' ? 'animate-spin' : ''}`} />

@@ -4,3 +4,4 @@
 
 /** Short id of the commit this build was made from (set in vite.config.ts). */
 declare const __BUILD_ID__: string
+declare const __APP_VERSION__: string

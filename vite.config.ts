@@ -2,6 +2,13 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+
+/** The version name shown to people ("2.0"): the `version` in package.json, so it changes in one place. */
+function appVersion(): string {
+  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version?: string }
+  return (pkg.version ?? '0.0.0').replace(/\.0$/, '')
+}
 
 /** A short id of the build shown in the profile, so "which version is on my phone?" has an answer: the commit Vercel builds, or the local one. */
 function buildId(): string {
@@ -16,7 +23,7 @@ function buildId(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  define: { __BUILD_ID__: JSON.stringify(buildId()) },
+  define: { __BUILD_ID__: JSON.stringify(buildId()), __APP_VERSION__: JSON.stringify(appVersion()) },
   plugins: [
     react(),
     VitePWA({

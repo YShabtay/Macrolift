@@ -8,6 +8,11 @@ export function getBuildId(): string {
   return typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev';
 }
 
+/** The version name people see ("2.0"), from package.json; empty when it was not injected (tests). */
+export function getAppVersion(): string {
+  return typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '';
+}
+
 const BUNDLE_PATTERN = /assets\/index-([A-Za-z0-9_-]+)\.js/;
 
 /** The hash in the name of the main script (assets/index-HASH.js) in a piece of HTML, or null. It changes with every code change, so it identifies the version. */
