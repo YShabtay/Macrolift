@@ -61,7 +61,9 @@ describe('weekly summary agrees with the rest of the app', () => {
   });
 
   it('has no weight change without a previous week, and no weight at all for a week without weigh-ins', () => {
-    expect(summary({ weightLogs: [weigh('2026-10-05', 68.8)] }).weight).toEqual({ average: 68.8, changeKg: null });
+    expect(summary({ weightLogs: [weigh('2026-10-05', 68.8), weigh('2026-10-06', 69.0)] }).weight).toEqual({ average: 68.9, changeKg: null });
+    // A single weigh-in is not a weekly average.
+    expect(summary({ weightLogs: [weigh('2026-10-05', 68.8)] }).weight).toEqual({ average: null, changeKg: null });
     expect(summary({ weightLogs: [weigh('2026-09-28', 68.0)] }).weight.average).toBeNull();
   });
 });

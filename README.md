@@ -108,7 +108,7 @@ Most tracking apps share the same weaknesses:
 - Exercise swap, exercise videos, workout calendar, streaks and a weekly summary with week navigation. The workout counter follows a training week rather than the calendar week: it counts up to the plan's sessions a week (1/3, 2/3, 3/3) and the next workout starts it again at 1/3, and the streak is counted in 7-day blocks, so a training week that starts on a Saturday one week and a Sunday the next keeps its streak.
 
 **Progress**
-- Weight trend (weekly averages), circumference measurements, progress photos with side-by-side comparison, and an AI progress review.
+- Weight trend (weekly averages), circumference measurements, progress photos with side-by-side comparison, and an AI progress review. A week's average needs at least two weigh-ins (it is divided by however many there are); until this week has two, the last averaged week is shown with its dates, and a week with a single weigh-in is never compared.
 - A coach that interprets the trend with conservative rules instead of reacting to noise.
 - **Target weight** (optional): judged on the weekly average, with a progress bar from the starting weight, the kilos left and a rough time range (from the measured pace when the weigh-ins allow it, otherwise from the pace the goal plans). It is checked against the goal (a bulk cannot aim below the current weight), reaching it needs two weeks in a row at the target, and then the app offers to switch to maintenance instead of continuing to push the weight. It is kept in backups and given to the AI coach.
 
@@ -165,7 +165,7 @@ src/data/         Workout templates, muscle labels and the local food database
 npm test
 ```
 
-494 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
+496 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
 
 | Area | What is verified |
 | --- | --- |

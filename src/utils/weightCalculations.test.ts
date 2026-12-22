@@ -7,6 +7,7 @@ import {
   findWeightNearDate,
   formatDateDisplay,
   formatIsoDate,
+  getLatestWeekSummary,
   getWeekEnd,
   getWeekStart,
   parseIsoDate,
@@ -72,9 +73,27 @@ describe('buildWeeklySummaries', () => {
   });
 
   it('skips weeks with no logs instead of inventing them', () => {
-    const summaries = buildWeeklySummaries([log('2026-09-14', 70), log('2026-10-05', 71)]);
+    const summaries = buildWeeklySummaries([log('2026-09-14', 70), log('2026-09-15', 70), log('2026-10-05', 71), log('2026-10-06', 71)]);
     expect(summaries).toHaveLength(2);
     expect(summaries[1].deltaFromPreviousWeek).toBe(1);
+  });
+
+  it('does not treat a single weigh-in as a weekly average, neither for its own change nor as the base of the next', () => {
+    const summaries = buildWeeklySummaries([
+      log('2026-09-20', 70),
+      log('2026-09-21', 70),
+      log('2026-09-28', 75),
+      log('2026-10-04', 71),
+      log('2026-10-05', 71),
+    ]);
+    expect(summaries.map((s) => s.deltaFromPreviousWeek)).toEqual([null, null, 1]);
+  });
+
+  it('gives the latest week that has an average, and the lone weigh-in only while there is none', () => {
+    const two = [log('2026-09-20', 70), log('2026-09-21', 70.4), log('2026-09-28', 75)];
+    expect(getLatestWeekSummary(two)).toMatchObject({ weekStart: '2026-09-20', averageKg: 70.2 });
+    expect(getLatestWeekSummary([log('2026-09-28', 75)])).toMatchObject({ weekStart: '2026-09-27', daysLogged: 1 });
+    expect(getLatestWeekSummary([])).toBeNull();
   });
 
   it('returns nothing for an empty log', () => {

@@ -6,7 +6,7 @@ import { getCalorieRange } from './calorieRange';
 import type { AppState, UserMetrics } from '../types/fitness';
 import { calculateRemaining, getEntriesForDate, sumTotals } from './nutritionLog';
 import { getWorkoutWeekProgress } from './workoutStats';
-import { getLatestWeekSummary } from './weightCalculations';
+import { getLatestWeekSummary, hasWeeklyAverage } from './weightCalculations';
 import { getWeightTargetProgress } from './weightTarget';
 import { getTodaysPlanDay, isDayCompleted } from './scheduleHelpers';
 import { todayIso } from './weightCalculations';
@@ -89,7 +89,9 @@ ${remainingToday.calories < 0 ? '(המשתמש כבר חרג מהיעד הקלו
 
 ## משקל
 ${
-  weeklyWeightSummary
+  weeklyWeightSummary && !hasWeeklyAverage(weeklyWeightSummary)
+    ? `- שקילה אחרונה: ${weeklyWeightSummary.averageKg} ק"ג (אין עדיין ממוצע שבועי - נדרשות לפחות 2 שקילות באותו שבוע)`
+    : weeklyWeightSummary
     ? `- ממוצע משקל שבועי אחרון (${weeklyWeightSummary.weekStart} עד ${weeklyWeightSummary.weekEnd}): ${weeklyWeightSummary.averageKg} ק"ג, מתועד ${weeklyWeightSummary.daysLogged} ימים${
         weeklyWeightSummary.deltaFromPreviousWeek !== null
           ? `, שינוי משבוע קודם: ${weeklyWeightSummary.deltaFromPreviousWeek > 0 ? '+' : ''}${weeklyWeightSummary.deltaFromPreviousWeek} ק"ג`

@@ -1,6 +1,6 @@
 import type { AppState, Goal, GoalPhase, ProgressPhoto, WeightLog } from '../types/fitness';
 import { addDaysIso } from './dateMath';
-import { buildWeeklySummaries } from './weightCalculations';
+import { buildWeeklySummaries, hasWeeklyAverage } from './weightCalculations';
 
 export const PHASE_LABELS: Record<Goal, string> = {
   lose_weight: 'חיטוב',
@@ -76,9 +76,12 @@ export interface PhaseStats {
 export function getPhaseStats(logsInPhase: WeightLog[]): PhaseStats {
   const weeks = buildWeeklySummaries(logsInPhase);
   if (weeks.length === 0) return { weeks: 0, startAverageKg: null, endAverageKg: null, changeKg: null };
-  const start = weeks[0].averageKg;
-  const end = weeks[weeks.length - 1].averageKg;
-  return { weeks: weeks.length, startAverageKg: start, endAverageKg: end, changeKg: weeks.length > 1 ? Math.round((end - start) * 10) / 10 : null };
+  // A week with a single weigh-in is left out of the start and end (it is not an average), unless the period has nothing else.
+  const averaged = weeks.filter(hasWeeklyAverage);
+  const ends = averaged.length > 0 ? averaged : weeks;
+  const start = ends[0].averageKg;
+  const end = ends[ends.length - 1].averageKg;
+  return { weeks: weeks.length, startAverageKg: start, endAverageKg: end, changeKg: ends.length > 1 ? Math.round((end - start) * 10) / 10 : null };
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

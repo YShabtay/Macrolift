@@ -2,7 +2,7 @@ import type { AppState } from '../types/fitness';
 import { getStepsForDate } from './stepsCalculations';
 import { getDailyTargets } from './weeklyBalance';
 import { getStepMode, withStepMode } from './weeklySteps';
-import { buildWeeklySummaries } from './weightCalculations';
+import { buildWeeklySummaries, hasWeeklyAverage } from './weightCalculations';
 import { addDaysIso } from './dateMath';
 import { estimateOneRepMax, sessionVolumeKg } from './setLogs';
 import { getDoneWorkoutDates } from './streaks';
@@ -98,7 +98,7 @@ export function buildWeeklySummary(state: SummaryState, weekDate: string, today:
       : state.nutritionPlan.targetCalories;
 
   // Weight: the week's average against the previous week's average, the same numbers as the progress tab.
-  const weightWeeks = buildWeeklySummaries(state.weightLogs.filter((w) => w.date <= lastDay));
+  const weightWeeks = buildWeeklySummaries(state.weightLogs.filter((w) => w.date <= lastDay)).filter(hasWeeklyAverage);
   const thisWeek = weightWeeks.find((w) => w.weekStart === weekStart);
   const before = weightWeeks.filter((w) => w.weekStart < weekStart).pop();
   const average = thisWeek?.averageKg ?? null;

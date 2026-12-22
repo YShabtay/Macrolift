@@ -8,6 +8,8 @@ import {
   getLogForDate,
   todayIso,
   type WeeklyWeightSummary,
+  getWeekStart,
+  hasWeeklyAverage,
 } from '../utils/weightCalculations';
 import type { BulkWeightEntry } from '../utils/bulkWeightParser';
 import WeightTrendChart from './WeightTrendChart';
@@ -39,10 +41,9 @@ export default function WeightTracker({
   const today = todayIso();
   const todayLog = getLogForDate(logs, today);
   const summaries = useMemo(() => buildWeeklySummaries(logs), [logs]);
-  const currentWeek = summaries[summaries.length - 1] ?? null;
 
   if (compact) {
-    return <CompactCard todayLog={todayLog} currentWeek={currentWeek} onSave={onSave} today={today} />;
+    return <CompactCard todayLog={todayLog} summaries={summaries} onSave={onSave} today={today} />;
   }
 
   return (
@@ -58,18 +59,59 @@ export default function WeightTracker({
   );
 }
 
+/**
+ * The weekly average: this week's once it has enough weigh-ins, until then the last week that had one (with its dates), so a single morning is
+ * never presented as the week's average.
+ */
+function WeekAverage({ summaries, today, compact = false }: { summaries: WeeklyWeightSummary[]; today: string; compact?: boolean }) {
+  const weekStart = getWeekStart(today);
+  const thisWeek = summaries.find((w) => w.weekStart === weekStart);
+  const shown = [...summaries].reverse().find((w) => w.weekStart <= weekStart && hasWeeklyAverage(w));
+  if (!shown && !thisWeek) return null;
+
+  const isThisWeek = shown !== undefined && shown.weekStart === weekStart;
+  const note = isThisWeek
+    ? `מתוך ${shown.daysLogged} שקילות השבוע`
+    : thisWeek
+      ? 'השבוע יש שקילה אחת. ממוצע יחושב מהשקילה השנייה'
+      : 'השבוע עוד אין שקילות';
+
+  return (
+    <div
+      className={
+        compact
+          ? 'rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3'
+          : 'rounded-xl border border-lime-400/20 bg-lime-400/5 p-4'
+      }
+    >
+      {shown && (
+        <>
+          <p className="text-xs text-zinc-600 dark:text-zinc-500">
+            {isThisWeek ? 'ממוצע שבועי (השבוע הנוכחי)' : `ממוצע שבועי אחרון (${formatDateDisplay(shown.weekStart)} - ${formatDateDisplay(shown.weekEnd)})`}
+          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className={`${compact ? 'text-lg font-bold' : 'text-2xl font-extrabold'} text-lime-700 dark:text-lime-400`}>{shown.averageKg} ק״ג</p>
+            <TrendBadge delta={shown.deltaFromPreviousWeek} />
+          </div>
+        </>
+      )}
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{note}</p>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Compact dashboard card
 // ---------------------------------------------------------------------------
 
 function CompactCard({
   todayLog,
-  currentWeek,
+  summaries,
   onSave,
   today,
 }: {
   todayLog: WeightLog | undefined;
-  currentWeek: WeeklyWeightSummary | null;
+  summaries: WeeklyWeightSummary[];
   onSave: (date: string, weightKg: number, notes?: string) => void;
   today: string;
 }) {
@@ -98,15 +140,7 @@ function CompactCard({
               <span className="mr-1 text-sm font-normal text-zinc-600 dark:text-zinc-500">ק״ג</span>
             </p>
           </div>
-          {currentWeek && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3">
-              <p className="text-xs text-zinc-600 dark:text-zinc-500">ממוצע שבועי</p>
-              <div className="flex items-center gap-2">
-                <p className="text-lg font-bold text-lime-700 dark:text-lime-400">{currentWeek.averageKg} ק״ג</p>
-                <TrendBadge delta={currentWeek.deltaFromPreviousWeek} />
-              </div>
-            </div>
-          )}
+          <WeekAverage summaries={summaries} today={today} compact />
         </div>
       ) : (
         <div className="flex flex-1 flex-col justify-center gap-3">
@@ -140,7 +174,8 @@ function CompactCard({
 }
 
 function TrendBadge({ delta }: { delta: number | null }) {
-  if (delta === null || delta === 0) {
+  if (delta === null) return null;
+  if (delta === 0) {
     return <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-500">ללא שינוי</span>;
   }
   const isDown = delta < 0;
@@ -197,7 +232,6 @@ function FullTracker({
     setFormWeight(logForFormDate ? String(logForFormDate.weightKg) : '');
   }
 
-  const currentWeek = summaries[summaries.length - 1] ?? null;
   // One period shows all of its weeks; everything shows the last eight, like before.
   const periodSummaries = useMemo(() => (period ? buildWeeklySummaries(period.logs) : null), [period]);
   const recentWeeks = periodSummaries ?? summaries.slice(-8);
@@ -273,15 +307,7 @@ function FullTracker({
           </button>
         </div>
 
-        {currentWeek && (
-          <div className="flex items-center justify-between rounded-xl border border-lime-400/20 bg-lime-400/5 p-4">
-            <div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-500">ממוצע שבועי (השבוע הנוכחי)</p>
-              <p className="text-2xl font-extrabold text-lime-700 dark:text-lime-400">{currentWeek.averageKg} ק״ג</p>
-            </div>
-            <TrendBadge delta={currentWeek.deltaFromPreviousWeek} />
-          </div>
-        )}
+        <WeekAverage summaries={summaries} today={today} />
       </div>
 
       {(recentWeeks.length > 0 || period) && (
@@ -307,7 +333,9 @@ function FullTracker({
                       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                         {formatDateDisplay(week.weekStart)} - {formatDateDisplay(week.weekEnd)}
                       </p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{week.daysLogged} ימים נשקלו</p>
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                        {hasWeeklyAverage(week) ? `ממוצע של ${week.daysLogged} שקילות` : 'שקילה אחת - עוד לא ממוצע'}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

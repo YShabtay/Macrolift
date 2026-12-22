@@ -78,13 +78,20 @@ export function getWeekEnd(dateStr: string): string {
   return formatIsoDate(date);
 }
 
+/** A single weigh-in swings with water and salt, so it takes at least two in a week before their mean is shown and compared as that week's average. */
+export const MIN_WEIGH_INS_FOR_AVERAGE = 2;
+
+export function hasWeeklyAverage(week: { daysLogged: number }): boolean {
+  return week.daysLogged >= MIN_WEIGH_INS_FOR_AVERAGE;
+}
+
 export interface WeeklyWeightSummary {
   weekStart: string;
   weekEnd: string;
   averageKg: number;
   daysLogged: number;
   entries: WeightLog[];
-  /** averageKg minus the previous week's averageKg; null when there's no previous week to compare to. */
+  /** averageKg minus the average of the previous week that has one; null when this week or every earlier one has too few weigh-ins (see hasWeeklyAverage). */
   deltaFromPreviousWeek: number | null;
 }
 
@@ -114,16 +121,21 @@ export function buildWeeklySummaries(logs: WeightLog[]): WeeklyWeightSummary[] {
       };
     });
 
-  for (let i = 1; i < summaries.length; i++) {
-    summaries[i].deltaFromPreviousWeek =
-      Math.round((summaries[i].averageKg - summaries[i - 1].averageKg) * 10) / 10;
+  let previous: WeeklyWeightSummary | null = null;
+  for (const week of summaries) {
+    if (!hasWeeklyAverage(week)) continue;
+    if (previous) week.deltaFromPreviousWeek = Math.round((week.averageKg - previous.averageKg) * 10) / 10;
+    previous = week;
   }
 
   return summaries;
 }
 
+/** The latest week that has an average; while there is none yet, the latest week with a weigh-in (the caller can tell by hasWeeklyAverage). */
 export function getLatestWeekSummary(logs: WeightLog[]): WeeklyWeightSummary | null {
-  const summaries = buildWeeklySummaries(logs);
+  const all = buildWeeklySummaries(logs);
+  const averaged = all.filter(hasWeeklyAverage);
+  const summaries = averaged.length > 0 ? averaged : all;
   return summaries.length > 0 ? summaries[summaries.length - 1] : null;
 }
 
