@@ -2,7 +2,7 @@
   "name": "forma-app",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

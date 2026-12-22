@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { FoodEntry, WeightLog } from '../types/fitness';
 import type { AppState, UserMetrics } from '../types/fitness';
 import { calculateNutritionPlan } from './calculations';
-import { MAX_TDEE_ADJUSTMENT_KCAL, applyTdeeAdjustment, observeTdee, suggestAdjustment, type CalibrationObservation } from './calibration';
+import {
+  MAX_TDEE_ADJUSTMENT_KCAL,
+  applyTdeeAdjustment,
+  getCalibrationHold,
+  observeTdee,
+  suggestAdjustment,
+  suggestForTarget,
+  type CalibrationObservation,
+} from './calibration';
 
 const TODAY = '2026-10-29';
 
@@ -86,9 +94,9 @@ describe('observeTdee', () => {
     expect(observeTdee(foodLog, bunched, TODAY).status).toBe('collecting');
   });
 
-  it('skips days that were only partly logged, and ignores today and anything older than four weeks', () => {
+  it('skips days that were only partly logged, and ignores today and anything older than eight weeks', () => {
     const { foodLog, weightLogs } = fourWeeks(2800, 0.4);
-    const extras = [food(0, 300), food(40, 9000)]; // today (incomplete) and a day older than the window
+    const extras = [food(0, 300), food(70, 9000)]; // today (incomplete) and a day older than the window
     const o = ready(observeTdee([...foodLog, ...extras], weightLogs, TODAY));
     expect(o.loggedDays).toBe(28);
     expect(o.avgIntake).toBe(2800);
@@ -137,6 +145,46 @@ describe('suggestAdjustment', () => {
   it('never suggests more than the limit', () => {
     expect(suggestAdjustment(observation(5000, 0), 2500, 0).suggestedAdjustment).toBe(MAX_TDEE_ADJUSTMENT_KCAL);
     expect(suggestAdjustment(observation(500, 0), 2500, 0).suggestedAdjustment).toBe(-MAX_TDEE_ADJUSTMENT_KCAL);
+  });
+});
+
+describe('one sudden jump in the scale', () => {
+  it('reads as a much smaller rate over eight weeks than over the last four', () => {
+    const foodLog: FoodEntry[] = [];
+    const weightLogs: WeightLog[] = [];
+    for (let back = 56; back >= 1; back--) {
+      foodLog.push(food(back, 2700));
+      weightLogs.push(weight(back, back > 24 ? 70 : 71.6)); // flat, a 1.6 kg step three and a half weeks ago, flat again
+    }
+    const slope = ready(observeTdee(foodLog, weightLogs, TODAY)).slopeKgPerWeek;
+    expect(slope).toBeLessThan(0.3);
+    const lastFourOnly = weightLogs.filter((w) => w.date >= isoBefore(28));
+    expect(ready(observeTdee(foodLog, lastFourOnly, TODAY)).slopeKgPerWeek).toBeGreaterThan(0.2);
+    expect(slope).toBeGreaterThan(0);
+  });
+});
+
+describe('the calibration after a target change', () => {
+  const observation: CalibrationObservation = { status: 'ready', observedTdee: 2600, avgIntake: 2700, slopeKgPerWeek: 0.2, uncertaintyKcal: 0, loggedDays: 50, weighIns: 50 };
+
+  it('waits four weeks after the target was changed', () => {
+    expect(getCalibrationHold('2026-10-10', '2026-10-29')).toBe('2026-11-07');
+    expect(getCalibrationHold('2026-10-01', '2026-10-29')).toBeNull();
+    expect(getCalibrationHold(undefined, '2026-10-29')).toBeNull();
+  });
+
+  it('does not add again what the weight-trend check already added to the target', () => {
+    const s = suggestForTarget(observation, 2500, 0, 100); // the measurement says +75 above the formula, and +100 is already in
+    expect(s.suggestedAdjustment).toBe(75);
+    expect(s.change).toBe(-25);
+    expect(s.worthSuggesting).toBe(false);
+    expect(s.tdeeAdjustment).toBe(-25);
+  });
+
+  it('suggests only the missing part', () => {
+    const s = suggestForTarget({ ...observation, observedTdee: 2800 }, 2500, 0, 100);
+    expect(s.change).toBe(150);
+    expect(s.tdeeAdjustment).toBe(150);
   });
 });
 

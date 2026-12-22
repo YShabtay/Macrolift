@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import SelectMenu, { type SelectOption } from './SelectMenu';
 import type { WeightLog } from '../types/fitness';
-import { daysBetween, formatDateDisplay, todayIso } from '../utils/weightCalculations';
+import { buildWeeklySummaries, daysBetween, formatDateDisplay, getWeekStart, hasWeeklyAverage, todayIso } from '../utils/weightCalculations';
 
 interface WeightTrendChartProps {
   logs: WeightLog[];
@@ -24,6 +24,9 @@ const CHART_TYPES: SelectOption<ChartType>[] = [
   { id: 'dots', label: 'נקודות שקילה' },
   { id: 'area', label: 'שטח מוצלל' },
 ];
+
+/** A week's average on the chart; `date` is the week's Sunday. */
+type WeekPoint = ChartPoint;
 
 interface ChartPoint {
   date: string;
@@ -111,9 +114,9 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   }, [logs, range]);
 
-  const { points, ticks, yMin, yMax } = useMemo(() => {
+  const { points, weekly, ticks, yMin, yMax } = useMemo(() => {
     if (sortedLogs.length === 0) {
-      return { points: [] as ChartPoint[], ticks: [] as number[], yMin: 0, yMax: 0 };
+      return { points: [] as ChartPoint[], weekly: [] as WeekPoint[], ticks: [] as number[], yMin: 0, yMax: 0 };
     }
     const weights = sortedLogs.map((l) => l.weightKg);
     const rawMin = Math.min(...weights);
@@ -122,14 +125,23 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
     const domainMax = rawMax + 1;
     const domainRange = domainMax - domainMin || 1;
 
-    const pts: ChartPoint[] = sortedLogs.map((log, i) => ({
-      date: log.date,
-      weightKg: log.weightKg,
-      xPct: sortedLogs.length === 1 ? 50 : (i / (sortedLogs.length - 1)) * 100,
-      yPct: 100 - ((log.weightKg - domainMin) / domainRange) * 100,
-    }));
+    // Placed by date, so a gap in the weigh-ins shows as a gap in time and the weekly line lines up with the days it averages.
+    const firstDate = sortedLogs[0].date;
+    const spanDays = daysBetween(firstDate, sortedLogs[sortedLogs.length - 1].date);
+    const xOf = (date: string) => (spanDays === 0 ? 50 : (daysBetween(firstDate, date) / spanDays) * 100);
+    const yOf = (kg: number) => 100 - ((kg - domainMin) / domainRange) * 100;
+    const pts: ChartPoint[] = sortedLogs.map((log) => ({ date: log.date, weightKg: log.weightKg, xPct: xOf(log.date), yPct: yOf(log.weightKg) }));
+    // One point per week that has an average, in the middle of its weigh-ins.
+    const weekPoints: WeekPoint[] = buildWeeklySummaries(sortedLogs)
+      .filter(hasWeeklyAverage)
+      .map((w) => ({
+        date: w.weekStart,
+        weightKg: w.averageKg,
+        xPct: w.entries.reduce((sum, e) => sum + xOf(e.date), 0) / w.daysLogged,
+        yPct: yOf(w.averageKg),
+      }));
 
-    return { points: pts, ticks: buildTicks(domainMin, domainMax), yMin: domainMin, yMax: domainMax };
+    return { points: pts, weekly: weekPoints, ticks: buildTicks(domainMin, domainMax), yMin: domainMin, yMax: domainMax };
   }, [sortedLogs]);
 
   const controls = (
@@ -163,8 +175,12 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
 
   const tickYPct = (value: number) => 100 - ((value - yMin) / (yMax - yMin || 1)) * 100;
 
-  const linePath = buildSmoothPath(points);
-  const areaPath = points.length > 1 ? `${linePath} L ${points[points.length - 1].xPct},100 L ${points[0].xPct},100 Z` : '';
+  // The line follows the weekly averages, with each weigh-in as a faint dot: daily water swings are not progress. With under two averaged weeks
+  // (the "last week" range) the line goes through the weigh-ins themselves.
+  const isWeeklyLine = chartType !== 'dots' && weekly.length >= 2;
+  const line: ChartPoint[] = isWeeklyLine ? weekly : points;
+  const linePath = buildSmoothPath(line);
+  const areaPath = line.length > 1 ? `${linePath} L ${line[line.length - 1].xPct},100 L ${line[0].xPct},100 Z` : '';
 
   const showLine = chartType !== 'dots' && points.length > 1;
   const showArea = chartType === 'area' && areaPath !== '';
@@ -174,21 +190,27 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
   const clampedTooltipLeft = active ? Math.min(Math.max(active.xPct, 14), 86) : 0;
   // A single weigh-in has no line to show, so it always gets its dot.
   const highlighted = active ?? (points.length === 1 ? points[0] : null);
+  const activeWeek = active ? weekly.find((w) => w.date === getWeekStart(active.date)) : undefined;
 
   function handlePointer(e: React.PointerEvent<HTMLDivElement>) {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return;
     const ratio = (e.clientX - rect.left) / rect.width;
-    const idx = Math.round(ratio * (points.length - 1));
-    setActiveIndex(Math.min(Math.max(idx, 0), points.length - 1));
+    const target = ratio * 100;
+    let nearest = 0;
+    for (let i = 1; i < points.length; i++) if (Math.abs(points[i].xPct - target) < Math.abs(points[nearest].xPct - target)) nearest = i;
+    setActiveIndex(nearest);
   }
 
-  // x-axis date labels: first, last, and a couple evenly spaced in between (avoids clutter).
+  // x-axis date labels: the first, the last and up to three in between, never closer than a label's width.
   const labelIndices = new Set<number>([0, points.length - 1]);
-  if (points.length >= 3) labelIndices.add(Math.floor((points.length - 1) / 2));
-  if (points.length >= 5) {
-    labelIndices.add(Math.floor((points.length - 1) / 4));
-    labelIndices.add(Math.floor(((points.length - 1) * 3) / 4));
+  let lastLabelX = points[0].xPct;
+  for (const quarter of [25, 50, 75]) {
+    const i = points.findIndex((p) => p.xPct >= quarter);
+    if (i > 0 && points[i].xPct - lastLabelX >= 18 && points[points.length - 1].xPct - points[i].xPct >= 18) {
+      labelIndices.add(i);
+      lastLabelX = points[i].xPct;
+    }
   }
 
   return (
@@ -267,6 +289,15 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
               </span>
             ))}
 
+            {isWeeklyLine &&
+              points.map((p) => (
+                <div
+                  key={p.date}
+                  className="pointer-events-none absolute h-1.5 w-1.5 rounded-full bg-zinc-500/45"
+                  style={{ left: `${p.xPct}%`, top: `${p.yPct}%`, transform: 'translate(-50%, -50%)' }}
+                />
+              ))}
+
             {showAllDots &&
               points.map((p, i) => (
                 <div
@@ -293,6 +324,7 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
               >
                 <p className="font-bold text-zinc-900 dark:text-zinc-100">{active.weightKg} ק״ג</p>
                 <p className="text-zinc-600 dark:text-zinc-500">{formatDateDisplay(active.date)}</p>
+                {isWeeklyLine && activeWeek && <p className="whitespace-nowrap font-semibold text-lime-700 dark:text-lime-400">ממוצע השבוע: {activeWeek.weightKg}</p>}
               </div>
             )}
           </div>
@@ -310,6 +342,11 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
               ) : null,
             )}
           </div>
+          {isWeeklyLine && (
+            <p dir="rtl" className="mt-2 text-center text-[11px] text-zinc-600 dark:text-zinc-500">
+              הקו: ממוצע שבועי · הנקודות: שקילות יומיות
+            </p>
+          )}
         </div>
       </div>
     </div>

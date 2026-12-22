@@ -7,7 +7,8 @@ import { dayIndex, fitWeightTrend, spanDays as spanOf, weighInPoints } from './w
  *
  * A formula gives the average person's TDEE; yours can differ by roughly 10%. The weight trend shows what really happens: eating
  * `avgIntake` per day while the weight moves `slope` kg per day means the body spends avgIntake - slope x (energy per kg of the change).
- * This module measures that over the last four weeks and decides how far to move the formula towards it.
+ * This module measures that over the last eight weeks and decides how far to move the formula towards it. Four weeks was too short: one jump
+ * in the scale (a few salty days, a changed routine) read as several hundred kcal a day; over eight it settles to the real rate.
  *
  * Two honest limits. (1) The energy in a kilo of change depends on what it is made of: lost weight is mostly fat (about 7,700 kcal/kg, the
  * usual figure, which already overstates a little because the body's own spending falls as it shrinks), but gained weight is part lean tissue,
@@ -25,7 +26,9 @@ export const KCAL_PER_KG_LOST = 7700;
 export const KCAL_PER_KG_GAINED = 5500;
 const KCAL_PER_KG_LOST_SD = 800;
 const KCAL_PER_KG_GAINED_SD = 1500;
-const WINDOW_DAYS = 28;
+const WINDOW_DAYS = 56;
+/** After the target was changed, wait this long before suggesting another change, so the two checks never pull against each other. */
+export const TARGET_CHANGE_SETTLE_DAYS = 28;
 /** Food days needed: fewer and the average intake says little about a typical day. */
 export const MIN_LOGGED_DAYS = 14;
 /** Weigh-ins needed, spread over at least MIN_SPAN_DAYS: a trend from two or three readings is mostly water and salt. */
@@ -64,7 +67,7 @@ export interface CalibrationObservation {
   weighIns: number;
 }
 
-/** Looks at the four weeks before `today` (today itself is incomplete) and either measures the TDEE or reports how far from enough data the user is. */
+/** Looks at the eight weeks before `today` (today itself is incomplete) and either measures the TDEE or reports how far from enough data the user is. */
 export function observeTdee(foodLog: FoodEntry[], weightLogs: WeightLog[], today: string): CalibrationObservation | CalibrationProgress {
   const end = dayIndex(today) - 1;
   const start = end - (WINDOW_DAYS - 1);
@@ -131,6 +134,28 @@ export function suggestAdjustment(observation: CalibrationObservation, formulaTd
   const suggestedAdjustment = Math.max(-MAX_TDEE_ADJUSTMENT_KCAL, Math.min(MAX_TDEE_ADJUSTMENT_KCAL, softened));
   const change = suggestedAdjustment - currentAdjustment;
   return { suggestedAdjustment, rawGap, trust: Math.round(trust * 100) / 100, change, worthSuggesting: Math.abs(change) >= MIN_WORTH_CHANGE_KCAL };
+}
+
+/** The day calibration may speak again after a target change, or null when it already may. */
+export function getCalibrationHold(targetAdjustmentDate: string | undefined, today: string): string | null {
+  if (!targetAdjustmentDate) return null;
+  const until = dayIndex(targetAdjustmentDate) + TARGET_CHANGE_SETTLE_DAYS;
+  return dayIndex(today) < until ? isoOf(until) : null;
+}
+
+/**
+ * The suggestion against everything already added to the target: the calibration correction and the weight-trend check's own adjustment move the
+ * same number, so counting only the first would add the same calories twice. `tdeeAdjustment` is the calibration part to save if accepted.
+ */
+export function suggestForTarget(
+  observation: CalibrationObservation,
+  formulaTdee: number,
+  tdeeAdjustmentKcal: number,
+  targetAdjustmentKcal: number,
+): CalibrationSuggestion & { tdeeAdjustment: number } {
+  const suggestion = suggestAdjustment(observation, formulaTdee, tdeeAdjustmentKcal + targetAdjustmentKcal);
+  const own = suggestion.suggestedAdjustment - targetAdjustmentKcal;
+  return { ...suggestion, tdeeAdjustment: Math.max(-MAX_TDEE_ADJUSTMENT_KCAL, Math.min(MAX_TDEE_ADJUSTMENT_KCAL, own)) };
 }
 
 /** Sets (or, with 0, removes) the personal TDEE correction and recalculates the calorie and macro targets from it. */

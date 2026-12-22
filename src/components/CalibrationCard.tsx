@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import type { FoodEntry, NutritionPlan, UserMetrics, WeightLog } from '../types/fitness';
 import { calculateNutritionPlan } from '../utils/calculations';
-import { MIN_LOGGED_DAYS, MIN_SPAN_DAYS, MIN_WEIGH_INS, observeTdee, suggestAdjustment } from '../utils/calibration';
-import { todayIso } from '../utils/weightCalculations';
+import { MIN_LOGGED_DAYS, MIN_SPAN_DAYS, MIN_WEIGH_INS, getCalibrationHold, observeTdee, suggestForTarget } from '../utils/calibration';
+import { formatDateDisplay, todayIso } from '../utils/weightCalculations';
 
 const DISMISS_KEY = 'macrolift-calibration-dismissed';
 const DISMISS_DAYS = 7;
@@ -68,9 +68,10 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
   const observation = useMemo(() => observeTdee(foodLog, weightLogs, today), [foodLog, weightLogs, today]);
   const formulaTdee = useMemo(() => calculateNutritionPlan({ ...metrics, tdeeAdjustmentKcal: 0 }).tdee, [metrics]);
 
-  const suggestion = observation.status === 'ready' ? suggestAdjustment(observation, formulaTdee, currentAdjustment) : null;
+  const suggestion = observation.status === 'ready' ? suggestForTarget(observation, formulaTdee, currentAdjustment, metrics.targetAdjustmentKcal ?? 0) : null;
+  const holdUntil = getCalibrationHold(metrics.targetAdjustmentDate, today);
   const isDismissed = dismissedOn !== null && daysBetween(dismissedOn, today) < DISMISS_DAYS;
-  const newTarget = suggestion ? calculateNutritionPlan({ ...metrics, tdeeAdjustmentKcal: suggestion.suggestedAdjustment }).targetCalories : null;
+  const newTarget = suggestion ? calculateNutritionPlan({ ...metrics, tdeeAdjustmentKcal: suggestion.tdeeAdjustment }).targetCalories : null;
 
   return (
     <div className="glass-card flex flex-col gap-4 p-5 sm:p-6">
@@ -90,7 +91,7 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
       {observation.status === 'collecting' && (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            כדי לבדוק את זה צריך כ-4 שבועות של תיעוד אוכל ושקילות. הנתונים של 28 הימים האחרונים:
+            כדי לבדוק את זה צריך לפחות שבועיים של תיעוד אוכל ושקילות. מה שנאסף ב-8 השבועות האחרונים:
           </p>
           <Progress label="ימים עם תיעוד אוכל מלא" value={observation.loggedDays} goal={MIN_LOGGED_DAYS} />
           <Progress label="שקילות" value={observation.weighIns} goal={MIN_WEIGH_INS} />
@@ -110,20 +111,24 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
             <Stat label="שריפה לפי התיעוד" value={observation.observedTdee.toLocaleString('he-IL')} unit="קק״ל ביום" />
           </div>
           <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
-            הנוסחה מעריכה {formulaTdee.toLocaleString('he-IL')} קק״ל ביום{currentAdjustment !== 0 ? `, ועם ההתאמה שלך ${nutritionPlan.tdee.toLocaleString('he-IL')}` : ''}. ההערכה לפי הנתונים
-            מדויקת בערך ל-±{observation.uncertaintyKcal} קק״ל, לכן ההצעה מתקרבת אליה רק בחלקה ({Math.round(suggestion.trust * 100)}%).
+            הנוסחה מעריכה {formulaTdee.toLocaleString('he-IL')} קק״ל ביום{currentAdjustment !== 0 ? `, ועם ההתאמה שלך ${nutritionPlan.tdee.toLocaleString('he-IL')}` : ''}. ההערכה לפי 8 השבועות
+            האחרונים מדויקת בערך ל-±{observation.uncertaintyKcal} קק״ל{holdUntil ? '.' : `, לכן ההצעה מתקרבת אליה רק בחלקה (${Math.round(suggestion.trust * 100)}%).`}
           </p>
 
-          {suggestion.worthSuggesting && newTarget !== null && !isDismissed ? (
+          {holdUntil ? (
+            <p className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
+              היעד עודכן לאחרונה ב-{formatDateDisplay(metrics.targetAdjustmentDate!)}. כדי לתת לשינוי זמן להשפיע, הכיול יציע שינוי נוסף רק החל מ-{formatDateDisplay(holdUntil)}.
+            </p>
+          ) : suggestion.worthSuggesting && newTarget !== null && !isDismissed ? (
             <div className="rounded-xl border border-lime-400/30 bg-lime-400/5 p-4">
               <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                מציע לעדכן את השריפה המשוערת: {described(suggestion.suggestedAdjustment)} קק״ל ביום
+                מציע לעדכן את היעד היומי: {described(suggestion.change)} קק״ל
               </p>
               <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                 יעד הקלוריות היומי יהיה {newTarget.toLocaleString('he-IL')} (היום {nutritionPlan.targetCalories.toLocaleString('he-IL')}).
               </p>
               <div className="mt-3 flex gap-2">
-                <button type="button" className="btn-primary" onClick={() => onSetAdjustment(suggestion.suggestedAdjustment)}>
+                <button type="button" className="btn-primary" onClick={() => onSetAdjustment(suggestion.tdeeAdjustment)}>
                   עדכון היעד
                 </button>
                 <button
