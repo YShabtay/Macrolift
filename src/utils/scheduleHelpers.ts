@@ -180,6 +180,79 @@ export function distributeProgramSchedule(
   return [...existing, ...added];
 }
 
+// ---------------------------------------------------------------------------
+// Fixed weekly schedule
+// ---------------------------------------------------------------------------
+
+/** How far ahead the fixed week is written into the calendar; it is topped up every time the app is open. */
+export const FIXED_WEEK_HORIZON_WEEKS = 26;
+
+/** The saved training weekdays, or undefined when the value is not a usable list. */
+export function sanitizeFixedWeek(value: unknown): number[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const days = [...new Set(value.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+  return days.length > 0 ? days : undefined;
+}
+
+/**
+ * The plan's workout for the `position`-th training day of the week starting on `weekStart`. When the number of chosen days equals the number of
+ * workouts, every week looks the same; otherwise the workouts keep rotating from one week to the next, so none of them is left out.
+ */
+function fixedDayId(workoutPlan: WorkoutPlan, weekStart: Date, position: number, daysPerWeek: number): string {
+  const weekNumber = Math.round((Date.UTC(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate()) / 86_400_000 - 3) / 7);
+  return workoutPlan.days[(weekNumber * daysPerWeek + position) % workoutPlan.days.length].id;
+}
+
+/**
+ * Writes the fixed week into every date from today on that has no entry yet: a workout on the chosen weekdays, rest on the others. Dates already
+ * trained and entries that exist are left alone. Returns `schedule` itself when nothing was added.
+ */
+export function fillFixedWeek(
+  workoutPlan: WorkoutPlan,
+  schedule: WorkoutScheduleEntry[],
+  weekdays: readonly number[],
+  today: string = todayIso(),
+  doneDates: readonly string[] = [],
+): WorkoutScheduleEntry[] {
+  if (weekdays.length === 0 || workoutPlan.days.length === 0) return schedule;
+  const taken = new Set(schedule.map((e) => e.date));
+  const done = new Set(doneDates);
+  const added: WorkoutScheduleEntry[] = [];
+  const weekStart = parseIsoDate(today);
+  weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+
+  for (let week = 0; week < FIXED_WEEK_HORIZON_WEEKS; week++) {
+    for (let weekday = 0; weekday < 7; weekday++) {
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate() + weekday);
+      const date = formatIsoDate(d);
+      if (date < today || taken.has(date) || done.has(date)) continue;
+      const position = weekdays.indexOf(weekday);
+      const dayId = position < 0 ? REST_DAY_ID : fixedDayId(workoutPlan, weekStart, position, weekdays.length);
+      added.push({ date, dayId, fixed: true });
+    }
+    weekStart.setDate(weekStart.getDate() + 7);
+  }
+
+  return added.length > 0 ? [...schedule, ...added] : schedule;
+}
+
+/**
+ * Turns the fixed week on, changes it, or (with null) turns it off. Choosing days takes over every date from today on, except days already
+ * trained and custom activities; turning it off removes only what the fixed week itself wrote from today on.
+ */
+export function applyFixedWeek(
+  workoutPlan: WorkoutPlan,
+  schedule: WorkoutScheduleEntry[],
+  weekdays: readonly number[] | null,
+  today: string = todayIso(),
+  doneDates: readonly string[] = [],
+): WorkoutScheduleEntry[] {
+  const done = new Set(doneDates);
+  const kept = schedule.filter((e) => e.date < today || done.has(e.date) || e.dayId === CUSTOM_DAY_ID || (weekdays === null && !e.fixed));
+  return weekdays === null ? kept : fillFixedWeek(workoutPlan, kept, weekdays, today, doneDates);
+}
+
 const WORKOUT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 /** Workout name letter: AB (upper/lower) alternates A, B, A, B across the week; other programs number their workouts A, B, C... */

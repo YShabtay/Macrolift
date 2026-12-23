@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Dumbbell, Edit3, Moon, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Dumbbell, Edit3, Moon, Repeat, RotateCcw, X } from 'lucide-react';
 import type { SetProgressEntry, WorkoutPlan, WorkoutScheduleEntry } from '../types/fitness';
 import {
   buildMonthGrid,
@@ -19,6 +19,9 @@ interface WorkoutCalendarProps {
   completedDates: readonly string[];
   onSetSchedule: (date: string, dayId: string, customLabel?: string) => void;
   onClearSchedule: (date: string) => void;
+  /** The training weekdays that repeat every week, if set. */
+  fixedWeek?: number[];
+  onSetFixedWeek: (weekdays: number[] | null) => void;
   onQuickCompleteDay: (dayId: string, date?: string) => void;
   onUndoCompleteDay: (dayId: string, date?: string) => void;
 }
@@ -44,6 +47,8 @@ export default function WorkoutCalendar({
   completedDates,
   onSetSchedule,
   onClearSchedule,
+  fixedWeek,
+  onSetFixedWeek,
   onQuickCompleteDay,
   onUndoCompleteDay,
 }: WorkoutCalendarProps) {
@@ -80,6 +85,8 @@ export default function WorkoutCalendar({
         <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">לוח שנה ותכנון אימונים</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">שבצו את התוכנית שלכם לאורך השבוע ועקבו אחרי מה שכבר בוצע</p>
       </div>
+
+      <FixedWeekCard key={fixedWeek?.join('') ?? 'off'} workoutPlan={workoutPlan} fixedWeek={fixedWeek} onSetFixedWeek={onSetFixedWeek} />
 
       <div className="glass-card p-4 sm:p-6">
         <div className="mb-4 flex flex-col gap-3">
@@ -160,6 +167,87 @@ export default function WorkoutCalendar({
           />,
           document.body,
         )}
+    </div>
+  );
+}
+
+/**
+ * Choosing the training weekdays once: they repeat every week until changed, and every other day is rest. A single date can still be changed in
+ * the calendar below.
+ */
+function FixedWeekCard({
+  workoutPlan,
+  fixedWeek,
+  onSetFixedWeek,
+}: {
+  workoutPlan: WorkoutPlan;
+  fixedWeek?: number[];
+  onSetFixedWeek: (weekdays: number[] | null) => void;
+}) {
+  const [days, setDays] = useState<number[]>(fixedWeek ?? []);
+  const workouts = workoutPlan.days.length;
+  const isChanged = days.join('') !== (fixedWeek?.join('') ?? '');
+
+  function toggle(weekday: number) {
+    setDays((prev) => (prev.includes(weekday) ? prev.filter((d) => d !== weekday) : [...prev, weekday].sort((a, b) => a - b)));
+  }
+
+  return (
+    <div className="glass-card flex flex-col gap-3 p-4 sm:p-6">
+      <div>
+        <h2 className="flex items-center gap-2 font-bold text-zinc-900 dark:text-zinc-100">
+          <Repeat className="h-4 w-4 text-lime-700 dark:text-lime-400" />
+          סידור שבועי קבוע
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+          {fixedWeek
+            ? 'פעיל: הלוח מתמלא לבד בכל שבוע. יום בודד אפשר לשנות בלחיצה עליו בלוח.'
+            : 'בחרו פעם אחת את ימי האימון, והלוח יתמלא לבד בכל שבוע. שאר הימים יסומנו כמנוחה.'}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1.5">
+        {WEEKDAY_LETTERS.map((letter, weekday) => {
+          const selected = days.includes(weekday);
+          return (
+            <button
+              key={letter}
+              type="button"
+              aria-pressed={selected}
+              aria-label={`יום ${letter}`}
+              onClick={() => toggle(weekday)}
+              className={`rounded-lg border py-2.5 text-sm font-bold transition ${
+                selected ? 'border-lime-400 bg-lime-400 text-zinc-950' : 'border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400'
+              }`}
+            >
+              {letter}
+            </button>
+          );
+        })}
+      </div>
+
+      {days.length > 0 && days.length !== workouts && (
+        <p className="text-xs leading-relaxed text-orange-700 dark:text-orange-400">
+          התוכנית שלך בנויה ל-{workouts} אימונים בשבוע ובחרת {days.length} ימים. האימונים יתחלפו בתור משבוע לשבוע.
+        </p>
+      )}
+
+      {isChanged && days.length > 0 && (
+        <p className="text-[11px] leading-relaxed text-zinc-500">השמירה מחליפה את השיבוץ מהיום והלאה. אימונים שכבר בוצעו ואימונים מותאמים נשארים.</p>
+      )}
+
+      {isChanged && days.length > 0 && (
+        <button type="button" className="btn-primary" onClick={() => onSetFixedWeek(days)}>
+          <Check className="h-4 w-4" />
+          שמירת הסידור הקבוע
+        </button>
+      )}
+
+      {fixedWeek && (
+        <button type="button" className="btn-secondary text-xs" onClick={() => onSetFixedWeek(null)}>
+          ביטול הסידור הקבוע
+        </button>
+      )}
     </div>
   );
 }
@@ -366,7 +454,7 @@ function SchedulerModal({
               {isCompleted ? 'האימון סומן כהושלם - לחץ לביטול' : 'סמן/י יום זה כהושלם'}
             </button>
           )}
-          {currentEntry && (
+          {currentEntry && !currentEntry.fixed && (
             <button
               type="button"
               onClick={() => {

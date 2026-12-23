@@ -50,7 +50,7 @@ import { applyTdeeAdjustment } from './utils/calibration';
 import { applyTargetAdjustment } from './utils/targetCheck';
 import { buildSwappedExercise, revertSwappedExercise } from './utils/exerciseSwap';
 import type { BulkWeightEntry } from './utils/bulkWeightParser';
-import { distributeProgramSchedule, isDayCompleted, pruneStaleSchedule } from './utils/scheduleHelpers';
+import { applyFixedWeek, distributeProgramSchedule, fillFixedWeek, isDayCompleted, pruneStaleSchedule } from './utils/scheduleHelpers';
 import { toggleSetEntry, updateSetLogEntry } from './utils/setLogs';
 import { addSavedMeal, toggleFavoriteFood } from './utils/foodShortcuts';
 import { saveStepsForDate } from './utils/stepsCalculations';
@@ -92,7 +92,7 @@ function applyProgramToState(
   }
 
   // Rest / custom days survive; the new program's workouts are placed around them.
-  const schedule = distributeProgramSchedule(newWorkoutPlan, pruneStaleSchedule(prev.schedule, newWorkoutPlan), undefined, undefined, [...completed]);
+  const schedule = respreadSchedule(prev, newWorkoutPlan, completed);
 
   return {
     ...prev,
@@ -105,6 +105,18 @@ function applyProgramToState(
 }
 
 const BOOT_TIMEOUT_MS = 1500;
+
+/**
+ * The calendar for a new or edited plan: around the fixed week when there is one (the dates it wrote are rewritten with the new plan's workouts,
+ * hand-picked ones stay), otherwise the plan's own spread over the coming weeks.
+ */
+function respreadSchedule(prev: AppState, plan: WorkoutPlan, completed: ReadonlySet<string>): WorkoutScheduleEntry[] {
+  const kept = pruneStaleSchedule(prev.schedule, plan);
+  if (!prev.fixedWeek) return distributeProgramSchedule(plan, kept, undefined, undefined, [...completed]);
+  const today = todayIso();
+  const manual = kept.filter((e) => !e.fixed || e.date < today || completed.has(e.date));
+  return fillFixedWeek(plan, manual, prev.fixedWeek, today, [...completed]);
+}
 
 /**
  * Saves a hand-built plan: it replaces the current one, the calendar is re-spread around the new sessions (workouts already marked done
@@ -120,7 +132,7 @@ function applyCustomPlanToState(prev: AppState, plan: WorkoutPlan): AppState {
     ...prev,
     profile: { ...prev.profile, metrics },
     workoutPlan: plan,
-    schedule: distributeProgramSchedule(plan, pruneStaleSchedule(prev.schedule, plan), undefined, undefined, [...completed]),
+    schedule: respreadSchedule(prev, plan, completed),
     nutritionPlan: calculateNutritionPlan(metrics),
     completedWorkoutDates: [...completed].sort(),
   };
@@ -205,6 +217,13 @@ export default function App() {
     const timer = setTimeout(() => void snapshotStore.saveDaily(userId, appState).catch(() => undefined), 15_000);
     return () => clearTimeout(timer);
   }, [userId, appState]);
+
+  // Keeps the fixed week written ahead: fills the weeks that came into range, and a date whose hand-picked entry was cleared.
+  useEffect(() => {
+    if (!appState?.fixedWeek) return;
+    const filled = fillFixedWeek(appState.workoutPlan, appState.schedule, appState.fixedWeek, today, appState.completedWorkoutDates);
+    if (filled !== appState.schedule) setAppState((prev) => (prev ? { ...prev, schedule: filled } : prev));
+  }, [appState, today]);
 
   // The dates the calorie target changed on are kept, so a change made today (an accepted correction, a new weight) does not rewrite how the days before it are
   // judged. The screens read the state with that history on its plan.
@@ -482,6 +501,16 @@ export default function App() {
       const withoutDate = prev.schedule.filter((s) => s.date !== date);
       const entry: WorkoutScheduleEntry = { date, dayId, customLabel };
       return { ...prev, schedule: [...withoutDate, entry] };
+    });
+  }
+
+  /** Sets the training weekdays that repeat every week (null: back to filling the calendar by hand). */
+  function handleSetFixedWeek(weekdays: number[] | null) {
+    setAppState((prev) => {
+      if (!prev) return prev;
+      const schedule = applyFixedWeek(prev.workoutPlan, prev.schedule, weekdays, todayIso(), prev.completedWorkoutDates);
+      const { fixedWeek: _previous, ...rest } = prev;
+      return weekdays ? { ...rest, schedule, fixedWeek: weekdays } : { ...rest, schedule };
     });
   }
 
@@ -841,6 +870,7 @@ export default function App() {
         onQuickCompleteDay={handleQuickCompleteDay}
         onUndoCompleteDay={handleUndoCompleteDay}
         onSetSchedule={handleSetSchedule}
+        onSetFixedWeek={handleSetFixedWeek}
         onClearSchedule={handleClearSchedule}
         onAddFood={handleAddFood}
         onToggleFavorite={handleToggleFavorite}

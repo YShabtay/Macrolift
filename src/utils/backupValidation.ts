@@ -8,6 +8,7 @@ import type { BulkWeightEntry } from './bulkWeightParser';
 import { formatIsoDate } from './weightCalculations';
 import { sanitizePhases } from './phases';
 import { sanitizeTargetHistory } from './targetHistory';
+import { sanitizeFixedWeek } from './scheduleHelpers';
 import { sanitizeStepSurplus } from './weeklySteps';
 import { withSessionMinutes } from './sessionDuration';
 
@@ -322,6 +323,8 @@ export function parseBackupFile(text: string, current?: AppState): BackupParseRe
   if (isFiniteNumber(candidate.stepGoal) && candidate.stepGoal > 0) state.stepGoal = Math.round(candidate.stepGoal);
   if (candidate.stepGoalMode === 'weekly' || candidate.stepGoalMode === 'daily') state.stepGoalMode = candidate.stepGoalMode;
   if (candidate.stepMode === 'balance_steps' || candidate.stepMode === 'add_calories') state.stepMode = candidate.stepMode;
+  const fixedWeek = sanitizeFixedWeek(candidate.fixedWeek);
+  if (fixedWeek) state.fixedWeek = fixedWeek;
   const stepSurplus = sanitizeStepSurplus(candidate.stepSurplus);
   if (stepSurplus) state.stepSurplus = stepSurplus;
   if (Array.isArray(candidate.closedFoodDays)) {

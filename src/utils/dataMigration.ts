@@ -19,6 +19,7 @@ import { hasValidNutritionPlan, mergeProfile } from './backupValidation';
 import { safeGetJSON } from './safeStorage';
 import { sanitizePhases } from './phases';
 import { sanitizeTargetHistory } from './targetHistory';
+import { sanitizeFixedWeek } from './scheduleHelpers';
 import { sanitizeStepSurplus } from './weeklySteps';
 import { withSessionMinutes } from './sessionDuration';
 
@@ -231,6 +232,9 @@ export function sanitizeAppState(raw: unknown): AppState | null {
   else delete state.stepGoalMode;
   if (raw.stepMode === 'balance_steps' || raw.stepMode === 'add_calories') state.stepMode = raw.stepMode;
   else delete state.stepMode;
+  const fixedWeek = sanitizeFixedWeek(raw.fixedWeek);
+  if (fixedWeek) state.fixedWeek = fixedWeek;
+  else delete state.fixedWeek;
   const stepSurplus = sanitizeStepSurplus(raw.stepSurplus);
   if (stepSurplus) state.stepSurplus = stepSurplus;
   else delete state.stepSurplus;

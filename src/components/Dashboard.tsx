@@ -186,6 +186,7 @@ interface DashboardProps {
   onUndoCompleteDay: (dayId: string, date?: string) => void;
   onSetSchedule: (date: string, dayId: string, customLabel?: string) => void;
   onClearSchedule: (date: string) => void;
+  onSetFixedWeek: (weekdays: number[] | null) => void;
   onToggleFavorite: (entry: FoodEntry | FoodTemplate) => void;
   onSaveMeal: (name: string, entries: FoodEntry[]) => void;
   onDeleteSavedMeal: (id: string) => void;
@@ -309,6 +310,7 @@ export default function Dashboard({
   onUndoCompleteDay,
   onSetSchedule,
   onClearSchedule,
+  onSetFixedWeek,
   onAddFood,
   onToggleFavorite,
   onSaveMeal,
@@ -455,6 +457,8 @@ export default function Dashboard({
               onUndoCompleteDay={onUndoCompleteDay}
               onSetSchedule={onSetSchedule}
               onClearSchedule={onClearSchedule}
+              onSetFixedWeek={onSetFixedWeek}
+              fixedWeek={appState.fixedWeek}
               daysPerWeek={appState.profile.metrics.trainingDaysPerWeek}
               trainingLocation={appState.profile.metrics.trainingLocation}
               onApplyProgram={onApplyProgram}
@@ -1428,6 +1432,8 @@ function WorkoutPlanTab({
   onUndoCompleteDay,
   onSetSchedule,
   onClearSchedule,
+  onSetFixedWeek,
+  fixedWeek,
   onSaveCustomPlan,
   daysPerWeek,
   trainingLocation,
@@ -1448,6 +1454,8 @@ function WorkoutPlanTab({
   onUndoCompleteDay: (dayId: string, date?: string) => void;
   onSetSchedule: (date: string, dayId: string, customLabel?: string) => void;
   onClearSchedule: (date: string) => void;
+  onSetFixedWeek: (weekdays: number[] | null) => void;
+  fixedWeek?: number[];
   daysPerWeek: TrainingDaysPerWeek;
   trainingLocation: UserMetrics['trainingLocation'];
   onApplyProgram: (split: WorkoutSplitType, days: TrainingDaysPerWeek) => void;
@@ -1573,6 +1581,8 @@ function WorkoutPlanTab({
           completedDates={completedDates}
           onSetSchedule={onSetSchedule}
           onClearSchedule={onClearSchedule}
+          onSetFixedWeek={onSetFixedWeek}
+          fixedWeek={fixedWeek}
           onQuickCompleteDay={onQuickCompleteDay}
           onUndoCompleteDay={onUndoCompleteDay}
         />

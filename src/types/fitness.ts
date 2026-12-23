@@ -320,6 +320,8 @@ export interface WorkoutScheduleEntry {
   dayId: string;
   /** Only used when dayId === 'custom'. */
   customLabel?: string;
+  /** Written by the fixed weekly schedule (AppState.fixedWeek) rather than chosen for this date by hand. */
+  fixed?: boolean;
 }
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
@@ -395,6 +397,8 @@ export interface AppState {
   weightLogs: WeightLog[];
   progressPhotos: ProgressPhoto[];
   schedule: WorkoutScheduleEntry[];
+  /** The training weekdays (0 = Sunday) that repeat every week; every other day is rest. Absent: the calendar is filled by hand. */
+  fixedWeek?: number[];
   foodLog: FoodEntry[];
   stepLogs: StepLog[];
   circumferenceLogs: CircumferenceEntry[];

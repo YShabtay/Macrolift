@@ -105,7 +105,7 @@ Most tracking apps share the same weaknesses:
 - Built-in gym programs plus **home programs** (no equipment, or dumbbells and bands) at three levels, where the level picks a harder variation of each movement. Plus a custom plan builder, with a weekly volume view per muscle group.
 - **Gym programs follow the declared training experience** (same weekly sets for everyone, since no research ties training age to a different volume): a beginner (under a year, or not training yet) gets stable machine, cable and dumbbell versions instead of the technical barbell lifts (squat, Romanian deadlift, bench, row, standing press, wide pull-up, Bulgarian split squat) with a moderate rep range, plus light acclimation sets noted for the first two weeks; 1-3 years keeps the base program with a progression tip; over 3 years swaps the machine shoulder press for the Arnold press on variation days. Every swap can be reverted with "back to the original exercise". The current split a trainee reports is information only: each split exists for one weekly frequency, so the chosen days decide it and a mismatch is explained instead of forced. The personalisation notes show on the workout screen.
 - Guided workout mode: per-set logging, warm-up sets, plate calculator, rest timer (works in the background and with notifications).
-- Exercise swap, exercise videos, workout calendar, streaks and a weekly summary with week navigation. The workout counter follows a training week rather than the calendar week: it counts up to the plan's sessions a week (1/3, 2/3, 3/3) and the next workout starts it again at 1/3, and the streak is counted in 7-day blocks, so a training week that starts on a Saturday one week and a Sunday the next keeps its streak.
+- Exercise swap, exercise videos, workout calendar, streaks and a weekly summary with week navigation. A **fixed weekly schedule** can be set once (for example Sunday, Monday, Tuesday): the calendar fills itself every week with the plan's workouts on those days and rest on the others, until it is changed or turned off; a single date can still be edited by hand. The workout counter follows a training week rather than the calendar week: it counts up to the plan's sessions a week (1/3, 2/3, 3/3) and the next workout starts it again at 1/3, and the streak is counted in 7-day blocks, so a training week that starts on a Saturday one week and a Sunday the next keeps its streak.
 
 **Progress**
 - Weight trend (a line through the weekly averages, with each weigh-in as a faint dot), circumference measurements, progress photos with side-by-side comparison, and an AI progress review. A week's average needs at least two weigh-ins (it is divided by however many there are); until this week has two, the last averaged week is shown with its dates, and a week with a single weigh-in is never compared.
@@ -165,7 +165,7 @@ src/data/         Workout templates, muscle labels and the local food database
 npm test
 ```
 
-500 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
+507 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
 
 | Area | What is verified |
 | --- | --- |
