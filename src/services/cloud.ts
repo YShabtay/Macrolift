@@ -8,8 +8,11 @@ import type { CloudRemote } from '../utils/syncEngine';
 export const CLOUD_URL: string = import.meta.env.VITE_SUPABASE_URL || 'https://gqevvxqgtvlvclboormg.supabase.co';
 const CLOUD_KEY: string = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_dbVHCOa7t4fKIz_745raFw_f0T0p3hg';
 
-/** "Forgot password" stays hidden until the project can send e-mail to any address (its own SMTP server, with the code in the template). */
-export const PASSWORD_RESET_READY: boolean = import.meta.env.VITE_PASSWORD_RESET === 'on';
+/**
+ * "Forgot password" needs the project to send e-mail to any address: its own SMTP server, and {{ .Token }} in the reset template (both set in the
+ * Supabase dashboard). Turn off here if that sending ever breaks.
+ */
+export const PASSWORD_RESET_READY: boolean = true;
 
 export interface CloudUser {
   id: string;

@@ -225,7 +225,7 @@ Without a key the app still works; only the AI features are unavailable.
 
 ## Limitations and next steps
 
-- Cloud accounts do not yet have password reset or account deletion from inside the app, and progress photos are not synced.
+- Cloud accounts do not yet have account deletion from inside the app, and progress photos are not synced. Password reset is by a code sent by e-mail, which depends on a custom SMTP sender configured in Supabase.
 - Next: a weekly AI message quota, and a coaches tab.
 - The nutrition model gives estimates for healthy adults, not medical advice (the app shows a disclaimer).
 
