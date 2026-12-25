@@ -174,7 +174,7 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
     <div className="rounded-xl border border-zinc-200 bg-white/60 p-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
       <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{label}</p>
       <p className="text-lg font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100">{value}</p>
-      <p className="text-[10px] text-zinc-500">{unit}</p>
+      <p className="text-[11px] text-zinc-500">{unit}</p>
     </div>
   );
 }

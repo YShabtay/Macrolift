@@ -394,11 +394,6 @@ export default function Dashboard({
           runs to the top edge untouched. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-gradient-to-b from-black/25 to-transparent md:hidden" />
 
-      {/* Theme toggle - mobile top bar (no persistent header exists on mobile otherwise) */}
-      <div className="fixed left-4 top-[max(env(safe-area-inset-top),1rem)] z-30 md:hidden">
-        <ThemeToggleButton />
-      </div>
-
       {/* Sidebar - desktop / tablet: an icon rail that opens on hover, or stays open when pinned */}
       <DesktopSidebar
         items={NAV_ITEMS}
@@ -411,6 +406,10 @@ export default function Dashboard({
 
       {/* Main content */}
       <main className="relative flex-1 overflow-y-auto px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-[max(calc(env(safe-area-inset-top)+1rem),3rem)] sm:px-6 md:pb-10 md:pt-6 lg:px-10 lg:pt-10">
+        {/* Theme toggle for phones (they have no header): part of the page, so it scrolls away instead of floating over what is being read. */}
+        <div className="absolute left-4 top-[max(env(safe-area-inset-top),1rem)] z-30 md:hidden">
+          <ThemeToggleButton />
+        </div>
         {TAB_BACKDROPS[tab] && (
           <TabBackdrop key={`backdrop-${tab}`} src={TAB_BACKDROPS[tab].src} focus={TAB_BACKDROPS[tab].focus} compact={TAB_BACKDROPS[tab].compact} />
         )}
@@ -1008,7 +1007,7 @@ function ProgramCard({
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-400/10 text-lime-700 dark:text-lime-400">
           <Dumbbell className="h-5 w-5" />
         </span>
-        <p className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">
+        <p className="text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-100">
           תוכנית: <span className="text-lime-700 dark:text-lime-400">{SPLIT_SHORT_LABELS[splitType]}</span> • {daysPerWeek} ימים בשבוע
         </p>
       </div>
@@ -1111,7 +1110,7 @@ function WeeklyCalendarWidget({
           <CalendarIcon className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">לוח השבוע</h2>
         </div>
-        <button type="button" onClick={onNavigate} className="text-xs text-zinc-600 transition hover:text-lime-700 dark:text-zinc-500 dark:hover:text-lime-400">
+        <button type="button" onClick={onNavigate} className="tap text-xs text-zinc-600 transition hover:text-lime-700 dark:text-zinc-500 dark:hover:text-lime-400">
           לצפייה בלוח המלא ←
         </button>
       </div>
@@ -1128,7 +1127,7 @@ function WeeklyCalendarWidget({
                 : 'border-zinc-200 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/40 hover:border-lime-400/40'
             }`}
           >
-            <span className="text-[10px] text-zinc-600 dark:text-zinc-500">{weekdayLetters[i]}</span>
+            <span className="text-[11px] text-zinc-600 dark:text-zinc-500">{weekdayLetters[i]}</span>
             <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{day.dayOfMonth}</span>
             {day.isCompleted ? (
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-lime-400 text-zinc-950">
@@ -1425,7 +1424,7 @@ function MacroStat({
           <span className="mx-0.5 font-normal text-zinc-500 dark:text-zinc-500">/</span>
           {formatMacro(targetG)}
         </p>
-        <span className="block text-[10px] font-normal leading-none text-zinc-600 dark:text-zinc-500">גר׳</span>
+        <span className="block text-[11px] font-normal leading-none text-zinc-600 dark:text-zinc-500">גר׳</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
         <div
@@ -1559,7 +1558,7 @@ function WorkoutPlanTab({
         <button
           type="button"
           onClick={() => setView('today')}
-          className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+          className={`tap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
             view === 'today' ? 'bg-lime-400 text-zinc-950' : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -1568,7 +1567,7 @@ function WorkoutPlanTab({
         <button
           type="button"
           onClick={() => setView('calendar')}
-          className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+          className={`tap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
             view === 'calendar' ? 'bg-lime-400 text-zinc-950' : 'text-zinc-600 dark:text-zinc-400'
           }`}
         >
@@ -1796,7 +1795,7 @@ function WorkoutCard({
                 <button
                   type="button"
                   onClick={() => setSwapExercise(exercise)}
-                  className="flex items-center gap-1 rounded-lg border border-lime-400/40 bg-lime-400/10 px-2.5 py-1 text-[11px] font-semibold text-lime-700 dark:text-lime-400 transition hover:border-lime-400/70 hover:bg-lime-400/20"
+                  className="tap flex items-center gap-1 rounded-lg border border-lime-400/40 bg-lime-400/10 px-2.5 py-1 text-[11px] font-semibold text-lime-700 dark:text-lime-400 transition hover:border-lime-400/70 hover:bg-lime-400/20"
                 >
                   <ArrowLeftRight className="h-3 w-3" />
                   החלף תרגיל

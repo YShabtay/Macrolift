@@ -93,14 +93,14 @@ export default function RestTimerWidget() {
           <button
             type="button"
             onClick={() => switchMode('countdown')}
-            className={`px-3 py-1.5 transition ${mode === 'countdown' ? 'bg-lime-400 text-zinc-950' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'}`}
+            className={`px-3 py-1.5 transition [@media(pointer:coarse)]:py-3 ${mode === 'countdown' ? 'bg-lime-400 text-zinc-950' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'}`}
           >
             טיימר
           </button>
           <button
             type="button"
             onClick={() => switchMode('stopwatch')}
-            className={`px-3 py-1.5 transition ${mode === 'stopwatch' ? 'bg-lime-400 text-zinc-950' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'}`}
+            className={`px-3 py-1.5 transition [@media(pointer:coarse)]:py-3 ${mode === 'stopwatch' ? 'bg-lime-400 text-zinc-950' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'}`}
           >
             סטופר
           </button>

@@ -128,10 +128,10 @@ export default function ProgramSwitcherModal({
                         {option.shortLabel} · {option.title}
                       </span>
                       {isRecommended && (
-                        <span className="rounded-md bg-lime-400 px-1.5 py-0.5 text-[10px] font-bold text-zinc-950">מומלץ</span>
+                        <span className="rounded-md bg-lime-400 px-1.5 py-0.5 text-[11px] font-bold text-zinc-950">מומלץ</span>
                       )}
                       {option.split === currentSplit && (
-                        <span className="rounded-md border border-zinc-300 dark:border-zinc-700 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 dark:text-zinc-400">
+                        <span className="rounded-md border border-zinc-300 dark:border-zinc-700 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                           נוכחית
                         </span>
                       )}

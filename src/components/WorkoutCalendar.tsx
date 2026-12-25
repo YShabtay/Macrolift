@@ -296,7 +296,7 @@ function DayCell({
       ) : label ? (
         <>
           <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 sm:hidden" />
-          <span className="hidden max-w-full truncate text-[9px] text-zinc-600 dark:text-zinc-500 sm:block">{label}</span>
+          <span className="hidden max-w-full truncate text-[11px] text-zinc-600 dark:text-zinc-500 sm:block">{label}</span>
         </>
       ) : (
         <span className="h-1.5 w-1.5 sm:hidden" />

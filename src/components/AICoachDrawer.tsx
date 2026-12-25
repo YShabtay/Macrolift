@@ -92,6 +92,27 @@ function saveHistory(userId: string, messages: DrawerMessage[]): void {
   }
 }
 
+/** True while the page is being scrolled down (and until it is scrolled back up), so a floating button can get out of the way of what is being read. */
+function useScrollingDown(): boolean {
+  const [isDown, setIsDown] = useState(false);
+  useEffect(() => {
+    const lastTop = new WeakMap<Element, number>();
+    function onScroll(event: Event) {
+      // Only the page itself (the main column, or the document): a list scrolling inside a card is not leaving the screen.
+      const el = event.target === document ? document.scrollingElement : event.target;
+      if (!(el instanceof Element) || (el.tagName !== 'MAIN' && el !== document.scrollingElement)) return;
+      const top = el.scrollTop;
+      const previous = lastTop.get(el) ?? 0;
+      if (Math.abs(top - previous) < 8) return;
+      lastTop.set(el, top);
+      setIsDown(top > previous && top > 80);
+    }
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
+  return isDown;
+}
+
 export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDrawerProps) {
   // Lift the button clear of the rest-timer bar/card so it never sits on top of it.
   const isRestTimerShown = useRestTimer().status !== 'idle';
@@ -241,6 +262,8 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
     );
   }
 
+  const isScrollingDown = useScrollingDown();
+
   return (
     <>
       <button
@@ -248,8 +271,8 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
         onClick={() => setIsOpen(true)}
         aria-label="פתיחת המאמן הדיגיטלי"
         className={`fixed left-4 z-40 ${
-          isRestTimerShown ? 'bottom-[calc(10rem+env(safe-area-inset-bottom))] md:bottom-28' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-6'
-        } flex h-14 w-14 items-center justify-center rounded-full bg-lime-400 text-zinc-950 shadow-xl transition-[bottom,transform] hover:scale-105 hover:bg-lime-500 active:scale-95 md:left-6`}
+          isRestTimerShown ? 'bottom-[calc(12.5rem+env(safe-area-inset-bottom))] md:bottom-36' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-6'
+        } ${isScrollingDown ? 'max-md:pointer-events-none max-md:translate-y-3 max-md:opacity-0' : ''} flex h-14 w-14 items-center justify-center rounded-full bg-lime-400 text-zinc-950 shadow-xl transition-[bottom,transform,opacity] hover:scale-105 hover:bg-lime-500 active:scale-95 md:left-6`}
       >
         <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-lime-400/40" />
         <Bot className="h-6 w-6" strokeWidth={2.5} />
@@ -312,7 +335,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
                 <MissingApiKeyNotice />
               ) : (
                 <>
-                  <div ref={scrollRef} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+                  <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 [&>*]:shrink-0">
                     {messages.length === 0 && (
                       <>
                         <div className="glass-card flex items-start gap-2.5 border-lime-400/20 bg-lime-400/5 p-3.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
@@ -424,7 +447,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
                         <Send className="h-4 w-4 -scale-x-100" />
                       </button>
                     </div>
-                    <p className="mt-1.5 text-center text-[10px] leading-snug text-zinc-500">
+                    <p className="mt-1.5 text-center text-[11px] leading-snug text-zinc-500">
                       תשובות ה-AI עלולות לטעות ואינן ייעוץ רפואי. השאלות והתמונות נשלחות ל-Google.
                     </p>
                   </div>
@@ -573,7 +596,7 @@ function MacroStat({
   return (
     <div className="rounded-lg bg-white/60 dark:bg-zinc-900/60 px-1.5 py-2">
       <p className={`text-sm font-bold ${valueClassName}`}>{value}</p>
-      <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
     </div>
   );
 }

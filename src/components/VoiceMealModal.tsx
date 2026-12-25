@@ -363,9 +363,9 @@ function Total({ label, value, unit }: { label: string; value: number; unit?: st
     <div>
       <p className="text-base font-extrabold text-lime-700 dark:text-lime-400">
         {value}
-        {unit && <span className="text-[10px] font-semibold">{unit}</span>}
+        {unit && <span className="text-[11px] font-semibold">{unit}</span>}
       </p>
-      <p className="text-[10px] text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{label}</p>
     </div>
   );
 }

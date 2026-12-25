@@ -380,7 +380,7 @@ function MacroCell({ label, value, unit, accent }: { label: string; value: numbe
       <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{label}</p>
       <p className={`text-base font-extrabold tabular-nums ${accent ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-900 dark:text-zinc-100'}`}>
         {value}
-        {unit && <span className="mr-0.5 text-[10px] font-medium text-zinc-500">{unit}</span>}
+        {unit && <span className="mr-0.5 text-[11px] font-medium text-zinc-500">{unit}</span>}
       </p>
     </div>
   );

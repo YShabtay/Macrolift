@@ -231,7 +231,7 @@ export default function WelcomeGuide({ onClose }: WelcomeGuideProps) {
           <span className="text-[11px] font-semibold text-zinc-500">
             {index + 1} מתוך {cards.length}
           </span>
-          <button type="button" onClick={onClose} className="flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
             דלג
             <X className="h-3.5 w-3.5" />
           </button>

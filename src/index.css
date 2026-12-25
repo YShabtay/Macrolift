@@ -87,3 +87,28 @@
     font-size: 16px;
   }
 }
+
+/*
+ * On touch screens a small control keeps its look but answers to a 44px area around it (Apple's minimum). Only for controls with no close
+ * neighbour: where two sit side by side, make the buttons themselves bigger, or one's invisible area would take the other's taps.
+ */
+@media (pointer: coarse) {
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Gray helper text on the dark background: zinc-500 reaches only about 4:1 there, so it is lifted a step (about 5.5:1). */
+.dark .dark\:text-zinc-500,
+.dark .text-zinc-500:not([class*='dark:text-']) {
+  color: #8b8b94;
+}

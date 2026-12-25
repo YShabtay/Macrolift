@@ -132,14 +132,14 @@ export default function BulkingPlanEditor({ draft, onChange, experienceYears }: 
               <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                 <span className="font-extrabold text-zinc-900 dark:text-zinc-100">כ-{formatRangeCm(row.minCm, row.maxCm)} ס״מ</span>
                 {row.targetCm !== undefined && row.verdict && (
-                  <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${VERDICT_STYLES[row.verdict].className}`}>
+                  <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${VERDICT_STYLES[row.verdict].className}`}>
                     יעד {formatCm(row.targetCm)} ס״מ · {VERDICT_STYLES[row.verdict].label}
                   </span>
                 )}
               </span>
             </div>
           ))}
-          <p className="text-[10px] leading-relaxed text-zinc-500 dark:text-zinc-500">
+          <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-500">
             התחזית מבוססת על קצב גדילה טבעי בעלייה נקייה (זרוע ~0.25-0.35, חזה/גב ~0.5-0.6, ירך ~0.5-0.7 ס״מ בחודש)
             ומותאמת לוותק האימונים שלך.
           </p>

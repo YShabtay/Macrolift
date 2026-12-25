@@ -524,7 +524,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                 >
                   <GoogleIcon />
                   המשך עם Google
-                  <span className="mr-1 rounded-full bg-zinc-200 dark:bg-zinc-800 px-2 py-0.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
+                  <span className="mr-1 rounded-full bg-zinc-200 dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
                     בקרוב
                   </span>
                 </button>

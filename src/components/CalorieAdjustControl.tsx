@@ -49,7 +49,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
       <button
         type="button"
         onClick={openModal}
-        className="flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-500 underline decoration-dotted underline-offset-2 transition hover:text-lime-700 dark:hover:text-lime-400"
+        className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-500 underline decoration-dotted underline-offset-2 transition hover:text-lime-700 dark:hover:text-lime-400"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
         {current !== 0 ? `התאמה אישית ליעד: ${signed(current)} קק״ל` : 'התאמה ידנית של יעד הקלוריות'}

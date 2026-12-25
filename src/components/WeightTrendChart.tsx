@@ -282,7 +282,7 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
             {ticks.map((t) => (
               <span
                 key={t}
-                className="pointer-events-none absolute left-1 -translate-y-full pb-0.5 text-[10px] tabular-nums text-zinc-500 dark:text-zinc-500"
+                className="pointer-events-none absolute left-1 -translate-y-full pb-0.5 text-[11px] tabular-nums text-zinc-500 dark:text-zinc-500"
                 style={{ top: `${tickYPct(t)}%` }}
               >
                 {t}
@@ -329,7 +329,7 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
             )}
           </div>
 
-          <div className="relative mt-1.5 h-3 text-[10px] text-zinc-500 dark:text-zinc-600">
+          <div className="relative mt-1.5 h-3 text-[11px] text-zinc-500 dark:text-zinc-600">
             {points.map((p, i) =>
               labelIndices.has(i) ? (
                 <span

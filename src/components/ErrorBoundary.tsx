@@ -74,7 +74,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
         <div dir="ltr" className="max-h-52 w-full max-w-md overflow-auto rounded-xl border border-red-500/30 bg-red-500/5 p-3 text-left">
           <p className="break-words text-[11px] font-semibold text-red-600 dark:text-red-400">{error.message || String(error)}</p>
           {componentStack && (
-            <pre className="mt-2 whitespace-pre-wrap break-words text-[10px] leading-relaxed text-red-600/90 dark:text-red-400/90">{componentStack.trim()}</pre>
+            <pre className="mt-2 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-red-600/90 dark:text-red-400/90">{componentStack.trim()}</pre>
           )}
         </div>
       </div>

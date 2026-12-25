@@ -21,8 +21,8 @@ function FoodChip({ food, onClick }: { food: FoodTemplate; onClick: () => void }
       onClick={onClick}
       className="w-36 shrink-0 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-2.5 text-right transition hover:border-lime-400/50 active:scale-95"
     >
-      <p className="truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">{food.unitLabel ?? food.name}</p>
-      <p className="mt-0.5 truncate text-[10px] text-zinc-600 dark:text-zinc-500">
+      <p className="line-clamp-2 break-words text-xs font-semibold text-zinc-800 dark:text-zinc-200">{food.unitLabel ?? food.name}</p>
+      <p className="mt-0.5 truncate text-[11px] text-zinc-600 dark:text-zinc-500">
         {food.quantity} &bull; {formatMacro(food.calories)} קק״ל
       </p>
     </button>
@@ -54,7 +54,7 @@ export default function QuickFoodShortcuts({ favorites, recents, savedMeals, onA
                 <div key={meal.id} className="flex items-center gap-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 pe-1.5">
                   <button type="button" onClick={() => onAddMeal(meal)} className="min-w-0 flex-1 p-2.5 text-right transition hover:text-lime-700 dark:hover:text-lime-400">
                     <p className="truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">{meal.name}</p>
-                    <p className="mt-0.5 text-[10px] text-zinc-600 dark:text-zinc-500">
+                    <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-500">
                       {meal.items.length} פריטים &bull; {formatMacro(totals.calories)} קק״ל &bull; {formatMacro(totals.proteinG)}ח׳
                     </p>
                   </button>
@@ -62,7 +62,7 @@ export default function QuickFoodShortcuts({ favorites, recents, savedMeals, onA
                     type="button"
                     onClick={() => onDeleteSavedMeal(meal)}
                     aria-label={`מחיקת הארוחה השמורה ${meal.name}`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-red-500/10 hover:text-red-500"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-red-500/10 hover:text-red-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useToday';
 import { useIsMobile } from '../hooks/useIsMobile';
 import CalorieAdjustControl from './CalorieAdjustControl';
@@ -616,8 +616,8 @@ function CalorieRing({ target, eaten, remaining, covered, dayClosed }: { target:
         <span className={`text-2xl font-extrabold ${isOver ? 'text-orange-700 dark:text-orange-400' : 'text-lime-700 dark:text-lime-400'}`}>
           {formatMacro(Math.abs(remaining))}
         </span>
-        <span className="text-[10px] leading-tight text-zinc-600 dark:text-zinc-500">{isOver ? 'חריגה קק״ל' : dayClosed ? 'נחסכו קק״ל' : 'נשארו קק״ל'}</span>
-        <span className="mt-1 text-[10px] text-zinc-500 dark:text-zinc-600">
+        <span className="text-[11px] leading-tight text-zinc-600 dark:text-zinc-500">{isOver ? 'חריגה קק״ל' : dayClosed ? 'נחסכו קק״ל' : 'נשארו קק״ל'}</span>
+        <span className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-600">
           {formatMacro(eaten)}/{formatMacro(target)}
         </span>
       </div>
@@ -719,7 +719,7 @@ function MealSection({
             onClick={onScan}
             aria-label="סרוק ארוחה מתמונה"
             title="סרוק ארוחה מתמונה (מצלמה או גלריה)"
-            className="flex items-center gap-1 rounded-lg border border-lime-400/40 bg-lime-400/10 px-2.5 py-1.5 text-xs font-semibold text-lime-700 dark:text-lime-400 transition hover:border-lime-400/70 hover:bg-lime-400/20"
+            className="flex min-h-10 min-w-11 items-center justify-center gap-1 rounded-lg border border-lime-400/40 bg-lime-400/10 px-2.5 py-1.5 text-xs font-semibold text-lime-700 dark:text-lime-400 transition hover:border-lime-400/70 hover:bg-lime-400/20"
           >
             <Camera className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">סריקת AI</span>
@@ -754,7 +754,7 @@ function MealSection({
           {entries.map((entry) => (
             <div key={entry.id} className="flex items-center justify-between rounded-lg bg-white/60 dark:bg-zinc-900/60 px-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">{getEntryTitle(entry)}</p>
+                <p className="line-clamp-2 break-words text-sm font-medium text-zinc-800 dark:text-zinc-200">{getEntryTitle(entry)}</p>
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
                   {entry.quantity} &bull; {formatMacro(entry.calories)} קק״ל &bull; {formatMacro(entry.proteinG)}ח׳ {formatMacro(entry.fatG)}ש׳{' '}
                   {formatMacro(entry.carbsG)}פ׳
@@ -776,7 +776,7 @@ function MealSection({
                   type="button"
                   onClick={() => onEdit(entry)}
                   aria-label={`עריכת ${getEntryTitle(entry)}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-lime-400/10 hover:text-lime-600 dark:hover:text-lime-400"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-lime-400/10 hover:text-lime-600 dark:hover:text-lime-400"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -784,7 +784,7 @@ function MealSection({
                   type="button"
                   onClick={() => onDelete(entry.id)}
                   aria-label="מחיקה"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -892,6 +892,7 @@ function AddFoodModal({
   const [fatG, setFatG] = useState('');
   const [carbsG, setCarbsG] = useState('');
   const [manualError, setManualError] = useState<string | null>(null);
+  const manualNameRef = useRef<HTMLInputElement>(null);
   const [pickedFood, setPickedFood] = useState<FoodPer100g | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [isBarcodeIntroOpen, setIsBarcodeIntroOpen] = useState(false);
@@ -999,6 +1000,17 @@ function AddFoodModal({
 
         {/* Kept mounted (just hidden) while a food is picked, so the search text and results survive "back to search". */}
         <div className={`flex-col gap-4 p-4 ${pickedFood ? 'hidden' : 'flex'}`}>
+          <button
+            type="button"
+            onClick={() => {
+              manualNameRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              manualNameRef.current?.focus({ preventScroll: true });
+            }}
+            className="tap flex items-center gap-1.5 self-start text-xs font-semibold text-lime-700 dark:text-lime-400"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            הזנה ידנית
+          </button>
           <QuickFoodShortcuts
             favorites={favorites}
             recents={recents}
@@ -1037,7 +1049,7 @@ function AddFoodModal({
                   className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-2.5 text-right transition hover:border-lime-400/50"
                 >
                   <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{item.name}</p>
-                  <p className="mt-0.5 text-[10px] text-zinc-600 dark:text-zinc-500">
+                  <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-500">
                     {item.quantity} &middot; {item.calories} קק״ל
                   </p>
                 </button>
@@ -1054,6 +1066,7 @@ function AddFoodModal({
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
+                  ref={manualNameRef}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="שם המזון"
@@ -1063,7 +1076,7 @@ function AddFoodModal({
                   type="text"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  placeholder="כמות (למשל 100 גרם)"
+                  placeholder="כמות (100 ג׳)"
                   className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none focus:border-lime-400"
                 />
               </div>

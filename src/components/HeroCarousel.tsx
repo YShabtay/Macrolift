@@ -22,12 +22,12 @@ export default function HeroCarousel({ slides, compact = false }: { slides: Hero
     <div
       className={`relative -mt-[max(calc(env(safe-area-inset-top)+1rem),3rem)] flex flex-col justify-end gap-2 pb-2 md:mt-0 ${
         compact
-          ? 'min-h-[calc(220px+env(safe-area-inset-top))] md:min-h-[clamp(290px,27vw,470px)]'
-          : 'min-h-[calc(300px+env(safe-area-inset-top))] md:min-h-[clamp(360px,34vw,600px)]'
+          ? 'min-h-[calc(220px+env(safe-area-inset-top))] md:min-h-[clamp(290px,27vw,470px)] [@media(max-height:500px)]:!min-h-[180px]'
+          : 'min-h-[calc(300px+env(safe-area-inset-top))] md:min-h-[clamp(360px,34vw,600px)] [@media(max-height:500px)]:!min-h-[220px]'
       }`}
     >
       <div>
-        <p className={`font-bold uppercase tracking-wider text-lime-400 ${compact ? 'text-[10px]' : 'text-xs'}`}>{slide.eyebrow}</p>
+        <p className={`font-bold uppercase tracking-wider text-lime-400 ${compact ? 'text-[11px]' : 'text-xs'}`}>{slide.eyebrow}</p>
         <h2
           className={`font-extrabold tracking-tight text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.55)] ${
             compact ? 'mt-0.5 text-lg sm:text-xl' : 'mt-1 text-xl sm:text-2xl'

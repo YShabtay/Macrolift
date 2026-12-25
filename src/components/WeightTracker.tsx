@@ -387,7 +387,7 @@ function FullTracker({
                             type="button"
                             onClick={() => setEditingEntry(entry)}
                             aria-label="עריכה"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-lime-700 dark:hover:text-lime-400"
+                            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-lime-700 dark:hover:text-lime-400"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -395,7 +395,7 @@ function FullTracker({
                             type="button"
                             onClick={() => onDelete(entry.id)}
                             aria-label="מחיקה"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

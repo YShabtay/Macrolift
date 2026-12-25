@@ -100,7 +100,7 @@ export default function MobileTabBar<T extends string>({ items, current, onSelec
               type="button"
               onClick={() => id !== current && onSelect(id)}
               aria-current={id === current ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition-colors duration-300 active:scale-95 ${
+              className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors duration-300 active:scale-95 ${
                 isShown ? 'text-zinc-950' : 'text-zinc-600 dark:text-zinc-300'
               }`}
             >

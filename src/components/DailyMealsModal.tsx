@@ -190,7 +190,7 @@ function SummaryStat({ label, value, valueClassName }: { label: string; value: s
   return (
     <div className="rounded-lg bg-white/60 dark:bg-zinc-900/60 px-1.5 py-2">
       <p className={`text-base font-bold ${valueClassName}`}>{value}</p>
-      <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
     </div>
   );
 }

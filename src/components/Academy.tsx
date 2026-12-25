@@ -142,10 +142,10 @@ export default function Academy() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-lime-700 dark:text-lime-400/80">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-lime-700 dark:text-lime-400/80">
                         {CATEGORY_LABELS[article.category]}
                       </p>
-                      <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${EVIDENCE_STYLES[article.evidence]}`}>{EVIDENCE_LABELS[article.evidence]}</span>
+                      <span className={`rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${EVIDENCE_STYLES[article.evidence]}`}>{EVIDENCE_LABELS[article.evidence]}</span>
                     </div>
                     <p className="font-bold text-zinc-900 dark:text-zinc-100">{article.title}</p>
                     <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-500">{article.summary}</p>

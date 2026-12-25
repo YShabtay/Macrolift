@@ -263,7 +263,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                     </div>
                     <div className="mt-2 grid grid-cols-3 items-end gap-2">
                       <div>
-                        <p className="mb-1 text-[10px] font-semibold text-zinc-500">סטים</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-500">סטים</p>
                         <div className="flex items-center justify-between rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900">
                           <button
                             type="button"
@@ -287,7 +287,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                         </div>
                       </div>
                       <div>
-                        <p className="mb-1 text-[10px] font-semibold text-zinc-500">חזרות</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-500">חזרות</p>
                         <input
                           value={exercise.repsRange}
                           onChange={(e) => updateExercise(selected.id, exercise.id, { repsRange: e.target.value.slice(0, 20) })}
@@ -297,7 +297,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                         />
                       </div>
                       <div>
-                        <p className="mb-1 text-[10px] font-semibold text-zinc-500">מנוחה</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-500">מנוחה</p>
                         <select
                           value={exercise.restSeconds}
                           onChange={(e) => updateExercise(selected.id, exercise.id, { restSeconds: Number(e.target.value) })}

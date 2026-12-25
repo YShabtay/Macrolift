@@ -18,7 +18,7 @@ export default function BalancedRing({ eaten, target, className = 'h-36 w-36' }:
       <div className="absolute flex flex-col items-center">
         <Check className="h-7 w-7 text-lime-700 dark:text-lime-400" strokeWidth={3} />
         <span className="mt-0.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">מאוזן</span>
-        <span className="mt-0.5 text-[10px] tabular-nums text-zinc-500 dark:text-zinc-600">
+        <span className="mt-0.5 text-[11px] tabular-nums text-zinc-500 dark:text-zinc-600">
           {formatMacro(eaten)}/{formatMacro(target)}
         </span>
       </div>

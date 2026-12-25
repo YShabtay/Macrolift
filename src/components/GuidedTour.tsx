@@ -204,7 +204,7 @@ export default function GuidedTour({ steps, onNavigate, onClose }: GuidedTourPro
             </button>
           )}
           {!isLast && (
-            <button type="button" onClick={onClose} className="mr-auto text-xs font-semibold text-zinc-500 underline hover:text-zinc-800 dark:hover:text-zinc-200">
+            <button type="button" onClick={onClose} className="tap mr-auto text-xs font-semibold text-zinc-500 underline hover:text-zinc-800 dark:hover:text-zinc-200">
               דלג
             </button>
           )}

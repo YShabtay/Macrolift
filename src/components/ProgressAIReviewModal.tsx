@@ -425,7 +425,7 @@ function PhotoPreview({ photo, label }: { photo: ProgressPhoto; label: string })
   return (
     <div className="relative flex-1 overflow-hidden rounded-xl">
       <img src={photo.photoUrl} alt={label} className="aspect-[3/4] w-full object-cover" />
-      <span className="absolute right-1.5 top-1.5 rounded-md bg-zinc-950/80 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+      <span className="absolute right-1.5 top-1.5 rounded-md bg-zinc-950/80 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
         {label} · {formatDateDisplay(photo.date)}
       </span>
     </div>

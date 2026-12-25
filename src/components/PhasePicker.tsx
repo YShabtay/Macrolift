@@ -37,7 +37,7 @@ export default function PhasePicker({ phases, selectedId, onSelect, stats, hasBa
           <CalendarRange className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">תקופה</h2>
         </div>
-        <button type="button" onClick={onEdit} className="flex items-center gap-1 text-xs font-semibold text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400">
+        <button type="button" onClick={onEdit} className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400">
           <Pencil className="h-3.5 w-3.5" />
           ערוך תקופות
         </button>

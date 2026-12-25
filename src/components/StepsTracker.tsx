@@ -191,7 +191,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
             <div className="absolute flex flex-col items-center">
               {/* One number: everything counted toward the target (walked today + any credit carried in). */}
               <span className="text-2xl font-extrabold tracking-tight text-lime-700 dark:text-lime-400">{displaySteps.toLocaleString()}</span>
-              <span className="text-[10px] text-zinc-600 dark:text-zinc-500">{displayGoal > 0 ? `מתוך ${displayGoal.toLocaleString()}` : 'השבוע כבר הושלם'}</span>
+              <span className="text-[11px] text-zinc-600 dark:text-zinc-500">{displayGoal > 0 ? `מתוך ${displayGoal.toLocaleString()}` : 'השבוע כבר הושלם'}</span>
             </div>
           </div>
           {hasCredit && (
@@ -281,14 +281,14 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
               }`}
             >
               {inCalorieMode && d.date !== today && stepNetKcal(d.steps, d.steps > 0, baseGoalSteps, weightKg) !== 0 ? (
-                <span className={`text-[10px] font-extrabold tabular-nums ${d.steps >= baseGoalSteps ? 'text-lime-700 dark:text-lime-400' : 'text-orange-700 dark:text-orange-400'}`} dir="ltr">
+                <span className={`text-[11px] font-extrabold tabular-nums ${d.steps >= baseGoalSteps ? 'text-lime-700 dark:text-lime-400' : 'text-orange-700 dark:text-orange-400'}`} dir="ltr">
                   {stepNetKcal(d.steps, true, baseGoalSteps, weightKg) > 0 ? '+' : '−'}
                   {Math.abs(stepNetKcal(d.steps, true, baseGoalSteps, weightKg))}
                 </span>
               ) : inCalorieMode && d.date === today && stepBonusKcal(d.steps, baseGoalSteps, weightKg) > 0 ? (
-                <span className="text-[10px] font-extrabold tabular-nums text-lime-700 dark:text-lime-400">+{stepBonusKcal(d.steps, baseGoalSteps, weightKg)}</span>
+                <span className="text-[11px] font-extrabold tabular-nums text-lime-700 dark:text-lime-400">+{stepBonusKcal(d.steps, baseGoalSteps, weightKg)}</span>
               ) : (
-                <span className="text-[9px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-500">
+                <span className="text-[11px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-500">
                   {d.steps > 0 ? (d.steps >= 1000 ? `${(d.steps / 1000).toFixed(1)}k` : d.steps) : '-'}
                 </span>
               )}
@@ -298,7 +298,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
                   style={{ height: d.steps > 0 ? `${Math.min(Math.max((d.steps / historyMax) * 100, 6), 100)}%` : '0%' }}
                 />
               </div>
-              <span className="text-[9px] text-zinc-500 dark:text-zinc-600">{WEEKDAY_LETTERS[d.weekday]}</span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-600">{WEEKDAY_LETTERS[d.weekday]}</span>
             </button>
           ))}
         </div>
@@ -514,7 +514,7 @@ function StepModeToggle({ mode, onChange }: { mode: StepMode; onChange: (mode: S
             }`}
           >
             <span className="text-sm font-extrabold">{o.label}</span>
-            <span className={`text-[10px] leading-tight ${selected ? 'text-zinc-800' : 'text-zinc-500'}`}>{o.hint}</span>
+            <span className={`text-[11px] leading-tight ${selected ? 'text-zinc-800' : 'text-zinc-500'}`}>{o.hint}</span>
           </button>
         );
       })}

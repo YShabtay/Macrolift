@@ -21,7 +21,7 @@ function Stat({ icon: Icon, label, value, hint }: { icon: typeof Dumbbell; label
         {label}
       </div>
       <p className="text-lg font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100">{value}</p>
-      {hint && <p className="text-[10px] text-zinc-500">{hint}</p>}
+      {hint && <p className="text-[11px] text-zinc-500">{hint}</p>}
     </div>
   );
 }

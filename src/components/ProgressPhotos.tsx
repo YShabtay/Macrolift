@@ -224,7 +224,7 @@ export default function ProgressPhotos({
               >
                 <img src={photo.photoUrl} alt={photo.date} className="h-full w-full object-cover" loading="lazy" />
                 {comparisonSide && (
-                  <span className="absolute right-1.5 top-1.5 rounded-md bg-lime-400 px-1.5 py-0.5 text-[10px] font-extrabold text-zinc-950">{comparisonSide}</span>
+                  <span className="absolute right-1.5 top-1.5 rounded-md bg-lime-400 px-1.5 py-0.5 text-[11px] font-extrabold text-zinc-950">{comparisonSide}</span>
                 )}
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2">
                   <p className="text-[11px] font-semibold text-white">{formatDateDisplay(photo.date)}</p>
@@ -596,13 +596,13 @@ function PhotoManageBar({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          {label && <p className="text-[10px] font-semibold text-zinc-500">{label}</p>}
+          {label && <p className="text-[11px] font-semibold text-zinc-500">{label}</p>}
           <p className={`text-xs font-medium ${embedded ? 'text-zinc-200' : 'text-zinc-800 dark:text-zinc-200'}`}>{formatDateLong(photo.date)}</p>
           {weight.kg !== undefined && (
             <p className="text-xs font-bold text-lime-700 dark:text-lime-400">
               {weight.isExact ? '' : '≈ '}
               {weight.kg} ק״ג
-              {!weight.isExact && <span className="mr-1 text-[10px] font-normal text-zinc-500">(משוער)</span>}
+              {!weight.isExact && <span className="mr-1 text-[11px] font-normal text-zinc-500">(משוער)</span>}
             </p>
           )}
         </div>
