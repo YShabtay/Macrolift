@@ -1,7 +1,8 @@
 import { useContext, useState } from 'react';
 import { Cloud, Loader2 } from 'lucide-react';
 import { CloudContext, type CloudStatus } from '../hooks/useCloudSync';
-import { CloudError } from '../services/cloud';
+import { CloudError, PASSWORD_RESET_READY } from '../services/cloud';
+import PasswordResetModal from './PasswordResetModal';
 import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules } from '../utils/passwordRules';
 
 const STATUS_TEXT: Record<CloudStatus, string> = {
@@ -23,6 +24,7 @@ export default function CloudAccountCard() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+  const [isResetOpen, setIsResetOpen] = useState(false);
   if (!cloud) return null;
 
   const { status } = cloud;
@@ -100,6 +102,11 @@ export default function CloudAccountCard() {
                   className={`mt-1 ${INPUT}`}
                 />
               </label>
+              {formMode === 'login' && PASSWORD_RESET_READY && (
+                <button type="button" onClick={() => setIsResetOpen(true)} className="self-start text-xs font-semibold underline underline-offset-2">
+                  שכחתי סיסמה
+                </button>
+              )}
               {error && <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400">{error}</p>}
               <div className="flex flex-wrap gap-2">
                 <button type="submit" disabled={isWorking} className="btn-primary">
@@ -115,6 +122,9 @@ export default function CloudAccountCard() {
             </form>
           )}
         </div>
+      )}
+      {isResetOpen && (
+        <PasswordResetModal initialEmail={email} onDone={(address, newPassword) => cloud.connect('login', address, newPassword)} onClose={() => setIsResetOpen(false)} />
       )}
     </div>
   );

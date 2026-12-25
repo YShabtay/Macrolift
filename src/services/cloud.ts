@@ -8,6 +8,9 @@ import type { CloudRemote } from '../utils/syncEngine';
 export const CLOUD_URL: string = import.meta.env.VITE_SUPABASE_URL || 'https://gqevvxqgtvlvclboormg.supabase.co';
 const CLOUD_KEY: string = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_dbVHCOa7t4fKIz_745raFw_f0T0p3hg';
 
+/** "Forgot password" stays hidden until the project can send e-mail to any address (its own SMTP server, with the code in the template). */
+export const PASSWORD_RESET_READY: boolean = import.meta.env.VITE_PASSWORD_RESET === 'on';
+
 export interface CloudUser {
   id: string;
   email: string;
@@ -37,6 +40,9 @@ const AUTH_MESSAGES: Record<string, string> = {
   weak_password: 'הסיסמה חלשה מדי',
   email_address_invalid: 'כתובת המייל אינה תקינה',
   over_request_rate_limit: 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',
+  over_email_send_rate_limit: 'נשלחו יותר מדי מיילים. נסו שוב מאוחר יותר.',
+  otp_expired: 'הקוד שגוי או שפג תוקפו',
+  same_password: 'בחרו סיסמה שונה מהקודמת',
 };
 const UNREACHABLE = 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.';
 
@@ -61,6 +67,25 @@ export async function cloudSignIn(email: string, password: string): Promise<Clou
   const { data, error } = await (await client()).auth.signInWithPassword({ email, password });
   if (error) throw authFailure(error);
   return toCloudUser(data.user);
+}
+
+/** E-mails a one-time code. It answers the same whether or not the address has an account. */
+export async function cloudRequestPasswordReset(email: string): Promise<void> {
+  const { error } = await (await client()).auth.resetPasswordForEmail(email);
+  if (error) throw authFailure(error);
+}
+
+/** The code proves the address is theirs; it signs them in, and only then can the password be replaced. */
+export async function cloudResetPassword(email: string, code: string, password: string): Promise<void> {
+  const { auth } = await client();
+  // A second try after a refused password finds the code already used, and the sign-in it gave still open.
+  const current = (await auth.getSession()).data.session?.user.email;
+  if (current !== email) {
+    const { error } = await auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (error) throw authFailure(error);
+  }
+  const { error } = await auth.updateUser({ password });
+  if (error) throw authFailure(error);
 }
 
 /** Who is signed in on this device (read from the stored session, so it also answers offline). */

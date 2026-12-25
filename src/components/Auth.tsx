@@ -8,7 +8,8 @@ import { startDemoSession } from '../utils/demoData';
 import { isLocalProfile, openLocalProfile, restoreProfileFromBackup, startGuestSession } from '../utils/localProfiles';
 import RestoreResultModal, { type RestoreResult } from './RestoreResultModal';
 import WelcomeScreen from './WelcomeScreen';
-import { cloudSignIn, cloudSignUp, CloudError } from '../services/cloud';
+import { cloudSignIn, cloudSignUp, CloudError, PASSWORD_RESET_READY } from '../services/cloud';
+import PasswordResetModal from './PasswordResetModal';
 import { openCloudProfile } from '../utils/cloudAccount';
 import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules, getPasswordStrength, type PasswordStrength } from '../utils/passwordRules';
 
@@ -48,6 +49,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [isGuestLoading, setIsGuestLoading] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
+  const [isResetOpen, setIsResetOpen] = useState(false);
   const [restoreOutcome, setRestoreOutcome] = useState<{ result: RestoreResult; userId: string | null } | null>(null);
   const [usersLoaded, setUsersLoaded] = useState(false);
   const [accountCount, setAccountCount] = useState(0);
@@ -352,7 +354,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                 )}
 
                 {mode === 'login' && (
-                  <Field icon={Mail} label="מייל">
+                  <Field icon={Mail} label="מייל (או שם משתמש ישן)">
                     <input
                       type="text"
                       value={username}
@@ -400,6 +402,19 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   onToggleShow={() => setShowPassword((s) => !s)}
                   autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 />
+
+                {mode === 'login' && PASSWORD_RESET_READY && (
+                  <button type="button" onClick={() => setIsResetOpen(true)} className="-mt-2 self-start text-xs font-semibold text-zinc-600 underline underline-offset-2 dark:text-zinc-400">
+                    שכחתי סיסמה
+                  </button>
+                )}
+                {isResetOpen && (
+                  <PasswordResetModal
+                    initialEmail={username}
+                    onDone={(address, newPassword) => enterWithAccount(() => cloudSignIn(address, newPassword))}
+                    onClose={() => setIsResetOpen(false)}
+                  />
+                )}
 
                 {mode === 'register' && password && (
                   <div className="-mt-2">
