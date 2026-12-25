@@ -62,7 +62,7 @@ export default function WelcomeScreen({
           <span className="text-lime-400">במקום אחד</span>
         </h1>
         <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-300">
-          מעקב קלוריות, אימונים וצעדים. הנתונים נשמרים על המכשיר. רק כשמשתמשים ב-AI, התוכן הדרוש נשלח ל-Google.
+          מעקב קלוריות, אימונים וצעדים. בלי חשבון הנתונים נשארים במכשיר; עם חשבון הם נשמרים גם בענן.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 rounded-[1.75rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-xl">
@@ -122,7 +122,7 @@ export default function WelcomeScreen({
             {isDemoLoading ? 'טוען נתוני דמו...' : 'רוצה להתרשם קודם? נסו משתמש דמו'}
           </button>
           <p className="text-[11px] leading-relaxed text-zinc-400">
-            אורח, הרשמה ושחזור נשמרים על המכשיר בלבד, בלי חשבון בענן.{' '}
+            אורח ושחזור נשמרים במכשיר בלבד. חשבון שומר גם בענן, בלי תמונות.{' '}
             <button type="button" onClick={() => setIsPrivacyOpen(true)} className="underline underline-offset-2 hover:text-zinc-200">
               פרטיות ותנאי שימוש
             </button>

@@ -10,6 +10,8 @@ export interface AuthUser {
   email: string;
   passwordHash: string;
   createdAt: string;
+  /** The cloud account this device profile is saved to, when there is one. */
+  cloudId?: string;
 }
 
 /**

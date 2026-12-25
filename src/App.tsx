@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Dumbbell } from 'lucide-react';
 import Auth from './components/Auth';
 import { clearSession, getSessionUserId } from './utils/authStorage';
@@ -59,12 +59,16 @@ import { saveStepsForDate } from './utils/stepsCalculations';
 import { requestPersistentStorage } from './utils/persistentStorage';
 import { exportBackup } from './utils/backupExport';
 import UpdatePrompt from './components/UpdatePrompt';
+import CloudConflictModal from './components/CloudConflictModal';
+import { CloudContext, useCloudSync } from './hooks/useCloudSync';
 import StandaloneRestorePrompt from './components/StandaloneRestorePrompt';
 import { hasSeenStandaloneWelcome, hasSeenWelcomeGuide, isStandalone, markStandaloneWelcomeSeen, markWelcomeGuideSeen } from './utils/pwaInstall';
 import WelcomeGuide from './components/WelcomeGuide';
 import PullToRefresh from './components/PullToRefresh';
 import type { RebalanceChoice } from './components/RebalanceModal';
 import { applyRebalanceChoice, getActiveAdjustment } from './utils/weeklyBalance';
+
+const RESET_OFFLINE = 'לא ניתן למחוק כרגע את העותק בענן, ולכן לא אופס כלום. בדקו את החיבור ונסו שוב.';
 
 async function loadState(userId: string): Promise<AppState | null> {
   // Boot already repaired what's on disk; this keeps the in-memory copy safe too (e.g. after a restore or an unwritable repair).
@@ -279,6 +283,15 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleUpdateProfileFull is recreated every render and only reads state through setAppState.
   }, [userId, weightSyncMetrics, weightSyncLogs, weightSyncPlanKcal, today]);
 
+  /** The guest's data moved to an account's own profile. Loaded first and switched in one step, so no save lands on the wrong profile. */
+  const switchProfile = useCallback(async (newUserId: string) => {
+    const loaded = await loadState(newUserId);
+    setUserId(newUserId);
+    setAppState(loaded);
+  }, []);
+  const cloud = useCloudSync(userId, appState, setAppState, switchProfile);
+  const [resetError, setResetError] = useState<string | null>(null);
+
   async function handleAuthenticated(newUserId: string) {
     setUserId(newUserId);
     const loaded = await loadState(newUserId);
@@ -326,6 +339,7 @@ export default function App() {
     if (userId) {
       const fresh = await loadState(userId);
       if (fresh) setAppState(fresh);
+      await cloud.controls.syncNow();
     }
   }
 
@@ -362,6 +376,12 @@ export default function App() {
   async function handleReset() {
     cancelRestTimer();
     setDeletedFood(null);
+    try {
+      await cloud.removeCloudCopy();
+    } catch {
+      setResetError(RESET_OFFLINE);
+      return;
+    }
     if (userId && appState) {
       // Copy first, then delete: if the copy can't be written the reset still proceeds (the user confirmed it), just without undo.
       const copy = await snapshotStore.saveSafety(userId, appState, 'before-reset').catch(() => null);
@@ -372,9 +392,10 @@ export default function App() {
     setAppState(null);
   }
 
-  function handleLogout() {
+  async function handleLogout() {
     // The rest timer belongs to whoever started it, not to the next person on this device.
     cancelRestTimer();
+    await cloud.signOut();
     setDeletedFood(null);
     clearSession();
     setUserId(null);
@@ -870,57 +891,61 @@ export default function App() {
           </button>
         </div>
       )}
+      {resetError && <Toast message={resetError} onDismiss={() => setResetError(null)} />}
+      {cloud.conflict && <CloudConflictModal cloud={cloud.conflict.cloud} device={appState} onChoose={cloud.resolveConflict} />}
       {weightSyncNote && <Toast message={weightSyncNote} onDismiss={() => setWeightSyncNote(null)} />}
-      <Dashboard
-        appState={displayState ?? appState}
-        onToggleSet={toggleSet}
-        onUpdateSetLog={updateSetLog}
-        onSwapExercise={handleSwapExercise}
-        onRevertExercise={handleRevertExercise}
-        onSaveWeightLog={handleSaveWeightLog}
-        onBulkImportWeightLogs={handleBulkImportWeightLogs}
-        onDeleteWeightLog={handleDeleteWeightLog}
-        onAddPhoto={handleAddPhoto}
-        onDeletePhoto={handleDeletePhoto}
-        onUpdatePhoto={handleUpdatePhoto}
-        onApplyCalorieAdjustment={handleApplyCalorieAdjustment}
-        onSetTdeeAdjustment={handleSetTdeeAdjustment}
-        onApplyTargetAdjustment={handleApplyTargetAdjustment}
-        onQuickCompleteDay={handleQuickCompleteDay}
-        onUndoCompleteDay={handleUndoCompleteDay}
-        onSetSchedule={handleSetSchedule}
-        onSetFixedWeek={handleSetFixedWeek}
-        onClearSchedule={handleClearSchedule}
-        onAddFood={handleAddFood}
-        onToggleFavorite={handleToggleFavorite}
-        onSaveMeal={handleSaveMeal}
-        onDeleteSavedMeal={handleDeleteSavedMeal}
-        onDeleteFood={handleDeleteFood}
-        onUpdateFood={handleUpdateFood}
-        onSaveSteps={handleSaveSteps}
-        onSaveStepGoal={handleSaveStepGoal}
-        onSaveCircumferenceEntry={handleSaveCircumferenceEntry}
-        onDeleteCircumferenceEntry={handleDeleteCircumferenceEntry}
-        onSaveCircumferenceGoals={handleSaveCircumferenceGoals}
-        onApplyProgram={handleApplyProgram}
-        onSaveCustomPlan={handleSaveCustomPlan}
-        onApplyRebalance={handleApplyRebalance}
-        onUpdateProfileFull={handleUpdateProfileFull}
-        onSavePhases={handleSavePhases}
-        onSetFoodDayClosed={handleSetFoodDayClosed}
-        onSetTodayOffset={handleSetTodayOffset}
-        onImportAppState={handleImportAppState}
-        onSaveStepMode={handleSaveStepMode}
-        onSetStepSurplus={handleSetStepSurplus}
-        onClearStepRebalance={handleClearStepRebalance}
-        userId={userId}
-        onRestoreSnapshot={handleRestoreSnapshot}
-        onReset={handleReset}
-        onLogout={handleLogout}
-      />
-      <Suspense fallback={null}>
-        <AICoachDrawer appState={displayState ?? appState} userId={userId} onAddFood={handleAddFood} />
-      </Suspense>
+      <CloudContext.Provider value={cloud.controls}>
+        <Dashboard
+          appState={displayState ?? appState}
+          onToggleSet={toggleSet}
+          onUpdateSetLog={updateSetLog}
+          onSwapExercise={handleSwapExercise}
+          onRevertExercise={handleRevertExercise}
+          onSaveWeightLog={handleSaveWeightLog}
+          onBulkImportWeightLogs={handleBulkImportWeightLogs}
+          onDeleteWeightLog={handleDeleteWeightLog}
+          onAddPhoto={handleAddPhoto}
+          onDeletePhoto={handleDeletePhoto}
+          onUpdatePhoto={handleUpdatePhoto}
+          onApplyCalorieAdjustment={handleApplyCalorieAdjustment}
+          onSetTdeeAdjustment={handleSetTdeeAdjustment}
+          onApplyTargetAdjustment={handleApplyTargetAdjustment}
+          onQuickCompleteDay={handleQuickCompleteDay}
+          onUndoCompleteDay={handleUndoCompleteDay}
+          onSetSchedule={handleSetSchedule}
+          onSetFixedWeek={handleSetFixedWeek}
+          onClearSchedule={handleClearSchedule}
+          onAddFood={handleAddFood}
+          onToggleFavorite={handleToggleFavorite}
+          onSaveMeal={handleSaveMeal}
+          onDeleteSavedMeal={handleDeleteSavedMeal}
+          onDeleteFood={handleDeleteFood}
+          onUpdateFood={handleUpdateFood}
+          onSaveSteps={handleSaveSteps}
+          onSaveStepGoal={handleSaveStepGoal}
+          onSaveCircumferenceEntry={handleSaveCircumferenceEntry}
+          onDeleteCircumferenceEntry={handleDeleteCircumferenceEntry}
+          onSaveCircumferenceGoals={handleSaveCircumferenceGoals}
+          onApplyProgram={handleApplyProgram}
+          onSaveCustomPlan={handleSaveCustomPlan}
+          onApplyRebalance={handleApplyRebalance}
+          onUpdateProfileFull={handleUpdateProfileFull}
+          onSavePhases={handleSavePhases}
+          onSetFoodDayClosed={handleSetFoodDayClosed}
+          onSetTodayOffset={handleSetTodayOffset}
+          onImportAppState={handleImportAppState}
+          onSaveStepMode={handleSaveStepMode}
+          onSetStepSurplus={handleSetStepSurplus}
+          onClearStepRebalance={handleClearStepRebalance}
+          userId={userId}
+          onRestoreSnapshot={handleRestoreSnapshot}
+          onReset={handleReset}
+          onLogout={handleLogout}
+        />
+        <Suspense fallback={null}>
+          <AICoachDrawer appState={displayState ?? appState} userId={userId} onAddFood={handleAddFood} />
+        </Suspense>
+      </CloudContext.Provider>
       {restorePrompt}
     </PullToRefresh>
   );

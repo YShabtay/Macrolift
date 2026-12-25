@@ -38,7 +38,7 @@ function Phone({ x, y, children }: { x: number; y: number; children?: ReactNode 
 /** A phone that keeps its data on itself: a lock on the phone, and a crossed-out cloud beside it (no server, no account). */
 function LocalDataIllustration() {
   return (
-    <svg viewBox="0 0 320 140" className="mx-auto h-36 w-full max-w-xs" role="img" aria-label="הנתונים נשמרים רק בטלפון, בלי ענן ובלי שרת">
+    <svg viewBox="0 0 320 140" className="mx-auto h-36 w-full max-w-xs" role="img" aria-label="בלי חשבון הנתונים נשמרים רק בטלפון">
       <Phone x={134} y={24}>
         <rect x="9" y="18" width="34" height="8" rx="4" fill={LIME} opacity="0.85" />
         <rect x="9" y="32" width="26" height="6" rx="3" className="fill-zinc-200 dark:fill-zinc-700" />
@@ -154,12 +154,12 @@ export default function WelcomeGuide({ onClose }: WelcomeGuideProps) {
   const cards: GuideCard[] = [
     {
       id: 'local',
-      title: 'המידע שלך נשמר אצלך בלבד',
+      title: 'איפה המידע שלך נשמר',
       illustration: <LocalDataIllustration />,
       body: (
         <>
-          <p>ל-MacroLift אין חשבון ואין מסד נתונים. כל מה שתזינו (ארוחות, אימונים, שקילות, תמונות) נשמר על המכשיר הזה. רק כשמשתמשים ב-AI, התוכן הדרוש לתשובה נשלח ל-Google.</p>
-          <p className="mt-2">היתרון: פרטיות מלאה. החיסרון: אם המכשיר או הדפדפן יתנקו, המידע ייעלם, ואף אחד לא יוכל לשחזר אותו בשבילכם. בכרטיס האחרון נסביר איך מגבים.</p>
+          <p>בלי חשבון, כל מה שתזינו נשמר רק על המכשיר הזה. עם חשבון (לא חובה) הנתונים נשמרים גם בענן, ותמונות ההתקדמות נשארות בטלפון. כשמשתמשים ב-AI, התוכן הדרוש לתשובה נשלח ל-Google.</p>
+          <p className="mt-2">בלי חשבון: אם המכשיר או הדפדפן יתנקו, המידע ייעלם. בכרטיס האחרון נסביר איך מגבים.</p>
         </>
       ),
     },

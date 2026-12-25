@@ -1,6 +1,6 @@
 # MacroLift
 
-**A local-first fitness & nutrition PWA in Hebrew (RTL): personalised calorie/macro targets, workout programs, weight-trend analysis and an AI coach, with all user data staying on the device.**
+**A local-first fitness & nutrition PWA in Hebrew (RTL): personalised calorie/macro targets, workout programs, weight-trend analysis and an AI coach. Local-first: it works without an account, and an optional one syncs the data across devices.**
 
 [![CI](https://github.com/YShabtay/Macrolift/actions/workflows/ci.yml/badge.svg)](https://github.com/YShabtay/Macrolift/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Demo-Live%20App-brightgreen)](https://macrolift-one.vercel.app/)
@@ -76,7 +76,7 @@ Most tracking apps share the same weaknesses:
 | Noisy weight | Rolling weekly averages and a trend line. The coach only comments after enough weigh-ins (3+ in each compared week) and never on a single day. |
 | Tedious logging | A fast local database of Israeli staples, barcode scanning, voice logging, meal-photo scan, quick-add shortcuts, and Gemini as a fallback for anything else. |
 | Rigid daily targets | Weekly calorie budget: a heavy day is balanced across the rest of the week instead of "failing" the day. |
-| Privacy | No accounts and no database. Everything, photos included, is stored on the device, with JSON backup/restore for portability. Only the AI features (coach questions, photo review, meal scan) send text or images, through the serverless proxy, to Google Gemini (free tier, so Google may use the content to improve its services). The app has its own privacy and terms page, a medical disclaimer at sign-up, and is for adults (18+). |
+| Privacy | No account is needed: by default everything stays on the device, with JSON backup/restore. An optional account (Supabase, row level security) syncs the data across devices; progress photos never leave the device. The AI features (coach questions, photo review, meal scan) send text or images, through the serverless proxy, to Google Gemini (free tier, so Google may use the content to improve its services). The app has its own privacy and terms page, a medical disclaimer at sign-up, and is for adults (18+). |
 | Generic training | Programs matched to days per week, gender and target-muscle focus, with weekly volume checked against the 12-16 sets/week range per muscle group. |
 
 ---
@@ -133,13 +133,15 @@ flowchart LR
     UI --> Utils["Pure calculation modules<br/>(nutrition, volume, weekly balance, trends)"]
     UI -->|"AI requests"| Proxy["/api/gemini<br/>(Vercel serverless)"]
     Proxy -->|"server-side key"| Gemini["Gemini API"]
+    State -->|"optional account"| Cloud["Supabase<br/>(auth + Postgres with RLS)"]
     UI -->|"barcode"| OFF["Open Food Facts"]
     SW["Service worker<br/>(Workbox)"] --- UI
 ```
 
 Design decisions worth knowing:
 
-- **Local-first by choice.** All persistence goes through one abstraction (`src/services/storageService.ts`), so a backend can be added later without touching the UI. [`schema.sql`](schema.sql) sketches that target shape.
+- **Local-first by choice.** The device is where the app reads and writes (`src/services/storageService.ts`), so it works offline and without an account.
+- **Sync that never guesses.** With an account, each device remembers the server version and a fingerprint of its own data at the last match (`src/utils/syncEngine.ts`). Only one side changed: it wins. Both changed: the person chooses, and the other version is kept as a local backup. Writes name the version they replace, so two devices cannot silently overwrite each other. The tables and their row level security are in [`supabase/setup.sql`](supabase/setup.sql).
 - **Logic is separated from UI.** Calculations live in small, pure modules under `src/utils` (for example `calculations.ts`, `weeklyBalance.ts`, `planVolume.ts`, `coachInsights.ts`), which keeps them easy to reason about and to test.
 - **The AI key never reaches the browser.** In production every AI call goes through `api/gemini.ts`, a serverless proxy that holds the key server-side and enforces a model allow-list, request-size and token caps, a same-origin check and a per-IP rate limit. During local development the app calls Google directly with `VITE_GEMINI_API_KEY`, which is compiled out of production builds.
 - **Heavy dependencies load on demand.** The barcode decoder (ZXing) is only fetched when the scanner opens.
@@ -165,7 +167,7 @@ src/data/         Workout templates, muscle labels and the local food database
 npm test
 ```
 
-526 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
+534 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
 
 | Area | What is verified |
 | --- | --- |
@@ -223,7 +225,8 @@ Without a key the app still works; only the AI features are unavailable.
 
 ## Limitations and next steps
 
-- Data lives on a single device. Backup/restore covers moving between devices; optional cloud backup is the main candidate for a future version.
+- Cloud accounts do not yet have password reset or account deletion from inside the app, and progress photos are not synced.
+- Next: a weekly AI message quota, and a coaches tab.
 - The nutrition model gives estimates for healthy adults, not medical advice (the app shows a disclaimer).
 
 ---

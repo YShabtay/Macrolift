@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, Dumbbell, Eye, EyeOff, FileUp, Loader2, Lock, LogIn, Mail, Smartphone, Sparkles, User, UserPlus, X, Zap } from 'lucide-react';
-import { hashPassword, loadUsers, saveUsers, setSessionUserId } from '../utils/authStorage';
+import { ArrowRight, Check, ChevronLeft, Dumbbell, Eye, EyeOff, FileUp, Loader2, Lock, LogIn, Mail, Smartphone, Sparkles, User, X, Zap } from 'lucide-react';
+import { hashPassword, loadUsers, setSessionUserId } from '../utils/authStorage';
 import type { AuthUser } from '../utils/authStorage';
 import { ThemeToggleButton } from './ThemeToggle';
 import Toast from './Toast';
@@ -8,45 +8,14 @@ import { startDemoSession } from '../utils/demoData';
 import { isLocalProfile, openLocalProfile, restoreProfileFromBackup, startGuestSession } from '../utils/localProfiles';
 import RestoreResultModal, { type RestoreResult } from './RestoreResultModal';
 import WelcomeScreen from './WelcomeScreen';
+import { cloudSignIn, cloudSignUp, CloudError } from '../services/cloud';
+import { openCloudProfile } from '../utils/cloudAccount';
+import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules, getPasswordStrength, type PasswordStrength } from '../utils/passwordRules';
 
 // ---------------------------------------------------------------------------
 // Validation helpers
 // ---------------------------------------------------------------------------
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-interface PasswordRule {
-  key: 'length' | 'upper' | 'lower' | 'number' | 'special';
-  label: string;
-  isValid: boolean;
-}
-
-function getPasswordRules(password: string): PasswordRule[] {
-  return [
-    { key: 'length', label: 'לפחות 8 תווים', isValid: password.length >= 8 },
-    { key: 'upper', label: 'אות גדולה (A-Z)', isValid: /[A-Z]/.test(password) },
-    { key: 'lower', label: 'אות קטנה (a-z)', isValid: /[a-z]/.test(password) },
-    { key: 'number', label: 'ספרה (0-9)', isValid: /[0-9]/.test(password) },
-    { key: 'special', label: 'תו מיוחד (!@#...)', isValid: /[^A-Za-z0-9]/.test(password) },
-  ];
-}
-
-const PASSWORD_RULE_ERRORS: Record<PasswordRule['key'], string> = {
-  length: 'הסיסמה חייבת לכלול לפחות 8 תווים',
-  upper: 'הסיסמה חייבת לכלול אות גדולה אחת לפחות',
-  lower: 'הסיסמה חייבת לכלול אות קטנה אחת לפחות',
-  number: 'הסיסמה חייבת לכלול ספרה אחת לפחות',
-  special: 'הסיסמה חייבת לכלול תו מיוחד אחד לפחות',
-};
-
-type PasswordStrength = 'weak' | 'medium' | 'strong';
-
-function getPasswordStrength(rules: PasswordRule[]): PasswordStrength {
-  const satisfied = rules.filter((r) => r.isValid).length;
-  if (satisfied >= 5) return 'strong';
-  if (satisfied >= 3) return 'medium';
-  return 'weak';
-}
 
 // ---------------------------------------------------------------------------
 // Component
@@ -107,10 +76,8 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const isPasswordValid = passwordRules.every((r) => r.isValid);
   const passwordStrength = getPasswordStrength(passwordRules);
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
-  // Email is optional now (no verification step) - only validated when the user actually filled it in.
-  const isEmailValid = email.trim() === '' || EMAIL_REGEX.test(email.trim());
-  const isRegisterFormValid =
-    fullName.trim().length >= 2 && username.trim().length >= 3 && isEmailValid && isPasswordValid && passwordsMatch;
+  const isEmailValid = EMAIL_REGEX.test(email.trim());
+  const isRegisterFormValid = fullName.trim().length >= 2 && isEmailValid && isPasswordValid && passwordsMatch;
 
   function resetFields() {
     setFullName('');
@@ -173,30 +140,42 @@ export default function Auth({ onAuthenticated }: AuthProps) {
     }
   }
 
+  /** Signs in (or up) with a cloud account and opens its profile on this device. */
+  async function enterWithAccount(signIn: () => Promise<Parameters<typeof openCloudProfile>[0]>) {
+    setIsSubmitting(true);
+    try {
+      onAuthenticated(await openCloudProfile(await signIn()));
+    } catch (err) {
+      setError(err instanceof CloudError ? err.message : 'הפעולה נכשלה, נסו שוב');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    const normalizedUsername = username.trim().toLowerCase();
-
     if (mode === 'login') {
-      if (normalizedUsername.length < 3) {
-        setError('שם משתמש חייב להכיל לפחות 3 תווים');
+      const identifier = username.trim().toLowerCase();
+      if (identifier.length < 3) {
+        setError('יש להזין מייל');
         return;
       }
       if (password.length < 1) {
         setError('יש להזין סיסמה');
         return;
       }
+      if (identifier.includes('@')) {
+        await enterWithAccount(() => cloudSignIn(identifier, password));
+        return;
+      }
+      // A username: an account from before the cloud, which exists on this device only.
       setIsSubmitting(true);
       try {
         const users = await loadUsers();
         const passwordHash = await hashPassword(password);
-        const existing = users.find((u) => u.username === normalizedUsername);
-        if (users.length === 0) {
-          setError('אין עדיין חשבונות במכשיר או בדפדפן הזה. צרו חשבון חדש, שחזרו מקובץ גיבוי או התנסו כאורח.');
-          return;
-        }
+        const existing = users.find((u) => u.username === identifier);
         if (!existing || existing.passwordHash !== passwordHash) {
           setError('שם משתמש או סיסמה שגויים');
           return;
@@ -209,19 +188,12 @@ export default function Auth({ onAuthenticated }: AuthProps) {
       return;
     }
 
-    // Registration - validate, then create the account and sign in right away.
-    const normalizedEmail = email.trim().toLowerCase();
     const failedRule = passwordRules.find((r) => !r.isValid);
-
     if (fullName.trim().length < 2) {
       setError('יש להזין שם מלא תקין');
       return;
     }
-    if (normalizedUsername.length < 3) {
-      setError('שם משתמש חייב להכיל לפחות 3 תווים');
-      return;
-    }
-    if (normalizedEmail && !EMAIL_REGEX.test(normalizedEmail)) {
+    if (!isEmailValid) {
       setError('כתובת המייל אינה תקינה');
       return;
     }
@@ -233,32 +205,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
       setError('הסיסמאות אינן תואמות');
       return;
     }
-
-    setIsSubmitting(true);
-    try {
-      const users = await loadUsers();
-      if (users.some((u) => u.username === normalizedUsername)) {
-        setError('שם המשתמש כבר תפוס, נסה/י שם אחר');
-        return;
-      }
-      if (normalizedEmail && users.some((u) => u.email?.toLowerCase() === normalizedEmail)) {
-        setError('כתובת המייל כבר רשומה במערכת');
-        return;
-      }
-      const newUser: AuthUser = {
-        id: crypto.randomUUID(),
-        fullName: fullName.trim(),
-        username: normalizedUsername,
-        email: normalizedEmail,
-        passwordHash: await hashPassword(password),
-        createdAt: new Date().toISOString(),
-      };
-      await saveUsers([...users, newUser]);
-      await setSessionUserId(newUser.id);
-      onAuthenticated(newUser.id);
-    } finally {
-      setIsSubmitting(false);
-    }
+    await enterWithAccount(() => cloudSignUp(email.trim().toLowerCase(), password, fullName.trim()));
   }
 
   // Shared by both views: the hidden file picker for restoring a backup, the result dialog and the toast.
@@ -341,8 +288,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
             <div>
               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">ברוכים הבאים! 👋</p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                אין עדיין נתונים שמורים במכשיר או בדפדפן הזה. הנתונים נשמרים אצלכם בלבד, ולכן צרו פרופיל חדש, שחזרו מקובץ גיבוי, או התנסו מיד
-                כאורח.
+                אין עדיין נתונים שמורים במכשיר או בדפדפן הזה. יש לכם חשבון? התחברו. אפשר גם להירשם, לשחזר מקובץ גיבוי, או להתנסות מיד כאורח.
               </p>
             </div>
           </div>
@@ -405,20 +351,24 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   </Field>
                 )}
 
-                <Field icon={UserPlus} label="שם משתמש">
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="שם משתמש"
-                    autoCapitalize="none"
-                    className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
-                  />
-                </Field>
+                {mode === 'login' && (
+                  <Field icon={Mail} label="מייל">
+                    <input
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="name@example.com"
+                      dir="ltr"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
+                    />
+                  </Field>
+                )}
 
                 {mode === 'register' && (
                   <div>
-                    <Field icon={Mail} label="כתובת מייל (אופציונלי)">
+                    <Field icon={Mail} label="כתובת מייל">
                       <input
                         type="email"
                         value={email}

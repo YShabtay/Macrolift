@@ -45,6 +45,7 @@ import CalorieAdjustControl from './CalorieAdjustControl';
 import MobileTabBar from './MobileTabBar';
 import ProfileWeightSyncCard from './ProfileWeightSyncCard';
 import AppVersionCard from './AppVersionCard';
+import CloudAccountCard from './CloudAccountCard';
 import PhasePicker, { ALL_PHASES, PhasesEditorModal } from './PhasePicker';
 import { PHASE_LABELS, filterLogsToPhase, getEffectivePhases, getPhaseStats, photosForPhase } from '../utils/phases';
 import PrivacyTermsModal from './PrivacyTermsModal';
@@ -2500,10 +2501,12 @@ function ProfileTab({
           {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
         </p>
         <p className="mt-4 rounded-xl border border-lime-400/25 bg-lime-400/5 p-3.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-          💡 שים לב: המידע נשמר באופן פרטי ומקומי על המכשיר שלך. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו
+          💡 שים לב: בלי חשבון, המידע נשמר רק על המכשיר שלך, ותמונות ההתקדמות נשארות במכשיר גם עם חשבון. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו
           במסך הבית בלחיצה אחת.
         </p>
       </div>
+
+      {userId !== DEMO_USER_ID && <CloudAccountCard />}
 
       <AutoBackupCard userId={userId} refreshKey={appState} onRestore={onRestoreSnapshot} />
 

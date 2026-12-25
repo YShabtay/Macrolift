@@ -37,7 +37,7 @@ export default function ResetConfirmModal({ onConfirm, onClose }: ResetConfirmMo
 
         <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
           כל היסטוריית האימונים והשקילות, יומן התזונה, תמונות ההתקדמות ומדידות ההיקפים - <b>יימחקו לצמיתות</b> מהמכשיר
-          הזה, ושאלון ה-Onboarding ייפתח מחדש. פעולה זו אינה הפיכה.
+          הזה (ואם מחובר חשבון, גם מהענן), ושאלון ה-Onboarding ייפתח מחדש. פעולה זו אינה הפיכה.
         </p>
 
         <div className="flex gap-2">
