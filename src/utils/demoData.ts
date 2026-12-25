@@ -25,22 +25,16 @@ export const DEMO_USER_ID = 'demo-guest';
 const BEFORE_PHOTO_SOURCE_URL = '/images/demo/progress-before.jpg';
 const AFTER_PHOTO_SOURCE_URL = '/images/demo/progress-after.jpg';
 
-const BEFORE_PHOTO_DATE = '2026-03-15';
 const BEFORE_PHOTO_WEIGHT_KG = 66.5;
-const AFTER_PHOTO_DATE = '2026-09-20';
-const AFTER_PHOTO_WEIGHT_KG = 68.8;
+const DEMO_CURRENT_WEIGHT_KG = 68.8;
+const DEMO_CUT_START_WEIGHT_KG = 72;
+const DEMO_TRAINING_DAYS = [0, 2, 4]; // Sunday, Tuesday, Thursday
 
 const MAX_IMAGE_DIMENSION = 900;
 const JPEG_QUALITY = 0.8;
 
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
-}
-
-function daysAgoIso(daysAgo: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return formatIsoDate(d);
 }
 
 function addDaysIso(dateStr: string, days: number): string {
@@ -83,36 +77,40 @@ async function fetchImageAsDataUrl(url: string): Promise<string> {
   return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
 }
 
-export function buildDemoMetrics(): UserMetrics {
+/**
+ * The demo person's story, told relative to today so it never goes stale: a cut, then a lean bulk that started six months ago
+ * (the first progress photo) and is still going, with the second photo taken a few days ago.
+ */
+export function getDemoDates(today: string = todayIso()) {
+  const bulkStart = addDaysIso(today, -182);
+  return { cutStart: addDaysIso(bulkStart, -105), bulkStart, afterPhoto: addDaysIso(today, -6) };
+}
+
+export function buildDemoMetrics(today: string = todayIso()): UserMetrics {
   return {
     gender: 'male',
     age: 29,
     heightCm: 170,
-    weightKg: 68.8,
+    weightKg: DEMO_CURRENT_WEIGHT_KG,
     averageDailySteps: 7800,
     trainingDaysPerWeek: 3,
     bodyState: 'athletic',
     goal: 'gain_muscle',
     goalIntensity: 'moderate',
     bulkingPlan: {
-      durationMonths: 6,
-      startDate: daysAgoIso(56),
+      durationMonths: 9,
+      startDate: getDemoDates(today).bulkStart,
       gainMode: 'per_region',
       regionGainCm: { armCm: 2, chestCm: 3, hipCm: 3 },
     },
   };
 }
 
-/** The demo person's story: a cut until mid-March (the first progress photo), then a lean bulk that is still going. */
-const DEMO_CUT_START = '2025-12-01';
-const DEMO_BULK_START = '2026-03-15';
-const DEMO_CUT_START_WEIGHT_KG = 72;
-
-/** Weigh-ins every 3 days from `from` to `to`, moving evenly from `fromKg` to `toKg` with a little day-to-day noise. */
+/** Weigh-ins every 2 days from `from` to `to`, moving evenly from `fromKg` to `toKg` with a little day-to-day noise. */
 function weighInsBetween(from: string, to: string, fromKg: number, toKg: number, idPrefix: string): WeightLog[] {
   const logs: WeightLog[] = [];
   const total = Math.max(daysBetweenDates(from, to), 1);
-  for (let offset = 0, i = 0; offset <= total; offset += 3, i += 1) {
+  for (let offset = 0, i = 0; offset <= total; offset += 2, i += 1) {
     const date = addDaysIso(from, offset);
     const trend = fromKg + (toKg - fromKg) * (offset / total);
     logs.push({ id: `${idPrefix}-${date}`, date, weightKg: round1(trend + Math.sin(i * 1.7) * 0.25) });
@@ -129,13 +127,14 @@ function daysBetweenDates(from: string, to: string): number {
  * The periods are exported by `buildDemoPhases`.
  */
 export function buildDemoWeightLogs(endWeight: number, today: string = todayIso()): WeightLog[] {
+  const { cutStart, bulkStart } = getDemoDates(today);
   const recentStart = addDaysIso(today, -56);
   const startWeight = round1(endWeight - 1.6);
   const logs: WeightLog[] = [
-    ...weighInsBetween(DEMO_CUT_START, addDaysIso(DEMO_BULK_START, -1), DEMO_CUT_START_WEIGHT_KG, 66.5, 'demo-cut'),
-    ...weighInsBetween(addDaysIso(DEMO_BULK_START, 2), addDaysIso(recentStart, -3), 66.5, startWeight, 'demo-bulk'),
+    ...weighInsBetween(cutStart, addDaysIso(bulkStart, -2), DEMO_CUT_START_WEIGHT_KG, BEFORE_PHOTO_WEIGHT_KG, 'demo-cut'),
+    ...weighInsBetween(bulkStart, addDaysIso(recentStart, -2), BEFORE_PHOTO_WEIGHT_KG, startWeight, 'demo-bulk'),
   ];
-  for (let d = 56; d >= 3; d -= 3) {
+  for (let d = 56; d >= 2; d -= 2) {
     const progress = 1 - d / 56;
     const trend = startWeight + (endWeight - startWeight) * progress;
     const noise = Math.sin(d * 1.7) * 0.25;
@@ -146,10 +145,21 @@ export function buildDemoWeightLogs(endWeight: number, today: string = todayIso(
 }
 
 /** The two periods of the demo story: the cut that ended the day before the first photo, and the bulk that is still going. */
-export function buildDemoPhases(): GoalPhase[] {
+export function buildDemoPhases(today: string = todayIso()): GoalPhase[] {
+  const { cutStart, bulkStart } = getDemoDates(today);
   return [
-    { id: 'demo-phase-cut', goal: 'lose_weight', startDate: DEMO_CUT_START, endDate: addDaysIso(DEMO_BULK_START, -1) },
-    { id: 'demo-phase-bulk', goal: 'gain_muscle', startDate: DEMO_BULK_START },
+    { id: 'demo-phase-cut', goal: 'lose_weight', startDate: cutStart, endDate: addDaysIso(bulkStart, -1) },
+    { id: 'demo-phase-bulk', goal: 'gain_muscle', startDate: bulkStart },
+  ];
+}
+
+/** The two progress photos' dates and weights: each is a day with a weigh-in, and shows that weigh-in's number. */
+export function buildDemoPhotoEntries(weightLogs: WeightLog[], today: string = todayIso()) {
+  const { bulkStart, afterPhoto } = getDemoDates(today);
+  const weightOn = (date: string) => weightLogs.find((l) => l.date === date)?.weightKg;
+  return [
+    { id: 'demo-photo-before', date: bulkStart, weightKg: weightOn(bulkStart), notes: 'תחילת תוכנית מסה מבוקרת' },
+    { id: 'demo-photo-after', date: afterPhoto, weightKg: weightOn(afterPhoto), notes: 'מצב נוכחי לאחר 6 חודשים' },
   ];
 }
 
@@ -244,20 +254,26 @@ function buildDemoTodayFood(): FoodEntry[] {
   ];
 }
 
-/** Builds this week's schedule (Sun/Tue/Thu, matching the FBW template's day labels) and marks past/in-progress sets as completed. */
-function buildDemoScheduleAndProgress(workoutDays: DayWorkout[]): {
+/**
+ * Sunday/Tuesday/Thursday sessions from the start of the bulk up to the end of this week (matching the FBW template's day labels).
+ * Past sessions are fully completed and today's is partway through. Exported for tests.
+ */
+export function buildDemoScheduleAndProgress(
+  workoutDays: DayWorkout[],
+  today: string = todayIso(),
+): {
   schedule: WorkoutScheduleEntry[];
   progress: SetProgressEntry[];
 } {
-  const today = todayIso();
-  const weekStart = getWeekStart(today);
-  const [fbwA, fbwB, fbwC] = workoutDays;
-
-  const schedule: WorkoutScheduleEntry[] = [
-    { date: weekStart, dayId: fbwA.id },
-    { date: addDaysIso(weekStart, 2), dayId: fbwB.id },
-    { date: addDaysIso(weekStart, 4), dayId: fbwC.id },
-  ];
+  const { bulkStart } = getDemoDates(today);
+  const schedule: WorkoutScheduleEntry[] = [];
+  const thisWeek = getWeekStart(today);
+  for (let week = getWeekStart(bulkStart); week <= thisWeek; week = addDaysIso(week, 7)) {
+    DEMO_TRAINING_DAYS.forEach((weekday, position) => {
+      const date = addDaysIso(week, weekday);
+      if (date >= bulkStart) schedule.push({ date, dayId: workoutDays[position % workoutDays.length].id, fixed: true });
+    });
+  }
 
   const progress: SetProgressEntry[] = [];
   for (const entry of schedule) {
@@ -265,9 +281,8 @@ function buildDemoScheduleAndProgress(workoutDays: DayWorkout[]): {
     if (!dayWorkout) continue;
 
     if (entry.date < today) {
-      // Already happened this week - fully completed.
       for (const exercise of dayWorkout.exercises) {
-        progress.push({ exerciseId: exercise.id, dayId: entry.dayId, date: entry.date, completedSets: exercise.sets });
+        progress.push({ exerciseId: exercise.id, dayId: entry.dayId, date: entry.date, completedSets: exercise.sets, exerciseName: exercise.name });
       }
     } else if (entry.date === today) {
       // Today's session - partway through, for a "live" feel.
@@ -275,7 +290,7 @@ function buildDemoScheduleAndProgress(workoutDays: DayWorkout[]): {
       dayWorkout.exercises.forEach((exercise, idx) => {
         const completedSets = idx < doneCount - 1 ? exercise.sets : idx === doneCount - 1 ? Math.ceil(exercise.sets / 2) : 0;
         if (completedSets > 0) {
-          progress.push({ exerciseId: exercise.id, dayId: entry.dayId, date: entry.date, completedSets });
+          progress.push({ exerciseId: exercise.id, dayId: entry.dayId, date: entry.date, completedSets, exerciseName: exercise.name });
         }
       });
     }
@@ -294,7 +309,7 @@ export async function buildDemoAppState(): Promise<AppState> {
   const profile: UserProfile = {
     id: DEMO_USER_ID,
     name: 'משתמש דמו',
-    createdAt: `${DEMO_CUT_START}T08:00:00.000Z`,
+    createdAt: `${getDemoDates().cutStart}T08:00:00.000Z`,
     metrics,
   };
 
@@ -305,22 +320,10 @@ export async function buildDemoAppState(): Promise<AppState> {
 
   const weightLogs = buildDemoWeightLogs(metrics.weightKg);
 
-  const progressPhotos: ProgressPhoto[] = [
-    {
-      id: 'demo-photo-before',
-      date: BEFORE_PHOTO_DATE,
-      photoUrl: beforePhotoUrl,
-      weightKg: BEFORE_PHOTO_WEIGHT_KG,
-      notes: 'תחילת תוכנית מסה מבוקרת',
-    },
-    {
-      id: 'demo-photo-after',
-      date: AFTER_PHOTO_DATE,
-      photoUrl: afterPhotoUrl,
-      weightKg: AFTER_PHOTO_WEIGHT_KG,
-      notes: 'מצב נוכחי לאחר 6 חודשים',
-    },
-  ];
+  const progressPhotos: ProgressPhoto[] = buildDemoPhotoEntries(weightLogs).map((entry, i) => ({
+    ...entry,
+    photoUrl: i === 0 ? beforePhotoUrl : afterPhotoUrl,
+  }));
 
   const { schedule, progress } = buildDemoScheduleAndProgress(workoutPlan.days);
 
@@ -332,6 +335,7 @@ export async function buildDemoAppState(): Promise<AppState> {
     weightLogs,
     progressPhotos,
     schedule,
+    fixedWeek: DEMO_TRAINING_DAYS,
     foodLog: [...buildDemoWeekFoodLog(nutritionPlan), ...buildDemoTodayFood()],
     stepLogs: buildDemoStepLogs(metrics.averageDailySteps),
     // The calorie bank is the interesting mode to look at: steps above the goal become calories, short days take them off.

@@ -667,17 +667,18 @@ function DashboardTab({
   const showPhotoReminder = latestPhotoDaysAgo === null || latestPhotoDaysAgo >= 30;
 
   // The dashboard hero: one photo and the "start workout" action (today's focus is shown in the banner below it).
+  // Its headline follows the calendar: done, planned, a rest day, or nothing planned.
+  const isRestToday = getScheduleForDate(schedule, today)?.dayId === REST_DAY_ID;
   const heroSlides: HeroSlide[] = useMemo(() => {
-    return [
-      {
-        id: 'today',
-        eyebrow: todaysDay.dayLabel,
-        headline: 'אימון היום מחכה לך',
-        ctaLabel: 'התחל אימון',
-        onCta: () => onNavigate('workout'),
-      },
-    ];
-  }, [todaysDay, onNavigate]);
+    const hero = todaysDayCompleted
+      ? { eyebrow: plannedToday?.day.dayLabel ?? '', headline: 'אימון היום הושלם 🎉', ctaLabel: 'לתוכנית האימונים' }
+      : plannedToday
+        ? { eyebrow: plannedToday.day.dayLabel, headline: 'אימון היום מחכה לך', ctaLabel: 'התחל אימון' }
+        : isRestToday
+          ? { eyebrow: '', headline: 'היום יום מנוחה', ctaLabel: 'לתוכנית האימונים' }
+          : { eyebrow: '', headline: 'אין אימון משובץ להיום', ctaLabel: 'לתוכנית האימונים' };
+    return [{ id: 'today', ...hero, onCta: () => onNavigate('workout') }];
+  }, [plannedToday, todaysDayCompleted, isRestToday, onNavigate]);
 
   return (
     <div className="flex flex-col gap-6">

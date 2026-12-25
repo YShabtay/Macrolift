@@ -1,6 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { calculateNutritionPlan } from './calculations';
-import { buildDemoMetrics, buildDemoPhases, buildDemoStepLogs, buildDemoWeekFoodLog, buildDemoWeightLogs } from './demoData';
+import { getWeeklyCoachInsight } from './coachInsights';
+import { getWorkoutTemplate } from '../data/workoutTemplates';
+import {
+  buildDemoMetrics,
+  buildDemoPhases,
+  buildDemoPhotoEntries,
+  buildDemoScheduleAndProgress,
+  buildDemoStepLogs,
+  buildDemoWeekFoodLog,
+  buildDemoWeightLogs,
+  getDemoDates,
+} from './demoData';
 import { filterLogsToPhase, getPhaseStats, validatePhases } from './phases';
 import { getOvershootCoverage, shouldOfferRebalance } from './overshoot';
 import { getWeightSyncSuggestion } from './profileWeightSync';
@@ -42,13 +53,14 @@ describe('demo data for the steps and calories screens', () => {
 
 describe('demo data for the progress periods', () => {
   const TODAY = '2026-10-10';
-  const phases = buildDemoPhases();
+  const phases = buildDemoPhases(TODAY);
   const logs = buildDemoWeightLogs(68.8, TODAY);
 
   it('has a cut that ends the day before the bulk starts, and the bulk is still going', () => {
     expect(validatePhases(phases)).toBeNull();
     expect(phases.map((p) => p.goal)).toEqual(['lose_weight', 'gain_muscle']);
-    expect(phases[0].endDate).toBe('2026-03-14');
+    expect(phases[0].endDate).toBe('2026-04-10');
+    expect(phases[1].startDate).toBe('2026-04-11');
     expect(phases[1].endDate).toBeUndefined();
   });
 
@@ -70,3 +82,35 @@ describe('demo data for the progress periods', () => {
   });
 });
 
+
+// The demo is told relative to today, so photos, periods, weigh-ins and workouts must agree on any day a visitor opens it.
+describe.each(['2026-10-04', '2026-12-25', '2027-06-09'])('the demo story tells one story on %s', (today) => {
+  const logs = buildDemoWeightLogs(68.8, today);
+  const { bulkStart } = getDemoDates(today);
+  const workoutPlan = getWorkoutTemplate('fbw', 3);
+  const { schedule, progress } = buildDemoScheduleAndProgress(workoutPlan.days, today);
+
+  it('gives each photo the weight that was weighed that day, the first on the day the bulk started', () => {
+    const photos = buildDemoPhotoEntries(logs, today);
+    for (const photo of photos) expect(photo.weightKg).toBe(logs.find((l) => l.date === photo.date)?.weightKg);
+    expect(photos[0]).toMatchObject({ date: bulkStart, weightKg: 66.5 });
+    expect(photos[1].weightKg).toBeGreaterThan(68);
+    expect(photos[1].date < today).toBe(true);
+    expect(buildDemoMetrics(today).bulkingPlan?.startDate).toBe(bulkStart);
+  });
+
+  it('has trained three times a week since the bulk started, and only up to today', () => {
+    const done = new Set(progress.map((p) => p.date));
+    expect(done.size).toBeGreaterThanOrEqual(75);
+    expect([...done].every((d) => d >= bulkStart && d <= today)).toBe(true);
+    expect(schedule.filter((e) => e.date < today).every((e) => done.has(e.date))).toBe(true);
+  });
+
+  it('has enough weigh-ins for the coach to read the trend', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(`${today}T12:00:00`));
+    const insight = getWeeklyCoachInsight({ goal: 'gain_muscle', weightLogs: logs, workoutPlan, progress: [] });
+    vi.useRealTimers();
+    expect(insight.message).not.toContain('שקילות בכל שבוע');
+  });
+});

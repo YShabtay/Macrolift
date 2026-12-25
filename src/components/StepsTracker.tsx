@@ -212,7 +212,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
               aria-label="עריכת יעד צעדים"
               className="flex items-center gap-1 rounded-lg border border-zinc-300 dark:border-zinc-700 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 transition hover:border-lime-400/50"
             >
-              {isWeekly ? `ממוצע: ${baseGoalSteps.toLocaleString()} ליום` : `יעד: ${displayGoal.toLocaleString()}`}
+              {isWeekly ? `יעד: ${baseGoalSteps.toLocaleString()} ליום` : `יעד: ${displayGoal.toLocaleString()}`}
               <Pencil className="h-3 w-3" />
             </button>
           </div>

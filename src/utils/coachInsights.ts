@@ -1,5 +1,5 @@
 import type { Exercise, Goal, SetProgressEntry, WeightLog, WorkoutPlan } from '../types/fitness';
-import { buildWeeklySummaries, todayIso } from './weightCalculations';
+import { buildWeeklySummaries, getWeekStart, todayIso } from './weightCalculations';
 
 export interface CoachInsight {
   emoji: string;
@@ -38,7 +38,11 @@ function findTodayCompletedStrengthExercise(
 const MIN_WEIGH_INS_PER_WEEK = 3;
 
 function getWeightTrendInsight(goal: Goal, weightLogs: WeightLog[]): CoachInsight | null {
-  const summaries = buildWeeklySummaries(weightLogs);
+  const allWeeks = buildWeeklySummaries(weightLogs);
+  // The week that is still running joins only once it has enough weigh-ins, so its first days don't hide two full weeks.
+  const newest = allWeeks[allWeeks.length - 1];
+  const isNewestUnfinished = !!newest && newest.weekStart === getWeekStart(todayIso()) && newest.daysLogged < MIN_WEIGH_INS_PER_WEEK;
+  const summaries = isNewestUnfinished ? allWeeks.slice(0, -1) : allWeeks;
   if (summaries.length < 2) return null;
 
   const last = summaries[summaries.length - 1];
