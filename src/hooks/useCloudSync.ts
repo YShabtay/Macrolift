@@ -87,6 +87,16 @@ export function useCloudSync(
     }
   }, [setAppState]);
 
+  /** Asked again whenever the app comes back: a failed first try, or a role given while it was open, must not wait for a full restart. */
+  const checkRole = useCallback(() => {
+    const link = account.current;
+    if (!link) return;
+    cloudRole(link.cloudId).then(
+      (role) => account.current?.cloudId === link.cloudId && role !== null && setIsAdmin(role === 'admin'),
+      () => undefined,
+    );
+  }, []);
+
   /** One run at a time; a change that arrives during a run gets another look when it ends. */
   const sync = useCallback((): Promise<void> => {
     if (running.current) {
@@ -119,16 +129,13 @@ export function useCloudSync(
         return;
       }
       setEmail(user.email);
-      cloudRole(cloudId).then(
-        (role) => !cancelled && setIsAdmin(role === 'admin'),
-        () => undefined,
-      );
+      checkRole();
       void sync();
     })();
     return () => {
       cancelled = true;
     };
-  }, [userId, linkVersion, sync]);
+  }, [userId, linkVersion, sync, checkRole]);
 
   useEffect(() => {
     if (!appState) return;
@@ -138,14 +145,17 @@ export function useCloudSync(
 
   // Coming back to the app fetches what another device did; leaving it, or regaining a connection, sends what is waiting.
   useEffect(() => {
-    const trigger = () => void sync();
+    const trigger = () => {
+      if (document.visibilityState === 'visible') checkRole();
+      void sync();
+    };
     document.addEventListener('visibilitychange', trigger);
     window.addEventListener('online', trigger);
     return () => {
       document.removeEventListener('visibilitychange', trigger);
       window.removeEventListener('online', trigger);
     };
-  }, [sync]);
+  }, [sync, checkRole]);
 
   const connect = useCallback<CloudControls['connect']>(
     async (mode, newEmail, password) => {
@@ -206,6 +216,10 @@ export function useCloudSync(
     saveSyncMeta(link.userId, null);
   }, []);
 
-  const controls: CloudControls = { status, email, isAdmin, connect, syncNow: sync };
+  const syncNow = useCallback(() => {
+    checkRole();
+    return sync();
+  }, [checkRole, sync]);
+  const controls: CloudControls = { status, email, isAdmin, connect, syncNow };
   return { controls, conflict, resolveConflict, signOut, removeCloudCopy };
 }

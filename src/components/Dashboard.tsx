@@ -46,6 +46,7 @@ import MobileTabBar from './MobileTabBar';
 import ProfileWeightSyncCard from './ProfileWeightSyncCard';
 import AppVersionCard from './AppVersionCard';
 import CloudAccountCard from './CloudAccountCard';
+import AdminBadge from './AdminBadge';
 import PhasePicker, { ALL_PHASES, PhasesEditorModal } from './PhasePicker';
 import { PHASE_LABELS, filterLogsToPhase, getEffectivePhases, getPhaseStats, photosForPhase } from '../utils/phases';
 import PrivacyTermsModal from './PrivacyTermsModal';
@@ -2262,6 +2263,7 @@ function ProfileTab({
       <div className="glass-card p-5 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-2">
           <div className="flex flex-wrap gap-2">
+            <AdminBadge />
             <span className="rounded-lg border border-lime-400/30 bg-lime-400/10 px-3 py-1.5 text-xs font-semibold text-lime-700 dark:text-lime-400">
               {GOAL_LABELS[metrics.goal]}
             </span>
@@ -2301,6 +2303,8 @@ function ProfileTab({
           ))}
         </div>
       </div>
+
+      {userId !== DEMO_USER_ID && <CloudAccountCard />}
 
       <button
         type="button"
@@ -2505,8 +2509,6 @@ function ProfileTab({
           במסך הבית בלחיצה אחת.
         </p>
       </div>
-
-      {userId !== DEMO_USER_ID && <CloudAccountCard />}
 
       <AutoBackupCard userId={userId} refreshKey={appState} onRestore={onRestoreSnapshot} />
 

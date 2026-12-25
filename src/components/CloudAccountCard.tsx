@@ -54,7 +54,6 @@ export default function CloudAccountCard() {
       <h3 className="flex items-center gap-2 font-bold text-zinc-900 dark:text-zinc-100">
         <Cloud className="h-5 w-5 text-lime-700 dark:text-lime-400" />
         חשבון ושמירה בענן
-        {cloud.isAdmin && <span className="rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-bold text-zinc-950">מנהל</span>}
       </h3>
 
       {isConnected ? (
