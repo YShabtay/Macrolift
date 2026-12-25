@@ -52,7 +52,7 @@ export default function CloudAccountCard() {
   }
 
   return (
-    <div className="glass-card p-5">
+    <div id="cloud-account" className="glass-card p-5">
       <h3 className="flex items-center gap-2 font-bold text-zinc-900 dark:text-zinc-100">
         <Cloud className="h-5 w-5 text-lime-700 dark:text-lime-400" />
         חשבון ושמירה בענן

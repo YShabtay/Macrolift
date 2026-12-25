@@ -47,6 +47,7 @@ import ProfileWeightSyncCard from './ProfileWeightSyncCard';
 import AppVersionCard from './AppVersionCard';
 import CloudAccountCard from './CloudAccountCard';
 import AdminBadge from './AdminBadge';
+import CloudInvite from './CloudInvite';
 import PhasePicker, { ALL_PHASES, PhasesEditorModal } from './PhasePicker';
 import { PHASE_LABELS, filterLogsToPhase, getEffectivePhases, getPhaseStats, photosForPhase } from '../utils/phases';
 import PrivacyTermsModal from './PrivacyTermsModal';
@@ -691,6 +692,15 @@ function DashboardTab({
         <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">שלום, {profile.name} 👋</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">הנה סיכום היעדים והאימון שלך להיום</p>
       </div>
+
+      <CloudInvite
+        appState={appState}
+        onOpenAccount={() => {
+          onNavigate('profile');
+          // The card is there once the profile screen has drawn.
+          setTimeout(() => document.getElementById('cloud-account')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 400);
+        }}
+      />
 
       {hasSampleDetails(profile) && (
         <div role="status" className="glass-card flex flex-col gap-3 border-orange-400/30 bg-orange-400/10 p-4 sm:flex-row sm:items-center">
