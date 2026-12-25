@@ -45,8 +45,8 @@ export default function DailyMealsModal({ entries, onUpdate, onDelete, onClose }
     if (confirmingDeleteId === id) {
       if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
       setConfirmingDeleteId(null);
+      // The app shows its own "deleted - undo" bar.
       onDelete(id);
-      setToastMessage('הארוחה הוסרה מהיומן');
       return;
     }
     setConfirmingDeleteId(id);

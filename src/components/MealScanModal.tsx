@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { getEntryError } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
 import { AlertTriangle, Check, Loader2, RotateCw, Sparkles, X } from 'lucide-react';
 import type { FoodEntry, Meal } from '../types/fitness';
@@ -16,6 +17,7 @@ interface MealScanModalProps {
 }
 
 export default function MealScanModal({ meal: initialMeal, file, date, onClose, onConfirm }: MealScanModalProps) {
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [status, setStatus] = useState<ScanStatus>('analyzing');
   const [isMissingKey, setIsMissingKey] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -71,7 +73,11 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
 
   function handleConfirm() {
     const cal = Number(calories);
-    if (!name.trim() || Number.isNaN(cal) || cal < 0) return;
+    const invalid = !name.trim()
+      ? 'יש להזין שם מזון'
+      : getEntryError({ calories: cal, proteinG: Number(proteinG) || 0, fatG: Number(fatG) || 0, carbsG: Number(carbsG) || 0, weightGrams: weightGrams.trim() ? Number(weightGrams) : undefined });
+    setSaveError(invalid);
+    if (invalid) return;
     onConfirm({
       date,
       meal: selectedMeal,
@@ -215,6 +221,11 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
               </div>
             </div>
 
+            {saveError && (
+              <p role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+                {saveError}
+              </p>
+            )}
             <button type="button" onClick={handleConfirm} className="btn-primary">
               <Check className="h-4 w-4" />
               הוסף למעקב היומי

@@ -1,5 +1,4 @@
-const WEIGHT_MIN = 35;
-const WEIGHT_MAX = 250;
+import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from './weightInput';
 
 const DMY_REGEX = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
 const ISO_REGEX = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
@@ -45,7 +44,7 @@ function extractDate(token: string): string | null {
 function extractWeight(token: string): number | null {
   if (!WEIGHT_TOKEN_REGEX.test(token)) return null;
   const value = Number(token);
-  if (!Number.isFinite(value) || value < WEIGHT_MIN || value > WEIGHT_MAX) return null;
+  if (!Number.isFinite(value) || value < MIN_WEIGHT_KG || value > MAX_WEIGHT_KG) return null;
   return value;
 }
 

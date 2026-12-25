@@ -100,6 +100,7 @@ import CircumferenceTracker from './CircumferenceTracker';
 import ResetConfirmModal from './ResetConfirmModal';
 import ImportConfirmModal from './ImportConfirmModal';
 import EditProfileModal from './EditProfileModal';
+import { hasSampleDetails } from '../utils/localProfiles';
 import Toast from './Toast';
 import AutoBackupCard from './AutoBackupCard';
 import type { Snapshot } from '../services/snapshotStore';
@@ -616,6 +617,7 @@ function DashboardTab({
   const completedDates = appState.completedWorkoutDates ?? NO_DATES;
   const [isRebalanceOpen, setIsRebalanceOpen] = useState(false);
   const [bannerDismissedDate, setBannerDismissedDate] = useState(readDismissedBannerDate);
+  const [isCompletingDetails, setIsCompletingDetails] = useState(false);
   const installBanner = useInstallBanner();
   const [isBackupReminderVisible, setIsBackupReminderVisible] = useState(() => shouldShowBackupReminder(appState));
   // A brand-new, still-empty profile in a browser tab: the moment to suggest installing first, so tracking starts inside the installed app.
@@ -688,6 +690,28 @@ function DashboardTab({
         <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">שלום, {profile.name} 👋</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">הנה סיכום היעדים והאימון שלך להיום</p>
       </div>
+
+      {hasSampleDetails(profile) && (
+        <div role="status" className="glass-card flex flex-col gap-3 border-orange-400/30 bg-orange-400/10 p-4 sm:flex-row sm:items-center">
+          <p className="flex-1 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+            <strong>היעדים כאן הם דוגמה בלבד.</strong> הם מחושבים לפי אדם לדוגמה (גבר בן 25, 175 ס״מ, 70 ק״ג), לא לפיך.
+          </p>
+          <button type="button" onClick={() => setIsCompletingDetails(true)} className="btn-primary shrink-0">
+            השלמת פרטים
+          </button>
+        </div>
+      )}
+      {isCompletingDetails && (
+        <EditProfileModal
+          metrics={profile.metrics}
+          currentWeightKg={getCurrentWeight(weightLogs, profile.metrics.weightKg, todayIso()).kg}
+          onSave={(updates) => {
+            onUpdateProfileFull(updates);
+            setIsCompletingDetails(false);
+          }}
+          onClose={() => setIsCompletingDetails(false)}
+        />
+      )}
 
       {isBackupReminderVisible && (
         <BackupReminder

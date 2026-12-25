@@ -38,6 +38,12 @@ const GUEST_METRICS: UserMetrics = {
   targetFocus: 'balanced',
 };
 
+/** True while a guest still runs on the built-in example details, so the numbers shown are not personal yet. */
+export function hasSampleDetails(profile: UserProfile): boolean {
+  const m = profile.metrics;
+  return !!profile.isGuest && !m.detailsConfirmed && m.gender === GUEST_METRICS.gender && m.age === GUEST_METRICS.age && m.heightCm === GUEST_METRICS.heightCm;
+}
+
 function buildGuestAppState(userId: string): AppState {
   const split = suggestSplitType(GUEST_METRICS.trainingDaysPerWeek);
   const guestPlan = adaptWorkoutPlan(getWorkoutTemplate(split, GUEST_METRICS.trainingDaysPerWeek), GUEST_METRICS.experience, GUEST_METRICS.targetFocus, GUEST_METRICS.gender).plan;

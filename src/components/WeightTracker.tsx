@@ -16,6 +16,7 @@ import WeightTrendChart from './WeightTrendChart';
 import BulkWeightModal from './BulkWeightModal';
 import WeightEditModal from './WeightEditModal';
 import Toast from './Toast';
+import { parseWeightInput, WEIGHT_RANGE_ERROR } from '../utils/weightInput';
 
 interface WeightTrackerProps {
   logs: WeightLog[];
@@ -116,10 +117,14 @@ function CompactCard({
   today: string;
 }) {
   const [weight, setWeight] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   function handleSave() {
-    const num = Number(weight);
-    if (!weight.trim() || Number.isNaN(num) || num <= 0) return;
+    const num = parseWeightInput(weight);
+    if (num === null) {
+      setError(WEIGHT_RANGE_ERROR);
+      return;
+    }
     onSave(today, num);
     setWeight('');
   }
@@ -154,7 +159,11 @@ function CompactCard({
                 inputMode="decimal"
                 step="0.1"
                 value={weight}
-                onChange={(e) => setWeight(e.target.value)}
+                onChange={(e) => {
+                  setWeight(e.target.value);
+                  setError(null);
+                }}
+                aria-invalid={!!error}
                 onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                 placeholder="משקל היום"
                 className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-lg text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
@@ -167,6 +176,11 @@ function CompactCard({
               שמירה
             </button>
           </div>
+          {error && (
+            <p role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -218,6 +232,7 @@ function FullTracker({
     return existing ? String(existing.weightKg) : '';
   });
   const [expandedWeek, setExpandedWeek] = useState<string | null>(summaries[summaries.length - 1]?.weekStart ?? null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [editingEntry, setEditingEntry] = useState<WeightLog | null>(null);
@@ -243,8 +258,13 @@ function FullTracker({
   }
 
   function handleSave() {
-    const num = Number(formWeight);
-    if (!formDate || Number.isNaN(num) || num <= 0) return;
+    const num = parseWeightInput(formWeight);
+    if (!formDate) return;
+    if (num === null) {
+      setFormError(WEIGHT_RANGE_ERROR);
+      return;
+    }
+    setFormError(null);
     onSave(formDate, num);
   }
 
@@ -289,7 +309,11 @@ function FullTracker({
               inputMode="decimal"
               step="0.1"
               value={formWeight}
-              onChange={(e) => setFormWeight(e.target.value)}
+              onChange={(e) => {
+                setFormWeight(e.target.value);
+                setFormError(null);
+              }}
+              aria-invalid={!!formError}
               onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               placeholder="משקל"
               className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
@@ -306,6 +330,11 @@ function FullTracker({
             הזנה מרוכזת ⚡
           </button>
         </div>
+        {formError && (
+          <p role="alert" className="-mt-3 mb-4 text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+            {formError}
+          </p>
+        )}
 
         <WeekAverage summaries={summaries} today={today} />
       </div>

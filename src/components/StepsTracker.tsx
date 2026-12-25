@@ -370,7 +370,7 @@ function StepsSummary({
   const bonus = stepBonusKcal(stepsOnDay, baseGoal, weightKg);
   const dayWord = isToday ? 'היום' : 'ביום הזה';
   // The week's total is covered once the viewed day's own steps are counted too (the day's share only says what is needed before they are entered).
-  const weekCovered = weekly !== null && weekly.walkedBeforeToday + weekly.stepsOnDay >= weekly.weeklyTarget;
+  const weekCovered = weekly !== null && weekly.stepsOnDay >= weekly.stepsNeeded;
 
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3">
@@ -392,6 +392,11 @@ function StepsSummary({
           {weekly.stepsNeeded > 0 && !weekCovered && stepsOnDay > 0 && (
             <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
               {weekly.leftToday === 0 ? `${isToday ? 'להיום' : 'ליום הזה'} הושלם היעד` : `נשארו ${isToday ? 'להיום' : 'ליום הזה'}: ${fmt(weekly.leftToday)} צעדים`}
+            </p>
+          )}
+          {weekly.unloggedDays > 0 && (
+            <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+              {weekly.unloggedDays === 1 ? 'יום אחד בלי הזנה נחשב' : `${weekly.unloggedDays} ימים בלי הזנה נחשבים`} כאילו הלכת את היעד.
             </p>
           )}
           {weekly.weeklyTarget > weekly.targetDailySteps * 7 && (

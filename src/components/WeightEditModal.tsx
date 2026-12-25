@@ -1,11 +1,10 @@
+import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../utils/weightInput';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Trash2, X } from 'lucide-react';
 import type { WeightLog } from '../types/fitness';
 import DateField from './DateField';
 
-const MIN_KG = 20;
-const MAX_KG = 400;
 
 interface WeightEditModalProps {
   entry: WeightLog;
@@ -24,7 +23,7 @@ export default function WeightEditModal({ entry, takenDates, today, onSave, onDe
   const [weight, setWeight] = useState(String(entry.weightKg));
 
   const weightValue = Number(weight);
-  const isWeightValid = weight.trim() !== '' && Number.isFinite(weightValue) && weightValue >= MIN_KG && weightValue <= MAX_KG;
+  const isWeightValid = weight.trim() !== '' && Number.isFinite(weightValue) && weightValue >= MIN_WEIGHT_KG && weightValue <= MAX_WEIGHT_KG;
   const replacesAnother = date !== entry.date && takenDates.includes(date);
   const isUnchanged = date === entry.date && weightValue === entry.weightKg;
   const canSave = isWeightValid && !!date && date <= today && !isUnchanged;
@@ -78,7 +77,7 @@ export default function WeightEditModal({ entry, takenDates, today, onSave, onDe
               isWeightValid ? 'border-zinc-300 dark:border-zinc-700 focus:border-lime-400 focus:ring-lime-400/20' : 'border-orange-400/60 focus:border-orange-400 focus:ring-orange-400/20'
             }`}
           />
-          {!isWeightValid && <p className="mt-1.5 text-[11px] text-orange-700 dark:text-orange-400">יש להזין משקל בין {MIN_KG} ל-{MAX_KG} ק״ג.</p>}
+          {!isWeightValid && <p className="mt-1.5 text-[11px] text-orange-700 dark:text-orange-400">יש להזין משקל בין {MIN_WEIGHT_KG} ל-{MAX_WEIGHT_KG} ק״ג.</p>}
         </div>
 
         {replacesAnother && <p className="text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">כבר יש שקילה בתאריך הזה. השמירה תחליף אותה.</p>}

@@ -1,3 +1,4 @@
+import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from './weightInput';
 import { TARGET_WEIGHT_MAX_KG, TARGET_WEIGHT_MIN_KG } from './weightTarget';
 import type { AppState, FoodEntry, Meal, UserMetrics, UserProfile, WeightLog, WorkoutPlan } from '../types/fitness';
 import { getWorkoutTemplate, suggestSplitType } from '../data/workoutTemplates';
@@ -61,7 +62,7 @@ function normalizeWeightEntry(raw: unknown): WeightLog | null {
   if (!isObject(raw)) return null;
   const weight = Number(raw.weightKg ?? raw.weight);
   const date = toLocalDateString(raw.date ?? raw.timestamp);
-  if (!Number.isFinite(weight) || weight <= 0 || weight > 500 || !date) return null;
+  if (!Number.isFinite(weight) || weight < MIN_WEIGHT_KG || weight > MAX_WEIGHT_KG || !date) return null;
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : crypto.randomUUID(),
     date,
@@ -122,6 +123,7 @@ function mergeMetrics(current: UserMetrics, raw: unknown): UserMetrics {
     merged.goalIntensity = raw.goalIntensity as UserMetrics['goalIntensity'];
   }
   if (raw.autoWeightUpdate === false) merged.autoWeightUpdate = false;
+  if (raw.detailsConfirmed === true) merged.detailsConfirmed = true;
   const adjustment = Number(raw.tdeeAdjustmentKcal);
   if (raw.tdeeAdjustmentKcal !== null && raw.tdeeAdjustmentKcal !== '' && Number.isFinite(adjustment) && adjustment !== 0) {
     merged.tdeeAdjustmentKcal = Math.max(-MAX_TDEE_ADJUSTMENT_KCAL, Math.min(MAX_TDEE_ADJUSTMENT_KCAL, Math.round(adjustment)));

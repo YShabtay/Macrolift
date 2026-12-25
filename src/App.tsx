@@ -11,6 +11,8 @@ import { hasMeaningfulData, snapshotStore, type Snapshot } from './services/snap
 import { markSnapshotsDismissed, pickRestorableSnapshot, stateFromSnapshot } from './utils/snapshotRestore';
 import SnapshotRestorePrompt, { UndoResetBar } from './components/SnapshotRestorePrompt';
 import Toast from './components/Toast';
+import { useRestTimer } from './context/restTimerContext';
+import UndoDeleteBar from './components/UndoDeleteBar';
 import { attachTargetHistory, trackTargetHistory } from './utils/targetHistory';
 import { getLatestSyncWeekStart, getWeightSyncSuggestion } from './utils/profileWeightSync';
 import { GUEST_USER_ID, isGuestFlagSet } from './utils/guestSession';
@@ -149,6 +151,8 @@ export default function App() {
   /** An automatic snapshot offered because the device's data looks lost, and the pre-reset copy offered for undo. */
   const [restoreOffer, setRestoreOffer] = useState<Snapshot | null>(null);
   const [undoResetSnapshot, setUndoResetSnapshot] = useState<Snapshot | null>(null);
+  const [deletedFood, setDeletedFood] = useState<FoodEntry | null>(null);
+  const { cancel: cancelRestTimer } = useRestTimer();
 
   // Stored data that can't be read must reach the error screen (with its reset button), not leave the boot spinner up forever.
   const [bootError, setBootError] = useState<Error | null>(null);
@@ -348,7 +352,16 @@ export default function App() {
     });
   }
 
+  function handleUndoDeleteFood() {
+    const entry = deletedFood;
+    setDeletedFood(null);
+    if (!entry) return;
+    setAppState((prev) => (prev && !prev.foodLog.some((f) => f.id === entry.id) ? { ...prev, foodLog: [...prev.foodLog, entry] } : prev));
+  }
+
   async function handleReset() {
+    cancelRestTimer();
+    setDeletedFood(null);
     if (userId && appState) {
       // Copy first, then delete: if the copy can't be written the reset still proceeds (the user confirmed it), just without undo.
       const copy = await snapshotStore.saveSafety(userId, appState, 'before-reset').catch(() => null);
@@ -360,6 +373,9 @@ export default function App() {
   }
 
   function handleLogout() {
+    // The rest timer belongs to whoever started it, not to the next person on this device.
+    cancelRestTimer();
+    setDeletedFood(null);
     clearSession();
     setUserId(null);
     setAppState(null);
@@ -568,6 +584,8 @@ export default function App() {
   }
 
   function handleDeleteFood(id: string) {
+    const entry = appState?.foodLog.find((f) => f.id === id);
+    if (entry) setDeletedFood(entry);
     setAppState((prev) => (prev ? { ...prev, foodLog: prev.foodLog.filter((f) => f.id !== id) } : prev));
   }
 
@@ -843,6 +861,7 @@ export default function App() {
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <UpdatePrompt />
+      {deletedFood && <UndoDeleteBar key={deletedFood.id} name={deletedFood.name} onUndo={handleUndoDeleteFood} onDone={() => setDeletedFood(null)} />}
       {saveFailed && appState && (
         <div role="alert" className="fixed inset-x-0 top-0 z-[90] flex items-center justify-center gap-3 bg-red-600 px-3 py-2 text-center text-xs font-bold text-white">
           <span>לא ניתן לשמור את הנתונים במכשיר. מה שהוזן עכשיו עלול ללכת לאיבוד.</span>

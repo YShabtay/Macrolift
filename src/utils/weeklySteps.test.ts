@@ -36,12 +36,25 @@ describe('getWeeklyStepsPlan: today is a day still to walk', () => {
     expect(plan.targetForTodayAndRemaining).toBe(Math.round((31500 - 4000) / 5));
   });
 
-  it('counts a day with no entry as 0 steps', () => {
+  it('takes an earlier day with no entry as having walked the goal, so unlogged days do not pile onto the rest', () => {
     const plan = getWeeklyStepsPlan(GOAL, [steps('2026-10-04', 6000)], '2026-10-08'); // Monday to Wednesday have no entry
     expect(plan.walkedBeforeToday).toBe(6000);
-    expect(plan.averageBefore).toBe(1500); // 6,000 over the 4 days before Thursday
+    expect(plan.unloggedDays).toBe(3);
+    expect(plan.averageBefore).toBe(6000); // only the day that was entered
     expect(plan.daysRemaining).toBe(3);
-    expect(plan.targetForTodayAndRemaining).toBe(Math.round(25500 / 3));
+    expect(plan.targetForTodayAndRemaining).toBe(Math.round((31500 - 6000 - 3 * GOAL) / 3));
+  });
+
+  it('asks someone who joined on a Friday for the daily goal, not for the whole week in two days', () => {
+    const plan = getWeeklyStepsPlan(6000, [], '2026-10-09');
+    expect(plan.targetForTodayAndRemaining).toBe(6000);
+    expect(plan.averageBefore).toBeNull();
+  });
+
+  it('counts a day entered as 0 as a day not walked', () => {
+    const plan = getWeeklyStepsPlan(GOAL, [steps('2026-10-04', 0)], '2026-10-05');
+    expect(plan.unloggedDays).toBe(0);
+    expect(plan.targetForTodayAndRemaining).toBe(Math.round(31500 / 6));
   });
 
   it('on Sunday the whole week is ahead and there is no average yet', () => {
@@ -52,9 +65,10 @@ describe('getWeeklyStepsPlan: today is a day still to walk', () => {
   });
 
   it('on Saturday the day itself is the last one, with no division by zero', () => {
-    const plan = getWeeklyStepsPlan(GOAL, [steps('2026-10-04', 20000), steps('2026-10-05', 3000)], '2026-10-10');
+    const week = ['04', '05', '06', '07', '08', '09'].map((d) => steps(`2026-10-${d}`, 4000));
+    const plan = getWeeklyStepsPlan(GOAL, week, '2026-10-10');
     expect(plan.daysRemaining).toBe(1);
-    expect(plan.targetForTodayAndRemaining).toBe(31500 - 23000);
+    expect(plan.targetForTodayAndRemaining).toBe(31500 - 24000);
   });
 
   it('reaches zero once the week is covered, and never asks for a negative number', () => {

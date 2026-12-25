@@ -4,6 +4,7 @@ import { AlertTriangle, Check, Loader2, Mic, MicOff, RotateCw, Square, Trash2, X
 import type { FoodEntry, Meal } from '../types/fitness';
 import { MEAL_LABELS, MEAL_ORDER, toUnitLabel } from '../utils/nutritionLog';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
+import { MAX_ENTRY_GRAMS } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
 import { MissingApiKeyError, parseMealDescription, type VoiceFoodItem } from '../services/voiceMealParser';
 
@@ -25,7 +26,7 @@ interface ReviewRow {
 
 function scaled(row: ReviewRow) {
   const grams = Number(row.gramsInput);
-  const factor = Number.isFinite(grams) && grams > 0 ? grams / row.item.grams : 0;
+  const factor = Number.isFinite(grams) && grams > 0 && grams <= MAX_ENTRY_GRAMS ? grams / row.item.grams : 0;
   return {
     grams: factor > 0 ? grams : 0,
     // The spoken amount ("3 ביצים") only describes the original weight; once the user edits it, fall back to the food name.

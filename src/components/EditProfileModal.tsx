@@ -89,6 +89,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
   function handleSave() {
     if (!isValid) return;
     onSave({
+      detailsConfirmed: true,
       gender,
       age: ageValue,
       heightCm: heightValue,

@@ -62,7 +62,7 @@ export default function WelcomeScreen({
           <span className="text-lime-400">במקום אחד</span>
         </h1>
         <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-300">
-          מעקב קלוריות, אימונים וצעדים. הכול נשמר רק אצלך, על המכשיר.
+          מעקב קלוריות, אימונים וצעדים. הנתונים נשמרים על המכשיר. רק כשמשתמשים ב-AI, התוכן הדרוש נשלח ל-Google.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 rounded-[1.75rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-xl">

@@ -49,6 +49,7 @@ import { FoodSearch, ServingPanel } from './FoodSearch';
 import PhotoSourceSheet from './PhotoSourceSheet';
 import VoiceMealModal from './VoiceMealModal';
 import Toast from './Toast';
+import { getEntryError } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
 import EditMealModal from './EditMealModal';
 import PwaInstallBanner from './PwaInstallBanner';
@@ -890,6 +891,7 @@ function AddFoodModal({
   const [proteinG, setProteinG] = useState('');
   const [fatG, setFatG] = useState('');
   const [carbsG, setCarbsG] = useState('');
+  const [manualError, setManualError] = useState<string | null>(null);
   const [pickedFood, setPickedFood] = useState<FoodPer100g | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [isBarcodeIntroOpen, setIsBarcodeIntroOpen] = useState(false);
@@ -921,16 +923,16 @@ function AddFoodModal({
   function handleManualAdd() {
     // An empty field counts as 0; a lone "." is not a number.
     const cal = calories.trim() === '' ? 0 : parseDecimal(calories);
-    if (!name.trim() || cal === null) return;
+    const values = { calories: cal ?? NaN, proteinG: parseDecimal(proteinG) ?? 0, fatG: parseDecimal(fatG) ?? 0, carbsG: parseDecimal(carbsG) ?? 0 };
+    const error = !name.trim() ? 'יש להזין שם מזון' : getEntryError(values);
+    setManualError(error);
+    if (error) return;
     addAndStay({
       date,
       meal,
       name: name.trim(),
       quantity: quantity.trim() || '1 מנה',
-      calories: cal,
-      proteinG: parseDecimal(proteinG) ?? 0,
-      fatG: parseDecimal(fatG) ?? 0,
-      carbsG: parseDecimal(carbsG) ?? 0,
+      ...values,
     });
     setName('');
     setQuantity('');
@@ -1091,6 +1093,11 @@ function AddFoodModal({
                   className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-center text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none focus:border-lime-400"
                 />
               </div>
+              {manualError && (
+                <p role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+                  {manualError}
+                </p>
+              )}
               <button type="button" onClick={handleManualAdd} className="btn-primary">
                 <Plus className="h-4 w-4" />
                 הוספה ליומן

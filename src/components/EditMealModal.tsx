@@ -4,6 +4,7 @@ import { Calculator, Save, X } from 'lucide-react';
 import type { FoodEntry, FoodPer100g } from '../types/fitness';
 import { COMMON_FOODS } from '../data/commonFoods';
 import { storageService } from '../services/storageService';
+import { getEntryError } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
 import { scaleEntryToWeight } from '../utils/entryScaling';
 import { findServingUnitsByName, formatServingQuantity, formatUnitCount, unitsToGrams } from '../utils/servingUnits';
@@ -61,6 +62,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
   const [unitName, setUnitName] = useState('');
   const [unitQtyText, setUnitQtyText] = useState('1');
   const selectedUnit = units?.find((u) => u.name === unitName);
+  const [error, setError] = useState<string | null>(null);
   const unitQty = Number(unitQtyText);
   const unitQtyValid = selectedUnit !== undefined && Number.isFinite(unitQty) && unitQty > 0;
 
@@ -104,7 +106,11 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
 
   function handleSave() {
     const cal = Number(calories);
-    if (!name.trim() || Number.isNaN(cal) || cal < 0) return;
+    const invalid = !name.trim()
+      ? 'יש להזין שם מזון'
+      : getEntryError({ calories: cal, proteinG: Number(proteinG) || 0, fatG: Number(fatG) || 0, carbsG: Number(carbsG) || 0, weightGrams: weightGrams.trim() ? Number(weightGrams) : undefined });
+    setError(invalid);
+    if (invalid) return;
 
     onSave(entry.id, {
       name: name.trim(),
@@ -228,6 +234,11 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
             <NumberField label="שומן (גר׳)" value={fatG} onChange={changeValue(setFatG)} valueClassName="text-yellow-700 dark:text-yellow-400" />
           </div>
 
+          {error && (
+            <p role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+              {error}
+            </p>
+          )}
           <button type="button" onClick={handleSave} className="btn-primary">
             <Save className="h-4 w-4" />
             שמור שינויים

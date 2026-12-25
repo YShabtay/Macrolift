@@ -33,12 +33,14 @@ export interface WeeklyStepsPlan {
   daysBefore: number;
   /** Days left in the week counting the viewed day itself, through Saturday (7 on Sunday, 1 on Saturday). Never below 1. */
   daysRemaining: number;
-  /** Steps walked from Sunday through the day before the viewed day. A day with no entry counts as 0 steps. */
+  /** Steps entered from Sunday through the day before the viewed day. */
   walkedBeforeToday: number;
-  /** Average steps per day over the days before the viewed day; null on Sunday, when there is none yet. */
+  /** Average steps over the earlier days that have an entry; null when none has. */
   averageBefore: number | null;
   /** Steps walked on the viewed day so far. */
   stepsOnDay: number;
+  /** Earlier days of the week with no entry: each is taken to have walked the daily goal. */
+  unloggedDays: number;
   /** What the week still needs, counted from the start of the viewed day (0 once the week's target is reached). */
   stepsNeeded: number;
   /** What the viewed day and each day after it needs to walk to finish on the weekly goal. Walking above the average before lowers it, a short day raises it. */
@@ -51,8 +53,8 @@ export interface WeeklyStepsPlan {
  * The weekly step plan, Sunday to Saturday. The user sets a daily goal (4,500 -> 31,500 for the week). What was walked on the days BEFORE the viewed day
  * is taken off the week's total and the rest is shared over the viewed day and the days after it, so walking above the average so far lowers the goal,
  * and a short day raises it. The viewed day counts as a day still to walk until it is over, so on a morning with nothing entered yet the number is a
- * sensible daily target, and it stays the same while the day's steps are entered (what is left of it is `leftToday`). A day with no entry counts as 0
- * steps. Computed live from the history, so editing an earlier day updates it at once. `extraSteps` is walking a calorie rebalance asked for, added to the
+ * sensible daily target, and it stays the same while the day's steps are entered (what is left of it is `leftToday`). An earlier day with no entry counts as
+ * the daily goal: a day that was not logged (or came before the user joined) is not a day not walked, and must not pile onto the days that are left. Computed live from the history, so editing an earlier day updates it at once. `extraSteps` is walking a calorie rebalance asked for, added to the
  * week's total.
  */
 export function getWeeklyStepsPlan(targetDailySteps: number, stepLogs: StepLog[], date: string, extraSteps = 0): WeeklyStepsPlan {
@@ -61,9 +63,12 @@ export function getWeeklyStepsPlan(targetDailySteps: number, stepLogs: StepLog[]
   const daysRemaining = Math.max(7 - daysBefore, 1);
   const weeklyTarget = targetDailySteps * 7 + extraSteps;
 
-  const walkedBeforeToday = stepLogs.filter((s) => s.date >= weekStart && s.date < date).reduce((sum, s) => sum + s.steps, 0);
+  const earlier = stepLogs.filter((s) => s.date >= weekStart && s.date < date);
+  const walkedBeforeToday = earlier.reduce((sum, s) => sum + s.steps, 0);
+  const loggedDays = new Set(earlier.map((s) => s.date)).size;
+  const unloggedDays = Math.max(0, daysBefore - loggedDays);
   const stepsOnDay = getStepsForDate(stepLogs, date);
-  const stepsNeeded = Math.max(0, weeklyTarget - walkedBeforeToday);
+  const stepsNeeded = Math.max(0, weeklyTarget - walkedBeforeToday - unloggedDays * targetDailySteps);
   const targetForTodayAndRemaining = Math.round(stepsNeeded / daysRemaining);
 
   return {
@@ -73,7 +78,8 @@ export function getWeeklyStepsPlan(targetDailySteps: number, stepLogs: StepLog[]
     daysBefore,
     daysRemaining,
     walkedBeforeToday,
-    averageBefore: daysBefore > 0 ? Math.round(walkedBeforeToday / daysBefore) : null,
+    averageBefore: loggedDays > 0 ? Math.round(walkedBeforeToday / loggedDays) : null,
+    unloggedDays,
     stepsOnDay,
     stepsNeeded,
     targetForTodayAndRemaining,
@@ -125,7 +131,8 @@ export function getWeekStepSurplus(params: { stepLogs: StepLog[]; targetDailySte
   const weekStart = getWeekStart(date);
   const weeklyTarget = targetDailySteps * 7 + extraSteps;
   const walked = stepLogs.filter((s) => s.date >= weekStart && s.date <= date).reduce((sum, s) => sum + s.steps, 0);
-  const surplusSteps = Math.max(0, walked - weeklyTarget);
+  const assumed = getWeeklyStepsPlan(targetDailySteps, stepLogs, date).unloggedDays * targetDailySteps;
+  const surplusSteps = Math.max(0, walked + assumed - weeklyTarget);
   return { weeklyTarget, walked, surplusSteps, surplusKcal: stepsToKcal(surplusSteps, weightKg) };
 }
 
@@ -200,7 +207,8 @@ export function getStepCalorieBank(params: {
     let bonus: number;
     if (weeklyTargetSteps !== undefined) {
       const surplusBefore = Math.max(0, walkedSoFar - weeklyTargetSteps);
-      walkedSoFar += daySteps;
+      // As in the weekly plan, an earlier day with no entry is taken to have walked the goal.
+      walkedSoFar += isToday || stepLogs.some((l) => l.date === day) ? daySteps : targetDailySteps;
       bonus = stepsToKcal(Math.max(0, walkedSoFar - weeklyTargetSteps) - surplusBefore, weightKg);
     } else {
       bonus = isToday ? stepBonusKcal(daySteps, targetDailySteps, weightKg) : stepNetKcal(daySteps, stepLogs.some((l) => l.date === day), targetDailySteps, weightKg);
