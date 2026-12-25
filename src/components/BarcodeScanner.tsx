@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, ScanBarcode, X } from 'lucide-react';
@@ -44,6 +45,7 @@ function describeCameraError(error: unknown): string {
  * nothing until used. Works on iPhone Safari too, which has no built-in barcode detector. The number can also be typed.
  */
 export default function BarcodeScanner({ onFound, onClose }: BarcodeScannerProps) {
+  const dialogRef = useDialog(onClose);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<Phase>('starting');
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -160,7 +162,7 @@ export default function BarcodeScanner({ onFound, onClose }: BarcodeScannerProps
   }
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="סריקת ברקוד" dir="rtl" className="fixed inset-0 z-[80] flex flex-col bg-zinc-950 text-zinc-100 animate-fade-in">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="סריקת ברקוד" dir="rtl" className="fixed inset-0 z-[80] flex flex-col bg-zinc-950 text-zinc-100 animate-fade-in">
       <div className="flex items-center justify-between px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
         <div className="flex items-center gap-2">
           <ScanBarcode className="h-5 w-5 text-lime-400" />

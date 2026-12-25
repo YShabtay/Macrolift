@@ -1028,11 +1028,11 @@ function ProgramCard({
 
 // The dashboard hero: one photo, with today's workout on top of it.
 const TAB_BACKDROPS: Partial<Record<Tab, { src: string; focus: string; compact: boolean }>> = {
-  dashboard: { src: '/images/dashboard-hero.jpg', focus: '50% 18%', compact: false },
-  workout: { src: '/images/hero-workout.jpg', focus: '55% 14%', compact: true },
-  nutrition: { src: '/images/hero-nutrition.jpg', focus: '58% 40%', compact: true },
-  progress: { src: '/images/hero-progress.jpg', focus: '72% 35%', compact: true },
-  profile: { src: '/images/hero-profile.jpg', focus: '50% 8%', compact: true },
+  dashboard: { src: '/images/dashboard-hero.webp', focus: '50% 18%', compact: false },
+  workout: { src: '/images/hero-workout.webp', focus: '55% 14%', compact: true },
+  nutrition: { src: '/images/hero-nutrition.webp', focus: '58% 40%', compact: true },
+  progress: { src: '/images/hero-progress.webp', focus: '72% 35%', compact: true },
+  profile: { src: '/images/hero-profile.webp', focus: '50% 8%', compact: true },
 };
 
 // ---------------------------------------------------------------------------

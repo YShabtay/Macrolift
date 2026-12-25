@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useRef, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Images, X } from 'lucide-react';
@@ -15,6 +16,7 @@ interface PhotoSourceSheetProps {
  * chosen (iOS drops the selection if the input unmounts while the picker is open).
  */
 export default function PhotoSourceSheet({ title = 'הוספת תמונת ארוחה', onFile, onClose }: PhotoSourceSheetProps) {
+  const dialogRef = useDialog(onClose);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
@@ -27,7 +29,7 @@ export default function PhotoSourceSheet({ title = 'הוספת תמונת ארו
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[90] flex items-end justify-center bg-zinc-950/70 p-4 backdrop-blur-sm animate-fade-in sm:items-center"
       onClick={onClose}
     >

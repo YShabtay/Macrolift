@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ExternalLink, Link2, Pencil, RotateCcw, X, Youtube } from 'lucide-react';
@@ -12,6 +13,7 @@ interface VideoModalProps {
 }
 
 export default function VideoModal({ exercise, onClose }: VideoModalProps) {
+  const dialogRef = useDialog(onClose);
   // The user's own chosen video per exercise (keyed by Hebrew name so it survives plan changes and swaps).
   const [customVideos, setCustomVideos] = useState<Record<string, string>>({});
   const [isEditingLink, setIsEditingLink] = useState(false);
@@ -31,15 +33,9 @@ export default function VideoModal({ exercise, onClose }: VideoModalProps) {
 
   useEffect(() => {
     if (!exercise) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
   }, [exercise, onClose]);
@@ -86,7 +82,7 @@ export default function VideoModal({ exercise, onClose }: VideoModalProps) {
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[75] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

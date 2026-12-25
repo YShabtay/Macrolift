@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Bot, Check, Loader2, MessageCircle, Minus, Percent, RotateCw, Send, Sparkles, TrendingDown, TrendingUp, X } from 'lucide-react';
@@ -38,6 +39,7 @@ export default function ProgressAIReviewModal({
   onApplyCalorieAdjustment,
   onClose,
 }: ProgressAIReviewModalProps) {
+  const dialogRef = useDialog(onClose);
   const [status, setStatus] = useState<ReviewStatus>(() => (hasGeminiApiKey ? 'analyzing' : 'error'));
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<ProgressReviewResult | null>(null);
@@ -141,7 +143,7 @@ export default function ProgressAIReviewModal({
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

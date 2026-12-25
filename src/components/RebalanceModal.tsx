@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Footprints, Scale, Sparkles, TrendingDown, X } from 'lucide-react';
 import type { RebalanceOptions } from '../utils/weeklyBalance';
@@ -31,6 +32,7 @@ const WEEKDAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
 /** Calm, evidence-framed ways to deal with a day over target, based on the weekly average rather than the single day. */
 export default function RebalanceModal({ options, coverage, weekDays, baseStepGoal, canWalkMore, onToggleDayClosed, onSetTodayOffset, onChoose, onClose }: RebalanceModalProps) {
+  const dialogRef = useDialog(onClose);
   const { taper, stepsOneDay, stepsSpread, daysRemaining, excessKcal, fatEquivalentG } = options;
 
   function choose(choice: RebalanceChoice) {
@@ -39,7 +41,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="איזון שבועי חכם"

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { History, Loader2, RotateCcw, Undo2 } from 'lucide-react';
@@ -12,6 +13,7 @@ interface SnapshotRestorePromptProps {
 
 /** Shown when the app opens with no data but a recent automatic snapshot exists on the device. */
 export default function SnapshotRestorePrompt({ snapshot, onRestore, onDecline }: SnapshotRestorePromptProps) {
+  const dialogRef = useDialog();
   const [isRestoring, setIsRestoring] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -27,7 +29,7 @@ export default function SnapshotRestorePrompt({ snapshot, onRestore, onDecline }
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="snapshot-prompt-title"

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { describeRestore, type RestoreSummary } from '../utils/backupValidation';
@@ -17,11 +18,12 @@ interface RestoreResultModalProps {
  * behind it by the time it appears, so closing it just reveals the refreshed screen.
  */
 export default function RestoreResultModal({ result, onClose }: RestoreResultModalProps) {
+  const dialogRef = useDialog(onClose);
   const isSuccess = result.kind === 'success';
   const lines = isSuccess ? describeRestore(result.summary) : [];
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-[85] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"

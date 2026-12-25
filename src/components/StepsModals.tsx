@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Footprints, Target, X } from 'lucide-react';
@@ -10,8 +11,9 @@ function parseCount(text: string, min: number): number | null {
 }
 
 function ModalShell({ title, icon: Icon, onClose, children }: { title: string; icon: typeof Footprints; onClose: () => void; children: React.ReactNode }) {
+  const dialogRef = useDialog(onClose);
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"

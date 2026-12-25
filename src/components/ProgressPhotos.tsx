@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Check, Columns2, ImagePlus, Pencil, Plus, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react';
@@ -72,6 +73,7 @@ export default function ProgressPhotos({
   const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [viewingPhoto, setViewingPhoto] = useState<ProgressPhoto | null>(null);
+  const viewerRef = useDialog(() => setViewingPhoto(null));
   const [isAIReviewOpen, setIsAIReviewOpen] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState<ProgressPhoto | null>(null);
   const [deletingPhoto, setDeletingPhoto] = useState<ProgressPhoto | null>(null);
@@ -238,7 +240,7 @@ export default function ProgressPhotos({
 
       {viewingPhoto &&
         createPortal(
-          <div
+          <div ref={viewerRef}
             className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 p-4 backdrop-blur-sm animate-fade-in"
             onClick={() => setViewingPhoto(null)}
           >

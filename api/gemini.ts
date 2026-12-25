@@ -4,7 +4,7 @@
  * VITE_ variable - those are compiled into the public bundle).
  *
  * Protections (best effort - serverless instances are short-lived, so counters are per instance; the real spending limit is a quota on the key
- * in Google Cloud): same-origin only (no CORS headers), model allow-list, request size and token caps, and a per-IP rate limit.
+ * in Google Cloud): same-origin only (no CORS headers, and the Origin header must be present), model allow-list, request size and token caps, and a per-IP rate limit.
  */
 
 interface ApiRequest {
@@ -49,6 +49,15 @@ function isRateLimited(ip: string, now: number = Date.now()): boolean {
   return false;
 }
 
+function isSameOrigin(origin: unknown, host: unknown): boolean {
+  if (typeof origin !== 'string' || typeof host !== 'string') return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -71,19 +80,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
-  // Browsers always send Origin on a cross-origin POST; the site's own pages send the same host (or nothing).
-  const origin = req.headers.origin;
-  const host = req.headers.host;
-  if (typeof origin === 'string' && typeof host === 'string') {
-    try {
-      if (new URL(origin).host !== host) {
-        res.status(403).json({ error: 'forbidden_origin' });
-        return;
-      }
-    } catch {
-      res.status(403).json({ error: 'forbidden_origin' });
-      return;
-    }
+  // Browsers send Origin on every POST, the site's own included, so a request without it did not come from the app. A header can be forged: this
+  // turns away casual scripts, not a determined one - the key's quota is the real limit.
+  if (!isSameOrigin(req.headers.origin, req.headers.host)) {
+    res.status(403).json({ error: 'forbidden_origin' });
+    return;
   }
 
   if (isRateLimited(clientIp(req))) {

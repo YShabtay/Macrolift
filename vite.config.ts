@@ -58,7 +58,7 @@ export default defineConfig({
         // Precaches the full app shell (JS/CSS/HTML/fonts) so the workout screens, rest
         // timer and stopwatch - none of which need the network to run - boot and work
         // fully offline, e.g. with no signal in a basement gym.
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

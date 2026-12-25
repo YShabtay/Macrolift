@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useMemo, useState } from 'react';
 import { getEntryError } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
@@ -17,6 +18,7 @@ interface MealScanModalProps {
 }
 
 export default function MealScanModal({ meal: initialMeal, file, date, onClose, onConfirm }: MealScanModalProps) {
+  const dialogRef = useDialog(onClose);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [status, setStatus] = useState<ScanStatus>('analyzing');
   const [isMissingKey, setIsMissingKey] = useState(false);
@@ -93,7 +95,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
   }
 
   return (
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

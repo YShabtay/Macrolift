@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useToday';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -885,6 +886,7 @@ function AddFoodModal({
   onDeleteSavedMeal: (meal: SavedMeal) => void;
   onClose: () => void;
 }) {
+  const dialogRef = useDialog(onClose);
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('');
   const [calories, setCalories] = useState('');
@@ -944,7 +946,7 @@ function AddFoodModal({
   }
 
   return (
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

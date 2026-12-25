@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, Rocket, Upload } from 'lucide-react';
@@ -17,6 +18,7 @@ interface StandaloneRestorePromptProps {
  * vanished. This offers to load their backup file right away (or to start fresh).
  */
 export default function StandaloneRestorePrompt({ onRestored, onStartFresh }: StandaloneRestorePromptProps) {
+  const dialogRef = useDialog();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isRestoring, setIsRestoring] = useState(false);
   const [outcome, setOutcome] = useState<{ result: RestoreResult; userId: string | null } | null>(null);
@@ -42,7 +44,7 @@ export default function StandaloneRestorePrompt({ onRestored, onStartFresh }: St
 
   return createPortal(
     <>
-      <div
+      <div ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="standalone-welcome-title"

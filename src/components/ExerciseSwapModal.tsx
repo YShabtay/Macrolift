@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeftRight, Info, X } from 'lucide-react';
@@ -27,17 +28,12 @@ interface ExerciseSwapModalProps {
 }
 
 export default function ExerciseSwapModal({ exercise, onClose, onSwap }: ExerciseSwapModalProps) {
+  const dialogRef = useDialog(onClose);
   useEffect(() => {
     if (!exercise) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
   }, [exercise, onClose]);
@@ -51,7 +47,7 @@ export default function ExerciseSwapModal({ exercise, onClose, onSwap }: Exercis
   ).filter((alt) => alt.name !== exercise.name);
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarRange, Pencil, Plus, Trash2, X } from 'lucide-react';
@@ -85,6 +86,7 @@ const GOAL_OPTIONS = Object.entries(PHASE_LABELS) as [GoalPhase['goal'], string]
 
 /** Edit the periods: the goal of each, when it started and when it ended (no end date = the current one). */
 export function PhasesEditorModal({ phases, onSave, onClose }: { phases: GoalPhase[]; onSave: (phases: GoalPhase[]) => void; onClose: () => void }) {
+  const dialogRef = useDialog(onClose);
   const [draft, setDraft] = useState<GoalPhase[]>(() => phases.map((p) => ({ ...p })));
   const [error, setError] = useState<string | null>(null);
   const today = todayIso();
@@ -111,7 +113,7 @@ export function PhasesEditorModal({ phases, onSave, onClose }: { phases: GoalPha
   }
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="עריכת תקופות" dir="rtl" onClick={onClose} className="fixed inset-0 z-[85] flex items-end justify-center bg-zinc-950/80 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="עריכת תקופות" dir="rtl" onClick={onClose} className="fixed inset-0 z-[85] flex items-end justify-center bg-zinc-950/80 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4">
       <div onClick={(e) => e.stopPropagation()} className="glass-card neon-border flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-b-none shadow-glow animate-slide-up sm:rounded-b-2xl">
         <div className="flex items-center justify-between gap-3 border-b border-zinc-200 p-4 dark:border-zinc-800">
           <h3 className="font-extrabold text-zinc-900 dark:text-zinc-100">עריכת תקופות</h3>

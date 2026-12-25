@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Info, X } from 'lucide-react';
@@ -13,6 +14,7 @@ interface InfoTooltipProps {
  */
 export default function InfoTooltip({ title, text }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialog(() => setOpen(false));
 
   return (
     <>
@@ -27,7 +29,7 @@ export default function InfoTooltip({ title, text }: InfoTooltipProps) {
 
       {open &&
         createPortal(
-          <div
+          <div ref={dialogRef}
             className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
             onClick={() => setOpen(false)}
           >

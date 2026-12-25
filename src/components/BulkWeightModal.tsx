@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Save, X, Zap } from 'lucide-react';
@@ -10,6 +11,7 @@ interface BulkWeightModalProps {
 }
 
 export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalProps) {
+  const dialogRef = useDialog(onClose);
   const [text, setText] = useState('');
 
   const { entries, skippedCount } = useMemo(() => parseBulkWeightInput(text), [text]);
@@ -21,7 +23,7 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

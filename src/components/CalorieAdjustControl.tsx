@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
@@ -23,6 +24,7 @@ interface CalorieAdjustControlProps {
 export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjustControlProps) {
   const current = metrics.targetAdjustmentKcal ?? 0;
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialog(() => setOpen(false));
   const [candidate, setCandidate] = useState(current);
 
   const base = calculateNutritionPlan({ ...metrics, targetAdjustmentKcal: undefined });
@@ -57,7 +59,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
 
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)}>
+          <div ref={dialogRef} className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)}>
             <div
               className="glass-card neon-border flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto p-5 shadow-glow animate-slide-up"
               role="dialog"

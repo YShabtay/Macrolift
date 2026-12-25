@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 
@@ -7,8 +8,9 @@ interface ResetConfirmModalProps {
 }
 
 export default function ResetConfirmModal({ onConfirm, onClose }: ResetConfirmModalProps) {
+  const dialogRef = useDialog(onClose);
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/85 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

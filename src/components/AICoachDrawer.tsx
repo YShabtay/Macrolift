@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { formatMacro } from '../utils/formatMacro';
 import { useRestTimer } from '../context/restTimerContext';
 import { useEffect, useRef, useState } from 'react';
@@ -117,6 +118,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
   // Lift the button clear of the rest-timer bar/card so it never sits on top of it.
   const isRestTimerShown = useRestTimer().status !== 'idle';
   const [isOpen, setIsOpen] = useState(false);
+  const dialogRef = useDialog(() => setIsOpen(false));
   const [messages, setMessages] = useState<DrawerMessage[]>(() => loadHistory(userId));
   const [input, setInput] = useState('');
   const [pendingImage, setPendingImage] = useState<{ file: File; previewUrl: string } | null>(null);
@@ -135,13 +137,8 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
 
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
-    };
-    document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
   }, [isOpen]);
@@ -280,7 +277,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
 
       {isOpen &&
         createPortal(
-          <div
+          <div ref={dialogRef}
             data-safe-area="self"
             className="fixed inset-0 z-50 flex justify-end bg-zinc-950/70 backdrop-blur-sm animate-fade-in"
             style={viewport ? { top: viewport.top, height: viewport.height, bottom: 'auto' } : undefined}

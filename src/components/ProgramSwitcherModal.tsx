@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Settings2, Sparkles, X } from 'lucide-react';
@@ -62,6 +63,7 @@ export default function ProgramSwitcherModal({
   onApply,
   onClose,
 }: ProgramSwitcherModalProps) {
+  const dialogRef = useDialog(onClose);
   const initial = recommendation ?? { split: currentSplit, days: currentDays };
   const [split, setSplit] = useState<WorkoutSplitType>(initial.split);
   const [days, setDays] = useState<TrainingDaysPerWeek>(initial.days);
@@ -74,7 +76,7 @@ export default function ProgramSwitcherModal({
   const isUnchanged = split === currentSplit && days === currentDays;
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="בחירת תוכנית אימון"

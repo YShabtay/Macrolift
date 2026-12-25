@@ -22,8 +22,8 @@ import { storageService } from '../services/storageService';
 export const DEMO_USER_ID = 'demo-guest';
 
 // The same (AI-generated) person, same gym and pose, before and after six months of lean bulking; stored in the project so the demo needs no network.
-const BEFORE_PHOTO_SOURCE_URL = '/images/demo/progress-before.jpg';
-const AFTER_PHOTO_SOURCE_URL = '/images/demo/progress-after.jpg';
+const BEFORE_PHOTO_SOURCE_URL = '/images/demo/progress-before.webp';
+const AFTER_PHOTO_SOURCE_URL = '/images/demo/progress-after.webp';
 
 const BEFORE_PHOTO_WEIGHT_KG = 66.5;
 const DEMO_CURRENT_WEIGHT_KG = 68.8;

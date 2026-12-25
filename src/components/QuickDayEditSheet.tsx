@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, CalendarPlus, Check, Dumbbell, Moon, RotateCcw, X } from 'lucide-react';
@@ -41,6 +42,7 @@ export default function QuickDayEditSheet({
   onOpenFull,
   onClose,
 }: QuickDayEditSheetProps) {
+  const dialogRef = useDialog(onClose);
   const [isChangingType, setIsChangingType] = useState(false);
   const [reminderSent, setReminderSent] = useState(false);
 
@@ -98,7 +100,7 @@ export default function QuickDayEditSheet({
         : 'לא מתוכנן אימון';
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/70 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4"
       onClick={onClose}
     >

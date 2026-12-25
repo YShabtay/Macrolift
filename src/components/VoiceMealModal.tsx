@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, Loader2, Mic, MicOff, RotateCw, Square, Trash2, X } from 'lucide-react';
@@ -39,6 +40,7 @@ function scaled(row: ReviewRow) {
 }
 
 export default function VoiceMealModal({ meal: initialMeal, date, onClose, onConfirm }: VoiceMealModalProps) {
+  const dialogRef = useDialog(onClose);
   const [stage, setStage] = useState<Stage>('record');
   const [transcript, setTranscript] = useState('');
   const [rows, setRows] = useState<ReviewRow[]>([]);
@@ -135,7 +137,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"

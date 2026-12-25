@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Dumbbell, Edit3, Moon, Repeat, RotateCcw, X } from 'lucide-react';
@@ -330,6 +331,7 @@ function SchedulerModal({
   onUndoCompleteDay: (dayId: string, date?: string) => void;
   onClose: () => void;
 }) {
+  const dialogRef = useDialog(onClose);
   // Selecting an option only stages it locally - nothing is saved until "אישור שיבוץ" is pressed.
   const [stagedDayId, setStagedDayId] = useState<string | null>(currentEntry?.dayId ?? null);
   const [customLabel, setCustomLabel] = useState(currentEntry?.customLabel ?? '');
@@ -345,7 +347,7 @@ function SchedulerModal({
   }
 
   return (
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, CheckCircle2, Compass, Download, MoreVertical, Save, X } from 'lucide-react';
@@ -94,6 +95,7 @@ interface PwaInstallModalProps {
 
 /** Step-by-step guide for adding MacroLift to the home screen on iPhone (Safari) and Android (Chrome / Samsung). */
 export default function PwaInstallModal({ appState, onClose }: PwaInstallModalProps) {
+  const dialogRef = useDialog(onClose);
   // Opens on the tab matching the detected device; desktop visitors get the iPhone guide first.
   const [tab, setTab] = useState<GuideTab>(() => (detectPlatform() === 'android' ? 'android' : 'ios'));
   const platform: InstallPlatform = detectPlatform();
@@ -131,14 +133,6 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
     return () => clearInterval(timer);
   }, [steps.length]);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   function selectTab(next: GuideTab) {
     setTab(next);
     setActive(0);
@@ -149,7 +143,7 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="התקנת האפליקציה במסך הבית"

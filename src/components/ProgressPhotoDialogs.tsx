@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Pencil, Trash2, X } from 'lucide-react';
@@ -7,8 +8,9 @@ import DateField from './DateField';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, parseWeightInput } from '../utils/weightInput';
 
 export function ConfirmDeletePhotoModal({ photo, onConfirm, onClose }: { photo: ProgressPhoto; onConfirm: () => void; onClose: () => void }) {
+  const dialogRef = useDialog(onClose);
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/85 p-4 backdrop-blur-sm animate-fade-in"
@@ -58,6 +60,7 @@ interface EditPhotoModalProps {
 }
 
 export function EditPhotoModal({ photo, currentWeightKg, onSave, onClose }: EditPhotoModalProps) {
+  const dialogRef = useDialog(onClose);
   const today = todayIso();
   const initialWeight = currentWeightKg !== undefined ? String(currentWeightKg) : '';
   const [date, setDate] = useState(photo.date);
@@ -73,7 +76,7 @@ export function EditPhotoModal({ photo, currentWeightKg, onSave, onClose }: Edit
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/85 p-4 backdrop-blur-sm animate-fade-in"

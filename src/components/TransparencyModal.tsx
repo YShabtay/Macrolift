@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { formatMacro } from '../utils/formatMacro';
 import { getCalorieRange } from '../utils/calorieRange';
 import { estimateEnergyExpenditure } from '../utils/calculations';
@@ -59,6 +60,7 @@ function getGoalExplanation(metrics: UserMetrics, nutritionPlan: NutritionPlan):
 
 export default function TransparencyModal({ metrics, nutritionPlan, variant = 'button' }: TransparencyModalProps) {
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialog(() => setOpen(false));
   const { macros } = nutritionPlan;
   const proteinPerKg = (macros.proteinG / metrics.weightKg).toFixed(1);
   const fatCaloriePercent = Math.round(((macros.fatG * 9) / nutritionPlan.targetCalories) * 100);
@@ -83,7 +85,7 @@ export default function TransparencyModal({ metrics, nutritionPlan, variant = 'b
 
       {open &&
         createPortal(
-          <div
+          <div ref={dialogRef}
             className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
             onClick={() => setOpen(false)}
           >

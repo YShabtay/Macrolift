@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Minus, Play, Plus, SkipForward, Undo2, X } from 'lucide-react';
@@ -35,6 +36,7 @@ const clampWeight = (n: number) => Math.min(Math.max(Math.round(n * 100) / 100, 
  * one large "set done" button that also starts the rest timer. The ordinary workout screen stays available and in sync (same data).
  */
 export default function WorkoutMode({ day, progress, date, onCompleteSet, onUndoSet, onOpenVideo, onClose }: WorkoutModeProps) {
+  const dialogRef = useDialog(onClose);
   const rest = useRestTimer();
   const entryFor = (exercise: Exercise) => progress.find((p) => p.dayId === day.id && p.exerciseId === exercise.id && p.date === date);
   const completedFor = (exercise: Exercise) => entryFor(exercise)?.completedSets ?? 0;
@@ -77,7 +79,7 @@ export default function WorkoutMode({ day, progress, date, onCompleteSet, onUndo
   const nextIndex = index + 1 < day.exercises.length ? index + 1 : null;
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="מצב אימון" dir="rtl" className="fixed inset-0 z-[68] flex flex-col bg-zinc-50 dark:bg-zinc-950 animate-fade-in">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="מצב אימון" dir="rtl" className="fixed inset-0 z-[68] flex flex-col bg-zinc-50 dark:bg-zinc-950 animate-fade-in">
       <header className="px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
         <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={onClose} aria-label="יציאה ממצב אימון" className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">

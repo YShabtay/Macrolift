@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Save, X } from 'lucide-react';
@@ -40,6 +41,7 @@ interface EditProfileModalProps {
 }
 
 export default function EditProfileModal({ metrics, currentWeightKg, onSave, onClose }: EditProfileModalProps) {
+  const dialogRef = useDialog(onClose);
   const [gender, setGender] = useState(metrics.gender);
   const [age, setAge] = useState(String(metrics.age));
   const [heightCm, setHeightCm] = useState(String(metrics.heightCm));
@@ -109,7 +111,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

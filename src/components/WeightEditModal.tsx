@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../utils/weightInput';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -19,6 +20,7 @@ interface WeightEditModalProps {
 
 /** Edit one weigh-in: its date and weight. Everything else (weekly averages, the chart, the target weight, the checks) is derived from the history, so it follows. */
 export default function WeightEditModal({ entry, takenDates, today, onSave, onDelete, onClose }: WeightEditModalProps) {
+  const dialogRef = useDialog(onClose);
   const [date, setDate] = useState(entry.date);
   const [weight, setWeight] = useState(String(entry.weightKg));
 
@@ -34,7 +36,7 @@ export default function WeightEditModal({ entry, takenDates, today, onSave, onDe
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"

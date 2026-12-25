@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { formatMacro } from '../utils/formatMacro';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,19 +18,15 @@ interface DailyMealsModalProps {
 const DELETE_CONFIRM_TIMEOUT_MS = 3000;
 
 export default function DailyMealsModal({ entries, onUpdate, onDelete, onClose }: DailyMealsModalProps) {
+  const dialogRef = useDialog(onClose);
   const [editingEntry, setEditingEntry] = useState<FoodEntry | null>(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
   }, [onClose]);
@@ -62,7 +59,7 @@ export default function DailyMealsModal({ entries, onUpdate, onDelete, onClose }
   return (
     <>
       {createPortal(
-        <div
+        <div ref={dialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
           onClick={onClose}
         >

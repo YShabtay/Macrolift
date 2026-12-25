@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Database, PencilLine, ScanBarcode } from 'lucide-react';
 
@@ -9,8 +10,9 @@ interface BarcodeIntroProps {
 
 /** One-time note before the first scan: the database doesn't have every product, and values typed in once are remembered. */
 export default function BarcodeIntro({ onContinue, onCancel }: BarcodeIntroProps) {
+  const dialogRef = useDialog(onCancel);
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="לפני שסורקים ברקוד"

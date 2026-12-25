@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calculator, Save, X } from 'lucide-react';
@@ -16,6 +17,7 @@ interface EditMealModalProps {
 }
 
 export default function EditMealModal({ entry, onSave, onClose }: EditMealModalProps) {
+  const dialogRef = useDialog(onClose);
   const [name, setName] = useState(entry.name);
   const [weightGrams, setWeightGrams] = useState(entry.weightGrams != null ? String(entry.weightGrams) : '');
   const [calories, setCalories] = useState(String(entry.calories));
@@ -135,7 +137,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
   }
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >

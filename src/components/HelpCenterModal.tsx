@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, HelpCircle, Laptop, Smartphone, X } from 'lucide-react';
@@ -74,11 +75,12 @@ interface HelpCenterModalProps {
 
 /** In-app help: how to install MacroLift on iPhone / desktop, how to move data between devices, and common questions. */
 export default function HelpCenterModal({ onClose }: HelpCenterModalProps) {
+  const dialogRef = useDialog(onClose);
   const [tab, setTab] = useState<HelpTab>('ios');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="מרכז עזרה ומדריך מכשירים"

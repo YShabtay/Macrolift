@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { ShieldCheck, X } from 'lucide-react';
 
@@ -46,8 +47,9 @@ const SECTIONS: { title: string; body: string[] }[] = [
 
 /** The privacy notice and terms of use in one place: what stays on the device, what is sent to Google's AI, the health limits, and who is responsible for what. */
 export default function PrivacyTermsModal({ onClose }: PrivacyTermsModalProps) {
+  const dialogRef = useDialog(onClose);
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="פרטיות ותנאי שימוש"

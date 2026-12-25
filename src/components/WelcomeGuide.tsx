@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useDialog } from '../hooks/useDialog';
+import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import PwaInstallModal from './PwaInstallModal';
@@ -142,6 +143,7 @@ function BackupIllustration() {
  * anything), and how to back up / move to another device. The full step-by-step install guide is one tap away.
  */
 export default function WelcomeGuide({ onClose }: WelcomeGuideProps) {
+  const dialogRef = useDialog(onClose);
   const [index, setIndex] = useState(0);
   const [isInstallGuideOpen, setIsInstallGuideOpen] = useState(false);
   const alreadyInstalled = isStandalone();
@@ -207,19 +209,11 @@ export default function WelcomeGuide({ onClose }: WelcomeGuideProps) {
   const card = cards[index];
   const isLast = index === cards.length - 1;
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   // The full install guide replaces the carousel while it is open; closing it returns to the same card.
   if (isInstallGuideOpen) return <PwaInstallModal onClose={() => setIsInstallGuideOpen(false)} />;
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="הכרות קצרה עם MacroLift"

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowDown, ArrowUp, Check, Copy, Dumbbell, Minus, Plus, Search, Trash2, X } from 'lucide-react';
@@ -44,6 +45,7 @@ function makeDay(index: number): DayWorkout {
  * and rest. Starts from the current plan so a ready-made program can be adjusted instead of rebuilt. A live chart shows the weekly sets per muscle.
  */
 export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps) {
+  const dialogRef = useDialog(onClose);
   const [title, setTitle] = useState(plan.isCustom ? plan.title : 'התוכנית שלי');
   const [days, setDays] = useState<DayWorkout[]>(() => cloneDays(plan.days));
   const [selectedId, setSelectedId] = useState(plan.days[0]?.id ?? '');
@@ -119,7 +121,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
   const draftPlan = useMemo(() => ({ days }), [days]);
 
   return createPortal(
-    <div
+    <div ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="בניית תוכנית אימון"

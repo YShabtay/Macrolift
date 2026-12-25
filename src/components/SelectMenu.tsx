@@ -26,7 +26,9 @@ export default function SelectMenu<T extends string>({ label, value, options, on
       if (!rootRef.current?.contains(e.target as Node)) setIsOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      setIsOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);

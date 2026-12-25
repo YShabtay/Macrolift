@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
     // Dates are built in local time throughout the app; pin the zone so "Sunday-start week" assertions can't depend on the machine running them.
     env: { TZ: 'Asia/Jerusalem' },
   },
