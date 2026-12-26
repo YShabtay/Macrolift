@@ -67,7 +67,7 @@ Most tracking apps share the same weaknesses:
 
 - **Noisy data.** Daily weight swings of 1-2 kg (water, salt, digestion) make a single weigh-in meaningless, so people give up or panic.
 - **Tedious logging.** Searching for every food item and weighing every gram does not last more than a couple of weeks.
-- **Privacy.** Progress photos and body data end up on someone else's server.
+- **Privacy.** Progress photos and body data end up on someone else's server, with no choice about it.
 
 ## The approach
 
@@ -117,6 +117,7 @@ Most tracking apps share the same weaknesses:
 - Meal photo analysis and voice-to-meal parsing.
 
 **Product & reliability**
+- Optional accounts (email and password): the data is saved to the cloud and follows the person between devices, with a password reset by a code sent by e-mail. Without an account everything stays on the device, and progress photos stay there either way.
 - Installable PWA with offline support, an install guide for iOS/Android, and background update checks with a "new version" prompt. A new version found right after the app opens is applied without asking, and the profile shows the running build and has a "check for update" button that compares it with the live one and can force the update (service worker and caches only, never the saved data).
 - Defensive data layer: schema versioning and migrations, sanitising of stored data on boot, per-screen error boundaries, and a recovery path if a chunk fails to load.
 - Backup reminders, JSON export/import and CSV export.
