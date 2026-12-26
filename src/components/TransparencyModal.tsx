@@ -1,7 +1,7 @@
 import { useDialog } from '../hooks/useDialog';
 import { formatMacro } from '../utils/formatMacro';
 import { getCalorieRange } from '../utils/calorieRange';
-import { estimateEnergyExpenditure } from '../utils/calculations';
+import { estimateEnergyExpenditure, getLowIntakeWarning } from '../utils/calculations';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Flame, GraduationCap, PieChart, Target, X } from 'lucide-react';
@@ -62,6 +62,7 @@ export default function TransparencyModal({ metrics, nutritionPlan, variant = 'b
   const [open, setOpen] = useState(false);
   const dialogRef = useDialog(() => setOpen(false));
   const { macros } = nutritionPlan;
+  const lowIntakeWarning = getLowIntakeWarning(metrics);
   const proteinPerKg = (macros.proteinG / metrics.weightKg).toFixed(1);
   const fatCaloriePercent = Math.round(((macros.fatG * 9) / nutritionPlan.targetCalories) * 100);
 
@@ -123,6 +124,11 @@ export default function TransparencyModal({ metrics, nutritionPlan, variant = 'b
                       : ''
                   }`}
                 />
+                {lowIntakeWarning && (
+                  <p role="status" className="rounded-xl border border-orange-400/40 bg-orange-400/10 p-3 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
+                    {lowIntakeWarning}
+                  </p>
+                )}
                 <ExplanationSection
                   icon={PieChart}
                   title="חלוקת המאקרונוטריאנטים"

@@ -36,7 +36,7 @@ import type {
   UserMetrics,
   UserProfile,
 } from '../types/fitness';
-import { calculateNutritionPlan } from '../utils/calculations';
+import { calculateNutritionPlan, getLowIntakeWarning } from '../utils/calculations';
 import { buildWorkoutProgram } from '../utils/programSelection';
 import { describeRangeShort, getCalorieRange } from '../utils/calorieRange';
 import TrainingSetupPicker from './TrainingSetupPicker';
@@ -317,7 +317,14 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           {step === 3 && <StepMetrics form={form} setForm={setForm} />}
           {step === 4 && <StepExperience form={form} setForm={setForm} />}
           {step === 5 && metrics && nutritionPlan && workoutPlan && (
-            <StepResults name={form.name} nutritionPlan={nutritionPlan} workoutPlan={workoutPlan} />
+            <>
+              {getLowIntakeWarning(metrics) && (
+                <p role="status" className="mb-4 rounded-2xl border border-orange-400/40 bg-orange-400/10 p-4 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+                  {getLowIntakeWarning(metrics)}
+                </p>
+              )}
+              <StepResults name={form.name} nutritionPlan={nutritionPlan} workoutPlan={workoutPlan} />
+            </>
           )}
         </div>
 

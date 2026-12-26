@@ -118,6 +118,14 @@ const RECOMP_DEFICIT_FRACTION = 0.05;
 /** A cut never goes deeper than this share of TDEE: -550 kcal is mild for a large man and a third of a small woman's intake. */
 const MAX_DEFICIT_FRACTION = 0.25;
 
+/** A deficit is never planned below this many calories (or below maintenance, when maintenance itself is lower). */
+export const MIN_TARGET_KCAL: Record<Gender, number> = { female: 1200, male: 1500 };
+
+const BMI_UNDERWEIGHT = 18.5;
+
+/** The lowest target to plan for someone who burns `tdee` a day. */
+export const getMinimumTarget = (gender: Gender, tdee: number): number => Math.min(MIN_TARGET_KCAL[gender], tdee);
+
 /**
  * BMR (Mifflin-St Jeor, by gender) -> TDEE (daily life + walking + training, plus the user's personal calibration) -> goal calories -> gender-aware macros.
  *  lean_bulk: TDEE + 220 (a stable 200-250 kcal; 120 is lost in NEAT swings and food-label error)
@@ -125,6 +133,7 @@ const MAX_DEFICIT_FRACTION = 0.25;
  *  maintenance: TDEE
  *  cut: TDEE - 400, aggressive_cut: TDEE - 550 - both never below BMR and never deeper than 25% of TDEE
  *  recomp: TDEE - 5%, never below BMR
+ * No target that lowers calories goes under MIN_TARGET_KCAL (capped at TDEE).
  */
 export function calculatePreciseNutrition(params: {
   gender: Gender;
@@ -153,7 +162,8 @@ export function calculatePreciseNutrition(params: {
   // from the HIGH end of the range (if maintenance is really higher, the deficit is not deeper than intended) and moves down.
   const band = Math.round(tdeeAdjustmentKcal) !== 0 ? TDEE_BAND_CALIBRATED : TDEE_BAND;
   const tdeeHigh = Math.round(tdee * (1 + band));
-  const floor = Math.round(bmr);
+  const minimum = getMinimumTarget(gender, tdee);
+  const floor = Math.max(Math.round(bmr), minimum);
 
   let targetCalories = tdee;
   let targetMin = Math.round(tdee * (1 - band / 2));
@@ -182,7 +192,7 @@ export function calculatePreciseNutrition(params: {
     targetMax = center + half;
   }
 
-  // The accepted weight-trend correction moves the start and both ends of the range by the same amount (never below BMR).
+  // The accepted weight-trend correction moves the start and both ends of the range by the same amount (never below the floor).
   const shift = Math.round(targetAdjustmentKcal);
   if (shift !== 0) {
     targetCalories = Math.max(targetCalories + shift, floor);
@@ -192,7 +202,12 @@ export function calculatePreciseNutrition(params: {
 
   const { proteinG, fatG, carbsG } = calculateMacros(targetCalories, weightKg, gender);
 
+  // Whether the minimum is what holds the target up, so the screens can say so.
+  const lowersCalories = goal === 'cut' || goal === 'aggressive_cut' || goal === 'recomp' || shift < 0;
+  const isAtMinimum = lowersCalories && minimum > Math.round(bmr) && targetCalories <= minimum;
+
   return {
+    isAtMinimum,
     bmr: Math.round(bmr),
     tdee,
     formulaTdee,
@@ -222,9 +237,9 @@ function toCalorieGoal(goal: Goal, intensity: GoalIntensity | undefined): Calori
   }
 }
 
-/** Builds the full nutrition plan (BMR, TDEE, target calories, macros) from raw user metrics. */
-export function calculateNutritionPlan(metrics: UserMetrics): NutritionPlan {
-  const result = calculatePreciseNutrition({
+/** The saved profile as the calculation's inputs. */
+function toNutritionParams(metrics: UserMetrics): Parameters<typeof calculatePreciseNutrition>[0] {
+  return {
     gender: metrics.gender,
     weightKg: metrics.weightKg,
     heightCm: metrics.heightCm,
@@ -235,7 +250,25 @@ export function calculateNutritionPlan(metrics: UserMetrics): NutritionPlan {
     goal: toCalorieGoal(metrics.goal, metrics.goalIntensity),
     tdeeAdjustmentKcal: metrics.tdeeAdjustmentKcal,
     targetAdjustmentKcal: metrics.targetAdjustmentKcal,
-  });
+  };
+}
+
+/** What to tell someone whose goal asks for less food than is safe to plan without a professional; null when there is nothing to warn about. */
+export function getLowIntakeWarning(metrics: UserMetrics): string | null {
+  const wantsLess = metrics.goal === 'lose_weight' || metrics.goal === 'recomp';
+  const bmi = metrics.weightKg / (metrics.heightCm / 100) ** 2;
+  if (wantsLess && bmi < BMI_UNDERWEIGHT) {
+    return `ה-BMI שלך ${bmi.toFixed(1)}, מתחת לטווח התקין. חיטוב לא מומלץ במצב הזה: כדאי לבחור בשמירה ולהתייעץ עם רופא או דיאטן.`;
+  }
+  const { isAtMinimum, targetCalories } = calculatePreciseNutrition(toNutritionParams(metrics));
+  return isAtMinimum
+    ? `היעד נעצר ב-${targetCalories.toLocaleString('he-IL')} קק״ל, המינימום שהאפליקציה מתכננת. לרדת מזה כדאי רק בליווי רופא או דיאטן.`
+    : null;
+}
+
+/** Builds the full nutrition plan (BMR, TDEE, target calories, macros) from raw user metrics. */
+export function calculateNutritionPlan(metrics: UserMetrics): NutritionPlan {
+  const result = calculatePreciseNutrition(toNutritionParams(metrics));
 
   return {
     bmr: result.bmr,

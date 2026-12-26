@@ -7,7 +7,8 @@ import BulkingPlanEditor from './BulkingPlanEditor';
 import TargetFocusPicker from './TargetFocusPicker';
 import TrainingSetupPicker from './TrainingSetupPicker';
 import { draftFromPlan, parseBulkingDraft } from '../utils/bulkingPlan';
-import { validateWeightTarget } from '../utils/weightTarget';
+import { getTargetBaseWeight, validateWeightTarget } from '../utils/weightTarget';
+import { getLowIntakeWarning } from '../utils/calculations';
 
 const AGE_MIN = 18;
 const AGE_MAX = 99;
@@ -34,7 +35,7 @@ const GOAL_INTENSITY_OPTIONS: { value: GoalIntensity; label: string }[] = [
 
 interface EditProfileModalProps {
   metrics: UserMetrics;
-  /** The weight the target is judged against (the recent weekly average); falls back to the weight typed in the form. */
+  /** The recent weekly average, which the target is judged against unless a different weight is typed in the form. */
   currentWeightKg?: number;
   onSave: (updates: Partial<UserMetrics>) => void;
   onClose: () => void;
@@ -83,7 +84,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
   const targetCheck =
     targetWeightValue === null || !isHeightValid
       ? null
-      : validateWeightTarget({ targetKg: targetWeightValue, currentKg: currentWeightKg ?? weightValue, heightCm: heightValue, goal });
+      : validateWeightTarget({ targetKg: targetWeightValue, currentKg: getTargetBaseWeight(weightValue, metrics.weightKg, currentWeightKg), heightCm: heightValue, goal });
   const isTargetWeightValid = targetCheck === null || targetCheck.ok;
 
   const isValid = isAgeValid && isHeightValid && isWeightValid && isStepsValid && isBulkingValid && isTargetWeightValid;
@@ -260,6 +261,17 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
             </div>
           </div>
 
+          {(() => {
+            const warning = isAgeValid && isHeightValid && isWeightValid && isStepsValid
+              ? getLowIntakeWarning({ ...metrics, gender, age: ageValue, heightCm: heightValue, weightKg: weightValue, averageDailySteps: stepsValue, trainingDaysPerWeek, goal })
+              : null;
+            return warning ? (
+              <p role="status" className="-mt-2 rounded-xl border border-orange-400/40 bg-orange-400/10 p-3 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
+                {warning}
+              </p>
+            ) : null;
+          })()}
+
           <div>
             <NumberField
               label="משקל יעד (ק״ג, אופציונלי)"
@@ -360,7 +372,7 @@ function NumberField({
             : 'border-orange-400/60 focus:border-orange-400 focus:ring-orange-400/20'
         }`}
       />
-      {!isValid && (
+      {!isValid && !(value.trim() !== '' && Number(value) >= min && Number(value) <= max) && (
         <p className="mt-1 flex items-center gap-1 text-[11px] text-orange-700 dark:text-orange-400">
           <AlertTriangle className="h-3 w-3 shrink-0" />
           ערך בין {min} ל-{max}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, CalendarPlus, Check, Dumbbell, Moon, RotateCcw, X } from 'lucide-react';
 import type { SetProgressEntry, WorkoutPlan, WorkoutScheduleEntry } from '../types/fitness';
+import { canUndoFinish } from '../utils/finishWorkout';
 import { CUSTOM_DAY_ID, getScheduleForDate, isDayCompleted, REST_DAY_ID, workoutLetter } from '../utils/scheduleHelpers';
 import { shareWorkoutReminder } from '../utils/calendarExport';
 import { formatDateLong, parseIsoDate, todayIso } from '../utils/weightCalculations';
@@ -54,6 +55,7 @@ export default function QuickDayEditSheet({
   const isRest = entry?.dayId === REST_DAY_ID;
   const completedDayIds = workoutPlan.days.filter((d) => isDayCompleted(workoutPlan, progress, date, d.id)).map((d) => d.id);
   const isCompleted = completedDayIds.length > 0 || completedDates.includes(date);
+  const canUndo = canUndoFinish(progress, completedDates, completedDayIds, date);
   const isToday = date === todayIso();
 
   const workoutTitle = scheduledDay
@@ -131,7 +133,7 @@ export default function QuickDayEditSheet({
           </div>
         </div>
 
-        {(scheduledDay || isCompleted) && (
+        {(isCompleted ? canUndo : !!scheduledDay) && (
           <button
             type="button"
             onClick={handleToggleComplete}

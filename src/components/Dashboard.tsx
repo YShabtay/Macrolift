@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { canUndoFinish } from '../utils/finishWorkout';
 import {
   AlertCircle,
   AlertTriangle,
@@ -771,6 +772,7 @@ function DashboardTab({
       <QuickCompleteButton
         day={todaysDay}
         isCompleted={todaysDayCompleted}
+        canUndo={canUndoFinish(progress, completedDates, [todaysDay.id], today)}
         onQuickCompleteDay={onQuickCompleteDay}
         onUndoCompleteDay={onUndoCompleteDay}
       />
@@ -1059,11 +1061,13 @@ const TAB_BACKDROPS: Partial<Record<Tab, { src: string; focus: string; compact: 
 function QuickCompleteButton({
   day,
   isCompleted,
+  canUndo,
   onQuickCompleteDay,
   onUndoCompleteDay,
 }: {
   day: DayWorkout;
   isCompleted: boolean;
+  canUndo: boolean;
   onQuickCompleteDay: (dayId: string, date?: string) => void;
   onUndoCompleteDay: (dayId: string, date?: string) => void;
 }) {
@@ -1074,15 +1078,17 @@ function QuickCompleteButton({
           <Check className="h-4 w-4" />
           אימון היום הושלם! כל הכבוד 🎉
         </div>
-        <button
-          type="button"
-          onClick={() => onUndoCompleteDay(day.id)}
-          aria-label="ביטול סימון הושלם"
-          title="ביטול סימון הושלם"
-          className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition hover:border-orange-400/40 hover:text-orange-700 dark:hover:text-orange-400 active:scale-95"
-        >
-          <RotateCcw className="h-4 w-4" />
-        </button>
+        {canUndo && (
+          <button
+            type="button"
+            onClick={() => onUndoCompleteDay(day.id)}
+            aria-label="ביטול סימון הושלם"
+            title="ביטול סימון הושלם"
+            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition hover:border-orange-400/40 hover:text-orange-700 dark:hover:text-orange-400 active:scale-95"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
+        )}
       </div>
     );
   }
@@ -1597,6 +1603,7 @@ function WorkoutPlanTab({
           <QuickCompleteButton
             day={todaysDay}
             isCompleted={todaysDayCompleted}
+            canUndo={canUndoFinish(progress, completedDates, [todaysDay.id], todayIso())}
             onQuickCompleteDay={onQuickCompleteDay}
             onUndoCompleteDay={onUndoCompleteDay}
           />

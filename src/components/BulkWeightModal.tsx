@@ -14,7 +14,7 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
   const dialogRef = useDialog(onClose);
   const [text, setText] = useState('');
 
-  const { entries, skippedCount } = useMemo(() => parseBulkWeightInput(text), [text]);
+  const { entries, skippedCount, skipped } = useMemo(() => parseBulkWeightInput(text), [text]);
   const hasInput = text.trim().length > 0;
 
   function handleImport() {
@@ -61,6 +61,9 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
               <p dir="ltr" className="font-mono">
                 2026-03-15, 68.2
               </p>
+              <p dir="ltr" className="font-mono">
+                18.03.26 68,4
+              </p>
               <p>ניתן להדביק ישירות מתאי Excel / Sheets (מופרדים ב-Tab או פסיק).</p>
             </div>
           </div>
@@ -88,9 +91,16 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
               </div>
 
               {skippedCount > 0 && (
-                <p className="text-[11px] font-medium text-orange-700 dark:text-orange-400">
-                  {skippedCount} שורות לא זוהו ונשמטו (בדוק/י פורמט תאריך/משקל)
-                </p>
+                <div className="max-h-32 overflow-y-auto text-[11px] font-medium text-orange-700 dark:text-orange-400">
+                  <p>{skippedCount === 1 ? 'שורה אחת לא נקלטה:' : `${skippedCount} שורות לא נקלטו:`}</p>
+                  <ul className="mt-1 flex flex-col gap-0.5">
+                    {skipped.map(({ line, reason }, i) => (
+                      <li key={i}>
+                        <bdi dir="ltr" className="font-mono">{line}</bdi> - {reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               {entries.length > 0 && (

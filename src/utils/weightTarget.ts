@@ -33,6 +33,11 @@ export interface TargetWeightCheck {
   warning?: string;
 }
 
+/** The weight a target is checked against: a newly typed weight wins, otherwise the recent weekly average (or the saved weight). */
+export function getTargetBaseWeight(typedKg: number, savedKg: number, averageKg?: number): number {
+  return typedKg !== savedKg ? typedKg : (averageKg ?? typedKg);
+}
+
 /** Whether a target makes sense for the user's goal and body. The goal decides the direction: gaining muscle cannot aim below the current weight. */
 export function validateWeightTarget(params: { targetKg: number; currentKg: number; heightCm: number; goal: Goal }): TargetWeightCheck {
   const { targetKg, currentKg, heightCm, goal } = params;

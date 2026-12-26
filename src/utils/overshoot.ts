@@ -56,7 +56,10 @@ export function getOvershootCoverage(params: {
   todayClosed?: boolean;
 }): OvershootCoverage {
   const { foodLog, plan, adjustment, today, todayClosed = false } = params;
-  const eaten = sumTotals(getEntriesForDate(foodLog, today)).calories;
+  const entriesToday = getEntriesForDate(foodLog, today);
+  const eaten = sumTotals(entriesToday).calories;
+  // A day with nothing logged is not a day of eating nothing: once it is over it counts neither way.
+  const isUntracked = todayClosed && entriesToday.length === 0;
   const target = getDailyTargets(plan, adjustment, today).calories;
   const overshootKcal = Math.max(Math.round(eaten - target), 0);
   const weekBalanceKcal = getWeeklyEnergyBalance(foodLog, plan, adjustment, today).balanceKcal;
@@ -71,11 +74,11 @@ export function getOvershootCoverage(params: {
   const usedToday = Math.min(bankToday, Math.max(0, eaten - (target - bankToday)));
   const unspentBankKcal = Math.max(0, bankToday - usedToday);
   // An open day counts only what it went over (less the step calories it still holds); a closed one counts what it ended up against its base target.
-  const closableKcal = Math.max(0, target - unspentBankKcal - eaten);
+  const closableKcal = isUntracked ? 0 : Math.max(0, target - unspentBankKcal - eaten);
   const stepsAppliedKcal = getStepAppliedKcal(adjustment, today);
   const carryInKcal = getCarryInKcal(adjustment, today);
   const todayOffsetKcal = getTodayOffsetKcal(adjustment, today);
-  let weekOverSoFarKcal = (todayClosed ? eaten - target + unspentBankKcal : overshootKcal - unspentBankKcal) - stepsAppliedKcal - carryInKcal - todayOffsetKcal;
+  let weekOverSoFarKcal = (isUntracked ? 0 : todayClosed ? eaten - target + unspentBankKcal : overshootKcal - unspentBankKcal) - stepsAppliedKcal - carryInKcal - todayOffsetKcal;
   for (let i = 0; i < dayIndex; i++) {
     const day = addDaysIso(weekStart, i);
     const entries = getEntriesForDate(foodLog, day);

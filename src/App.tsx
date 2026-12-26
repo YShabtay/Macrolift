@@ -33,7 +33,6 @@ import type {
   GoalPhase,
   ProgressPhoto,
   SetLog,
-  SetProgressEntry,
   TrainingDaysPerWeek,
   UserMetrics,
   UserProfile,
@@ -42,7 +41,7 @@ import type {
   WorkoutSplitType,
 } from './types/fitness';
 import type { NutritionPlan, WorkoutPlan } from './types/fitness';
-import { calculateMacros, calculateNutritionPlan } from './utils/calculations';
+import { calculateMacros, calculateNutritionPlan, getMinimumTarget } from './utils/calculations';
 import { suggestSplitType } from './data/workoutTemplates';
 import { buildWorkoutProgram, gymExperienceChanged, trainingSetupChanged } from './utils/programSelection';
 import { applyStepGoal, followProfileSteps } from './utils/stepGoalSync';
@@ -52,6 +51,8 @@ import { applyTdeeAdjustment } from './utils/calibration';
 import { applyTargetAdjustment } from './utils/targetCheck';
 import { buildSwappedExercise, revertSwappedExercise } from './utils/exerciseSwap';
 import type { BulkWeightEntry } from './utils/bulkWeightParser';
+import { countDaySets, markAllSetsDone, undoFinish } from './utils/finishWorkout';
+import FinishWorkoutDialog from './components/FinishWorkoutDialog';
 import { applyFixedWeek, distributeProgramSchedule, fillFixedWeek, isDayCompleted, pruneStaleSchedule } from './utils/scheduleHelpers';
 import { toggleSetEntry, updateSetLogEntry } from './utils/setLogs';
 import { addSavedMeal, toggleFavoriteFood } from './utils/foodShortcuts';
@@ -497,7 +498,9 @@ export default function App() {
   function handleApplyCalorieAdjustment(deltaKcal: number) {
     setAppState((prev) => {
       if (!prev) return prev;
-      const targetCalories = Math.max(prev.nutritionPlan.targetCalories + deltaKcal, 0);
+      const { targetCalories: current, tdee } = prev.nutritionPlan;
+      // A cut never takes the target under the minimum (one already under it just does not go lower).
+      const targetCalories = Math.max(current + deltaKcal, Math.min(current, getMinimumTarget(prev.profile.metrics.gender, tdee)));
       const macros = calculateMacros(targetCalories, prev.profile.metrics.weightKg, prev.profile.metrics.gender);
       return {
         ...prev,
@@ -523,25 +526,30 @@ export default function App() {
     setAppState((prev) => (prev ? applyTdeeAdjustment(prev, adjustmentKcal) : prev));
   }
 
-  /** Bulk-marks every exercise of a plan day as fully completed on the given date (defaults to today). */
-  function handleQuickCompleteDay(dayId: string, date: string = todayIso()) {
+  /** A finish waiting for the answer "with what was done, or mark everything?". */
+  const [pendingFinish, setPendingFinish] = useState<{ dayId: string; date: string; done: number; total: number } | null>(null);
+
+  /** Marks the date as trained. With `markAll`, the sets still open are ticked too; otherwise the sets stay exactly as logged. */
+  function finishDay(dayId: string, date: string, markAll: boolean) {
+    setPendingFinish(null);
     setAppState((prev) => {
       if (!prev) return prev;
       const day = prev.workoutPlan.days.find((d) => d.id === dayId);
       if (!day) return prev;
-
-      const withoutDay = prev.progress.filter((p) => !(p.dayId === dayId && p.date === date));
-      const completedEntries: SetProgressEntry[] = day.exercises.map((ex) => ({
-        dayId,
-        exerciseId: ex.id,
-        date,
-        completedSets: ex.sets,
-      }));
       const completedWorkoutDates = prev.completedWorkoutDates?.includes(date)
         ? prev.completedWorkoutDates
         : [...(prev.completedWorkoutDates ?? []), date];
-      return { ...prev, progress: [...withoutDay, ...completedEntries], completedWorkoutDates };
+      return { ...prev, progress: markAll ? markAllSetsDone(prev.progress, day, date) : prev.progress, completedWorkoutDates };
     });
+  }
+
+  /** "Finish workout": asks first when sets are still open. */
+  function handleQuickCompleteDay(dayId: string, date: string = todayIso()) {
+    const day = appState?.workoutPlan.days.find((d) => d.id === dayId);
+    if (!appState || !day) return;
+    const { done, total } = countDaySets(appState.progress, day, date);
+    if (done >= total) finishDay(dayId, date, false);
+    else setPendingFinish({ dayId, date, done, total });
   }
 
   function handleSetSchedule(date: string, dayId: string, customLabel?: string) {
@@ -577,13 +585,13 @@ export default function App() {
     );
   }
 
-  /** Reverses handleQuickCompleteDay - removes the completed-set records for one day/date, undoing "מסומן כהושלם". */
+  /** Takes back "finish workout": only what the finish itself ticked is unticked. */
   function handleUndoCompleteDay(dayId: string, date: string = todayIso()) {
     setAppState((prev) =>
       prev
         ? {
             ...prev,
-            progress: prev.progress.filter((p) => !(p.dayId === dayId && p.date === date)),
+            progress: undoFinish(prev.progress, dayId, date),
             // Un-marking a date also drops it from the marked-dates list, otherwise it would keep counting as trained.
             completedWorkoutDates: prev.completedWorkoutDates?.filter((d) => d !== date),
           }
@@ -893,6 +901,14 @@ export default function App() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
+      {pendingFinish && (
+        <FinishWorkoutDialog
+          done={pendingFinish.done}
+          total={pendingFinish.total}
+          onFinish={(markAll) => finishDay(pendingFinish.dayId, pendingFinish.date, markAll)}
+          onClose={() => setPendingFinish(null)}
+        />
+      )}
       <UpdatePrompt />
       {deletedFood && <UndoDeleteBar key={deletedFood.id} name={deletedFood.name} onUndo={handleUndoDeleteFood} onDone={() => setDeletedFood(null)} />}
       {saveFailed && appState && (

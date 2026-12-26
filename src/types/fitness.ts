@@ -294,6 +294,8 @@ export interface SetProgressEntry {
   exerciseName?: string;
   /** Weight and reps per completed set, in set order (index 0 = set 1). */
   sets?: SetLog[];
+  /** Set by "finish workout, mark all": how many sets were really ticked before, so the finish can be undone exactly. */
+  doneBeforeFinish?: number;
 }
 
 /** A single daily body-weight entry. At most one per calendar date. */

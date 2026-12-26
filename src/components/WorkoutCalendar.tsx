@@ -1,4 +1,5 @@
 import { useDialog } from '../hooks/useDialog';
+import { canUndoFinish } from '../utils/finishWorkout';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Dumbbell, Edit3, Moon, Repeat, RotateCcw, X } from 'lucide-react';
@@ -160,6 +161,7 @@ export default function WorkoutCalendar({
             workoutPlan={workoutPlan}
             currentEntry={selectedEntry}
             isCompleted={selectedIsCompleted}
+            canUndo={!!selectedDate && canUndoFinish(progress, completedDates, workoutPlan.days.map((d) => d.id), selectedDate)}
             onSetSchedule={onSetSchedule}
             onClearSchedule={onClearSchedule}
             onQuickCompleteDay={onQuickCompleteDay}
@@ -315,6 +317,7 @@ function SchedulerModal({
   workoutPlan,
   currentEntry,
   isCompleted,
+  canUndo,
   onSetSchedule,
   onClearSchedule,
   onQuickCompleteDay,
@@ -325,6 +328,7 @@ function SchedulerModal({
   workoutPlan: WorkoutPlan;
   currentEntry: WorkoutScheduleEntry | undefined;
   isCompleted: boolean;
+  canUndo: boolean;
   onSetSchedule: (date: string, dayId: string, customLabel?: string) => void;
   onClearSchedule: (date: string) => void;
   onQuickCompleteDay: (dayId: string, date?: string) => void;
@@ -440,7 +444,7 @@ function SchedulerModal({
             אישור שיבוץ
           </button>
 
-          {isRealPlanDay && (
+          {isRealPlanDay && (!isCompleted || canUndo) && (
             <button
               type="button"
               onClick={() =>

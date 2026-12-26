@@ -14,7 +14,7 @@ import type {
   WorkoutScheduleEntry,
 } from '../types/fitness';
 import { getExerciseAlternatives, getExerciseNameEn, getWorkoutTemplate, suggestSplitType } from '../data/workoutTemplates';
-import { NUTRITION_FORMULA_VERSION, calculateNutritionPlan } from './calculations';
+import { NUTRITION_FORMULA_VERSION, calculateNutritionPlan, getMinimumTarget } from './calculations';
 import { hasValidNutritionPlan, mergeProfile } from './backupValidation';
 import { safeGetJSON } from './safeStorage';
 import { sanitizePhases } from './phases';
@@ -83,6 +83,7 @@ function normalizeProgressEntry(entry: SetProgressEntry): SetProgressEntry {
   return {
     ...rest,
     completedSets: Math.max(0, Math.round(finite(entry.completedSets) ?? 0)),
+    ...(finite(entry.doneBeforeFinish) !== null ? { doneBeforeFinish: Math.max(0, Math.round(finite(entry.doneBeforeFinish) ?? 0)) } : { doneBeforeFinish: undefined }),
     ...(typeof exerciseName === 'string' && exerciseName ? { exerciseName } : {}),
     ...(cleanSets && cleanSets.length > 0 ? { sets: cleanSets } : {}),
   };
@@ -171,6 +172,12 @@ function normalizeWorkoutPlan(raw: unknown, trainingDays: AppState['profile']['m
   return getWorkoutTemplate(suggestSplitType(trainingDays), trainingDays);
 }
 
+/** A stored target under the minimum (planned before there was one) is recalculated; any other stored plan is left alone. */
+function isBelowMinimum(plan: unknown, metrics: AppState['profile']['metrics']): boolean {
+  const { targetCalories, tdee } = plan as AppState['nutritionPlan'];
+  return targetCalories < getMinimumTarget(metrics.gender, tdee);
+}
+
 /**
  * Returns a copy of a stored app state that every component can safely read: all lists exist and contain only usable
  * entries, every numeric field is a number, and missing profile / plan pieces get sensible defaults. History (weigh-ins,
@@ -191,7 +198,7 @@ export function sanitizeAppState(raw: unknown): AppState | null {
     profile,
     // A stored plan survives unless the TDEE model changed since it was calculated (then it is recalculated once, here).
     nutritionPlan:
-      raw.nutritionFormulaVersion === NUTRITION_FORMULA_VERSION && hasValidNutritionPlan(raw.nutritionPlan)
+      raw.nutritionFormulaVersion === NUTRITION_FORMULA_VERSION && hasValidNutritionPlan(raw.nutritionPlan) && !isBelowMinimum(raw.nutritionPlan, metrics)
         ? (raw.nutritionPlan as AppState['nutritionPlan'])
         : calculateNutritionPlan(metrics),
     nutritionFormulaVersion: NUTRITION_FORMULA_VERSION,
