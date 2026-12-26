@@ -296,6 +296,9 @@ const TOUR_STEPS: TourStep[] = [
   },
 ];
 
+/** With an account the data is kept already, so the tour has no backup stop. */
+const ACCOUNT_TOUR_STEPS = TOUR_STEPS.filter((step) => step.id !== 'backup').map((step) => ({ ...step, body: step.body.replace('תמונות התקדמות וגיבוי הנתונים', 'ותמונות התקדמות') }));
+
 export default function Dashboard({
   appState,
   onToggleSet,
@@ -368,6 +371,7 @@ export default function Dashboard({
   const [isFoodRebalanceOpen, setIsFoodRebalanceOpen] = useState(false);
   const restTimerStatus = useRestTimer().status;
   const [isTourOpen, setIsTourOpen] = useState(false);
+  const isInCloud = useIsInCloud();
   const profileId = appState.profile.id;
 
   // First launch for a new profile: start the tour once (the demo account is a showcase, so it skips it).
@@ -388,7 +392,7 @@ export default function Dashboard({
 
       <RestFinishedAlert />
 
-      {isTourOpen && <GuidedTour steps={TOUR_STEPS} onNavigate={(t) => selectTab(t as Tab)} onClose={() => setIsTourOpen(false)} />}
+      {isTourOpen && <GuidedTour steps={isInCloud ? ACCOUNT_TOUR_STEPS : TOUR_STEPS} onNavigate={(t) => selectTab(t as Tab)} onClose={() => setIsTourOpen(false)} />}
 
       {/* App-wide rest timer: the full card on the workout screen, a compact bar above the nav everywhere else */}
       {restTimerStatus !== 'idle' &&
@@ -2172,6 +2176,7 @@ function ProfileTab({
   const [isWelcomeGuideOpen, setIsWelcomeGuideOpen] = useState(false);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
   const isInCloud = useIsInCloud();
+  const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [restoreResult, setRestoreResult] = useState<RestoreResult | null>(null);
   const [pendingImport, setPendingImport] = useState<
@@ -2472,10 +2477,12 @@ function ProfileTab({
             <Rocket className="h-4 w-4" />
             סיור מודרך באפליקציה 🚀
           </button>
-          <button type="button" onClick={() => setIsWelcomeGuideOpen(true)} className="btn-secondary">
-            <Sparkles className="h-4 w-4" />
-            הכרות קצרה: איפה המידע נשמר וגיבוי
-          </button>
+          {!isInCloud && (
+            <button type="button" onClick={() => setIsWelcomeGuideOpen(true)} className="btn-secondary">
+              <Sparkles className="h-4 w-4" />
+              הכרות קצרה: איפה המידע נשמר וגיבוי
+            </button>
+          )}
           <button type="button" onClick={() => setIsHelpOpen(true)} className="btn-secondary">
             <HelpCircle className="h-4 w-4" />
             מרכז עזרה ומדריך מכשירים
@@ -2483,50 +2490,60 @@ function ProfileTab({
         </div>
       </div>
 
-      <div data-tour="backup" className="glass-card p-5 sm:p-6">
-        <div className="mb-2 flex items-center gap-2">
-          <Database className="h-4 w-4 text-lime-700 dark:text-lime-400" />
-          <h2 className="font-bold text-zinc-900 dark:text-zinc-100">גיבוי ושחזור נתונים 💾</h2>
-        </div>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
-          הגיבוי הוא קובץ אחד שמכיל הכול: פרופיל, תזונה, אימונים, שקילות, תמונות התקדמות וצעדים. אפשר לשחזר אותו במכשיר או בדפדפן אחר.
-          לניתוח באקסל אפשר גם לייצא היסטוריה לקובץ CSV.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => void handleExportData()} className="btn-primary">
-            <Download className="h-4 w-4" />
-            ייצוא גיבוי נתונים לקובץ 📤
-          </button>
-          <button type="button" onClick={() => importInputRef.current?.click()} className="btn-secondary">
-            <Upload className="h-4 w-4" />
-            שחזור נתונים מגיבוי 📥
-          </button>
-          <button type="button" onClick={handleExportCsv} className="btn-secondary">
-            <FileSpreadsheet className="h-4 w-4" />
-            ייצוא לאקסל (CSV)
-          </button>
-          <input
-            ref={importInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleFileSelected}
-            className="hidden"
-          />
-        </div>
-        {!isInCloud && (
-          <>
-            <p className="mt-3 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-              {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
+      {/* An account keeps the data, so backups are tucked away there: still needed for progress photos, which never leave the device. */}
+      {isInCloud && !isBackupOpen ? (
+        <button type="button" onClick={() => setIsBackupOpen(true)} className="btn-secondary self-start">
+          <Database className="h-4 w-4" />
+          גיבוי לקובץ ושחזור
+        </button>
+      ) : (
+        <>
+          <div data-tour="backup" className="glass-card p-5 sm:p-6">
+            <div className="mb-2 flex items-center gap-2">
+              <Database className="h-4 w-4 text-lime-700 dark:text-lime-400" />
+              <h2 className="font-bold text-zinc-900 dark:text-zinc-100">גיבוי ושחזור נתונים 💾</h2>
+            </div>
+            <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+              הגיבוי הוא קובץ אחד שמכיל הכול: פרופיל, תזונה, אימונים, שקילות, תמונות התקדמות וצעדים. אפשר לשחזר אותו במכשיר או בדפדפן אחר.
+              לניתוח באקסל אפשר גם לייצא היסטוריה לקובץ CSV.
             </p>
-            <p className="mt-4 rounded-xl border border-lime-400/25 bg-lime-400/5 p-3.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-              💡 שים לב: בלי חשבון, המידע נשמר רק על המכשיר שלך, ותמונות ההתקדמות נשארות במכשיר גם עם חשבון. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו
-              במסך הבית בלחיצה אחת.
-            </p>
-          </>
-        )}
-      </div>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={() => void handleExportData()} className="btn-primary">
+                <Download className="h-4 w-4" />
+                ייצוא גיבוי נתונים לקובץ 📤
+              </button>
+              <button type="button" onClick={() => importInputRef.current?.click()} className="btn-secondary">
+                <Upload className="h-4 w-4" />
+                שחזור נתונים מגיבוי 📥
+              </button>
+              <button type="button" onClick={handleExportCsv} className="btn-secondary">
+                <FileSpreadsheet className="h-4 w-4" />
+                ייצוא לאקסל (CSV)
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleFileSelected}
+                className="hidden"
+              />
+            </div>
+            {!isInCloud && (
+              <>
+                <p className="mt-3 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                  {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
+                </p>
+                <p className="mt-4 rounded-xl border border-lime-400/25 bg-lime-400/5 p-3.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  💡 שים לב: בלי חשבון, המידע נשמר רק על המכשיר שלך, ותמונות ההתקדמות נשארות במכשיר גם עם חשבון. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו
+                  במסך הבית בלחיצה אחת.
+                </p>
+              </>
+            )}
+          </div>
 
-      <AutoBackupCard userId={userId} refreshKey={appState} onRestore={onRestoreSnapshot} />
+          <AutoBackupCard userId={userId} refreshKey={appState} onRestore={onRestoreSnapshot} />
+        </>
+      )}
 
       <AppVersionCard />
 
