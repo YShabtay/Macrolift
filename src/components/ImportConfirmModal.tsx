@@ -40,7 +40,7 @@ export default function ImportConfirmModal({ weightsOnlyCount, onConfirm, onClos
         <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
           {weightsOnlyCount !== undefined ? (
             <>
-              הקובץ מכיל <b>{weightsOnlyCount} שקילות</b>. הן ימוזגו להיסטוריית השקילות הקיימת: תאריך קיים יתעדכן, ותאריך חדש יתווסף.
+              הקובץ מכיל <b>{weightsOnlyCount === 1 ? 'שקילה אחת' : `${weightsOnlyCount} שקילות`}</b>. {weightsOnlyCount === 1 ? 'היא תמוזג' : 'הן ימוזגו'} להיסטוריית השקילות הקיימת: תאריך קיים יתעדכן, ותאריך חדש יתווסף.
               שאר הנתונים לא ישתנו.
             </>
           ) : (

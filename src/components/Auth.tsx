@@ -428,7 +428,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 />
 
-                <RememberMeCheckbox checked={remember} onChange={setRemember} />
+                {mode === 'login' && <RememberMeCheckbox checked={remember} onChange={setRemember} />}
 
                 {mode === 'login' && PASSWORD_RESET_READY && (
                   <button type="button" onClick={() => setIsResetOpen(true)} className="-mt-2 self-start text-xs font-semibold text-zinc-600 underline underline-offset-2 dark:text-zinc-400">
@@ -491,6 +491,8 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                     )}
                   </div>
                 )}
+
+                {mode === 'register' && <RememberMeCheckbox checked={remember} onChange={setRemember} />}
 
                 {error && <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
 

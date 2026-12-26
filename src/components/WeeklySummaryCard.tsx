@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { useMemo, useState } from 'react';
 import { Award, BarChart3, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Dumbbell, Flame, Footprints, Scale, Trophy, UtensilsCrossed } from 'lucide-react';
 import type { AppState } from '../types/fitness';
@@ -121,7 +122,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
         {streaks.logging > 0 && (
           <span className="flex items-center gap-1 rounded-full border border-orange-400/40 bg-orange-400/10 px-2.5 py-1 text-[11px] font-bold text-orange-700 dark:text-orange-300">
             <Flame className="h-3.5 w-3.5" />
-            {streaks.logging} ימי תיעוד ברצף
+            {countLabel(streaks.logging, 'יום תיעוד אחד', 'ימי תיעוד')} ברצף
           </span>
         )}
         {streaks.weeks > 0 && (
@@ -133,7 +134,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
         {streaks.milestone.reached !== null && (
           <span className="flex items-center gap-1 rounded-full border border-sky-400/40 bg-sky-400/10 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
             <Award className="h-3.5 w-3.5" />
-            {streaks.milestone.total} אימונים בסך הכל
+            {countLabel(streaks.milestone.total, 'אימון אחד', 'אימונים')} בסך הכל
             {streaks.milestone.next !== null && ` • עוד ${streaks.milestone.remaining} ל-${streaks.milestone.next}`}
           </span>
         )}
@@ -146,7 +147,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            <Stat icon={Dumbbell} label="אימונים" value={`${workouts.done}/${workouts.planned}`} hint={summary.sets > 0 ? `${summary.sets} סטים` : undefined} />
+            <Stat icon={Dumbbell} label="אימונים" value={`${workouts.done}/${workouts.planned}`} hint={summary.sets > 0 ? countLabel(summary.sets, 'סט אחד', 'סטים') : undefined} />
             {summary.volumeKg > 0 && <Stat icon={Trophy} label="נפח הרמה" value={`${summary.volumeKg.toLocaleString()} ק״ג`} hint={summary.personalRecords > 0 ? `${summary.personalRecords} שיאים אישיים 🏆` : undefined} />}
             <Stat icon={Footprints} label="צעדים (ממוצע)" value={steps.average > 0 ? steps.average.toLocaleString() : '-'} hint={`יעד ${steps.goal.toLocaleString()}`} />
             <Stat

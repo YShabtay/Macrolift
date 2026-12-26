@@ -279,7 +279,7 @@ function FullTracker({
   function handleBulkImportConfirm(entries: BulkWeightEntry[]) {
     onBulkImport(entries);
     setIsBulkModalOpen(false);
-    setToastMessage(`${entries.length} שקילות יובאו בהצלחה!`);
+    setToastMessage(entries.length === 1 ? 'שקילה אחת יובאה בהצלחה!' : `${entries.length} שקילות יובאו בהצלחה!`);
   }
 
   return (

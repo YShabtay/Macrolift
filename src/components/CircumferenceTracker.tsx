@@ -137,7 +137,7 @@ export default function CircumferenceTracker({
 
       {mode === 'duration' && (
         <div className="mb-4">
-          <p className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-500">משך תקופת המסה</p>
+          <p className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-500">{goal === 'gain_muscle' ? 'משך תקופת המסה' : 'לכמה זמן להציג תחזית'}</p>
           <div className="flex flex-wrap gap-1.5">
             {monthOptions.map((m) => (
               <button
@@ -155,7 +155,7 @@ export default function CircumferenceTracker({
             ))}
           </div>
           {goal !== 'gain_muscle' && (
-            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">התחזית מניחה תקופת עלייה במסה (עודף קלורי מבוקר).</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">שימו לב: המטרה הנוכחית שלך היא לא עלייה במסה, ולכן לא צפויה גדילה כזו עכשיו. התחזית מתאימה לתקופה שבה אוכלים יותר כדי לבנות שריר.</p>
           )}
         </div>
       )}

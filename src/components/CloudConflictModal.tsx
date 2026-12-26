@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Cloud, Smartphone } from 'lucide-react';
@@ -13,7 +14,7 @@ interface CloudConflictModalProps {
 
 function describe(state: AppState): string {
   const s = summarizeState(state);
-  return `${s.weightLogs} שקילות · ${s.foodDays} ימי תזונה · ${s.workoutDays} אימונים`;
+  return `${countLabel(s.weightLogs, 'שקילה אחת', 'שקילות')} · ${countLabel(s.foodDays, 'יום תזונה אחד', 'ימי תזונה')} · ${countLabel(s.workoutDays, 'אימון אחד', 'אימונים')}`;
 }
 
 /** Both this device and another one changed the data. The person picks; it cannot be dismissed without picking. */

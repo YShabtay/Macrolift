@@ -26,6 +26,7 @@
  * Rep ranges: heavy compounds 6-10 (rest 90-120 s), complementary lifts 8-12, isolation 10-15 (rest 60-90 s) - conventional
  * practice, not a single study's result.
  */
+import { countLabel } from '../utils/countLabel';
 import type {
   DayWorkout,
   Equipment,
@@ -1081,7 +1082,7 @@ export function getExerciseAlternatives(name: string, muscleGroup?: MuscleGroup)
  */
 export function getFrequencyRecommendation(plan: Pick<WorkoutPlan, 'daysPerWeek'>): string {
   const n = plan.daysPerWeek;
-  if (n <= 3) return `תדירות מומלצת: ${n} אימונים בשבוע עם יום מנוחה בין אימון לאימון 💡`;
+  if (n <= 3) return `תדירות מומלצת: ${countLabel(n, 'אימון אחד', 'אימונים')} בשבוע עם יום מנוחה בין אימון לאימון 💡`;
   if (n === 4) return 'תדירות מומלצת: 4 אימונים בשבוע, עם לפחות יום מנוחה אחד באמצע השבוע 💡';
   return `תדירות מומלצת: ${n} אימונים בשבוע, עם לפחות יום מנוחה אחד ולא יותר משלושה אימונים רצופים 💡`;
 }

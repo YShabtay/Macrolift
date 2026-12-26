@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, HelpCircle, Laptop, Smartphone, X } from 'lucide-react';
 
-type HelpTab = 'ios' | 'desktop' | 'faq';
+type HelpTab = 'ios' | 'android' | 'desktop' | 'faq';
 
 const TABS: { id: HelpTab; label: string; icon: typeof Smartphone }[] = [
   { id: 'ios', label: 'אייפון', icon: Smartphone },
+  { id: 'android', label: 'אנדרואיד', icon: Smartphone },
   { id: 'desktop', label: 'מחשב', icon: Laptop },
   { id: 'faq', label: 'שאלות נפוצות', icon: HelpCircle },
 ];
@@ -27,11 +28,30 @@ const IOS_STEPS: GuideStep[] = [
   },
   {
     title: 'טיימר המנוחה והצלילים',
-    body: 'כדי לשמוע את צפצופי סיום המנוחה: ודאו שהמתג הפיזי בצד המכשיר אינו על השתקה (אין פס כתום), והגבירו את עוצמת הקול. אשרו התראות כשהאפליקציה מבקשת. בזמן מנוחה המסך נשאר דלוק, ובסיום תופיע גם הבהוב ירוק והודעה על המסך.',
+    body: 'כדי לשמוע את צפצופי סיום המנוחה: ודאו שהמתג הפיזי בצד המכשיר אינו על השתקה (אין פס כתום), והגבירו את עוצמת הקול. אשרו התראות כשהאפליקציה מבקשת. בזמן מנוחה המסך נשאר דלוק, ובסיום יופיע גם הבהוב ירוק והודעה על המסך.',
   },
   {
     title: 'חשוב: Safari והאפליקציה שבמסך הבית לא חולקים מידע',
     body: 'המידע נשמר בנפרד בכל אחד מהם. אם התחלתם ב-Safari ועברתם לאפליקציה, ייצאו גיבוי (פרופיל ← גיבוי נתונים) ושחזרו אותו באפליקציה דרך "כניסה באמצעות קובץ גיבוי".',
+  },
+];
+
+const ANDROID_STEPS: GuideStep[] = [
+  {
+    title: 'פתחו את האפליקציה ב-Chrome',
+    body: 'פתחו את הקישור של MacroLift ב-Chrome (ולא בדפדפן שנפתח בתוך אפליקציה אחרת, כמו וואטסאפ או אינסטגרם).',
+  },
+  {
+    title: 'התקינו את האפליקציה',
+    body: 'לחצו על שלוש הנקודות בפינה למעלה, ובחרו "התקנת האפליקציה" או "הוספה למסך הבית". בסמסונג אינטרנט: תפריט ← "הוסף דף אל" ← "מסך הבית".',
+  },
+  {
+    title: 'טיימר המנוחה והצלילים',
+    body: 'כדי לשמוע את צפצופי סיום המנוחה, הגבירו את עוצמת המדיה ואשרו התראות כשהאפליקציה מבקשת. בזמן מנוחה המסך נשאר דלוק.',
+  },
+  {
+    title: 'גיבוי הנתונים',
+    body: 'בלי חשבון הנתונים נשמרים רק בטלפון. כדי לגבות: פרופיל ← "גיבוי נתונים (JSON)". הקובץ נשמר בתיקיית ההורדות.',
   },
 ];
 
@@ -73,10 +93,10 @@ interface HelpCenterModalProps {
   onClose: () => void;
 }
 
-/** In-app help: how to install MacroLift on iPhone / desktop, how to move data between devices, and common questions. */
+/** In-app help: how to install MacroLift on iPhone / Android / desktop, how to move data between devices, and common questions. */
 export default function HelpCenterModal({ onClose }: HelpCenterModalProps) {
   const dialogRef = useDialog(onClose);
-  const [tab, setTab] = useState<HelpTab>('ios');
+  const [tab, setTab] = useState<HelpTab>(() => (/android/i.test(navigator.userAgent) ? 'android' : 'ios'));
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return createPortal(
@@ -103,7 +123,7 @@ export default function HelpCenterModal({ onClose }: HelpCenterModalProps) {
           </button>
         </div>
 
-        <div role="tablist" className="mx-4 mt-4 grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900/70 p-1">
+        <div role="tablist" className="mx-4 mt-4 grid grid-cols-4 gap-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900/70 p-1">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -123,6 +143,7 @@ export default function HelpCenterModal({ onClose }: HelpCenterModalProps) {
 
         <div className="overflow-y-auto p-4 pb-5">
           {tab === 'ios' && <NumberedSteps steps={IOS_STEPS} />}
+          {tab === 'android' && <NumberedSteps steps={ANDROID_STEPS} />}
           {tab === 'desktop' && <NumberedSteps steps={DESKTOP_STEPS} />}
           {tab === 'faq' && (
             <div className="flex flex-col gap-2">

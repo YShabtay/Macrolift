@@ -536,6 +536,8 @@ export default function App() {
   /** Marks the date as trained. With `markAll`, the sets still open are ticked too; otherwise the sets stay exactly as logged. */
   function finishDay(dayId: string, date: string, markAll: boolean) {
     setPendingFinish(null);
+    // The workout is over, so there is no next set to rest for.
+    cancelRestTimer();
     setAppState((prev) => {
       if (!prev) return prev;
       const day = prev.workoutPlan.days.find((d) => d.id === dayId);

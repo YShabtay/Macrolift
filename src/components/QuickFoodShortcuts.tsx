@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { Clock, Star, Trash2, UtensilsCrossed } from 'lucide-react';
 import type { FavoriteFood, FoodTemplate, SavedMeal } from '../types/fitness';
 import { formatMacro } from '../utils/formatMacro';
@@ -55,7 +56,7 @@ export default function QuickFoodShortcuts({ favorites, recents, savedMeals, onA
                   <button type="button" onClick={() => onAddMeal(meal)} className="min-w-0 flex-1 p-2.5 text-right transition hover:text-lime-700 dark:hover:text-lime-400">
                     <p className="truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">{meal.name}</p>
                     <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-500">
-                      {meal.items.length} פריטים &bull; {formatMacro(totals.calories)} קק״ל &bull; {formatMacro(totals.proteinG)}ח׳
+                      {countLabel(meal.items.length, 'פריט אחד', 'פריטים')} &bull; {formatMacro(totals.calories)} קק״ל &bull; {formatMacro(totals.proteinG)}ח׳
                     </p>
                   </button>
                   <button

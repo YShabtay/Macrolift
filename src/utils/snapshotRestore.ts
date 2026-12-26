@@ -1,3 +1,4 @@
+import { countLabel } from './countLabel';
 import type { AppState } from '../types/fitness';
 import { sanitizeAppState } from './dataMigration';
 import { hasMeaningfulData, type Snapshot } from '../services/snapshotStore';
@@ -69,9 +70,9 @@ export function formatSnapshotDate(ms: number): string {
 export function describeSnapshot(snapshot: Snapshot): string {
   const { weightLogs, foodDays, workoutDays } = snapshot.summary;
   const parts = [
-    weightLogs > 0 ? `${weightLogs} שקילות` : null,
-    foodDays > 0 ? `${foodDays} ימי תזונה` : null,
-    workoutDays > 0 ? `${workoutDays} ימי אימון` : null,
+    weightLogs > 0 ? countLabel(weightLogs, 'שקילה אחת', 'שקילות') : null,
+    foodDays > 0 ? countLabel(foodDays, 'יום תזונה אחד', 'ימי תזונה') : null,
+    workoutDays > 0 ? countLabel(workoutDays, 'יום אימון אחד', 'ימי אימון') : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(' · ') : 'ללא רישומים';
 }

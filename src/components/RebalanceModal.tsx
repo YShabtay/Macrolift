@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { Footprints, Scale, Sparkles, TrendingDown, X } from 'lucide-react';
@@ -239,7 +240,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
                 >
                   <span>פיזור: יעד צעדים {(baseStepGoal + stepsSpread.perDay).toLocaleString()} בכל יום 👟</span>
                   <span className="text-[11px] font-normal text-zinc-600 dark:text-zinc-400">
-                    הוסף {stepsSpread.perDay.toLocaleString()} צעדים בכל יום עד סוף השבוע ({stepsSpread.days} ימים, כ-{stepsSpread.minutes} דקות ביום)
+                    הוסף {stepsSpread.perDay.toLocaleString()} צעדים בכל יום עד סוף השבוע ({countLabel(stepsSpread.days, 'יום אחד', 'ימים')}, כ-{stepsSpread.minutes} דקות ביום)
                     {stepsSpread.capped && ' - הוגבל, האיזון יהיה חלקי'}
                   </span>
                 </button>

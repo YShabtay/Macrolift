@@ -20,13 +20,21 @@
     @apply bg-lime-400/30 text-lime-900 dark:text-lime-200;
   }
 
+  /* Tells the browser which theme is on, so its own parts (scrollbars, date pickers) match. */
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
   /* Slim scrollbars that fit the current theme */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-zinc-50 dark:bg-zinc-950;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
     @apply rounded-full bg-zinc-300 dark:bg-zinc-700;
@@ -61,6 +69,11 @@
      contrast while giving every surface a premium glassmorphism feel. */
   .glass-card {
     @apply relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/80 shadow-sm backdrop-blur-xl transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:shadow-none;
+  }
+
+  /* A popup sits on a dark shade, where a see-through card reads as grey. */
+  .fixed.inset-0 .glass-card {
+    @apply bg-white dark:bg-zinc-900;
   }
 
   .neon-border {

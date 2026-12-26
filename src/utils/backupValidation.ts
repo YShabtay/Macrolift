@@ -1,3 +1,4 @@
+import { countLabel } from './countLabel';
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG } from './weightInput';
 import { TARGET_WEIGHT_MAX_KG, TARGET_WEIGHT_MIN_KG } from './weightTarget';
 import type { AppState, FoodEntry, Meal, UserMetrics, UserProfile, WeightLog, WorkoutPlan } from '../types/fitness';
@@ -366,11 +367,11 @@ function weightsOnlyResult(raw: unknown[], invalid: (e: string) => BackupParseRe
 /** The human-readable lines describing what a restore loaded, e.g. "נטענו בהצלחה 23 שקילות". */
 export function describeRestore(summary: RestoreSummary): string[] {
   const lines: string[] = [];
-  if (summary.weights !== undefined) lines.push(`נטענו בהצלחה ${summary.weights} שקילות`);
+  if (summary.weights !== undefined) lines.push(summary.weights === 1 ? 'נטענה בהצלחה שקילה אחת' : `נטענו בהצלחה ${summary.weights} שקילות`);
   if (summary.profileUpdated) lines.push('פרטי הפרופיל עודכנו');
   if (summary.meals) lines.push(`שוחזרו ${summary.meals} רשומות ביומן התזונה`);
-  if (summary.workoutDays) lines.push(`שוחזרה היסטוריית אימונים (${summary.workoutDays} ימים)`);
-  if (summary.photos) lines.push(`שוחזרו ${summary.photos} תמונות התקדמות`);
-  if (summary.measurements) lines.push(`שוחזרו ${summary.measurements} מדידות היקפים`);
+  if (summary.workoutDays) lines.push(`שוחזרה היסטוריית אימונים (${countLabel(summary.workoutDays, 'יום אחד', 'ימים')})`);
+  if (summary.photos) lines.push(summary.photos === 1 ? 'שוחזרה תמונת התקדמות אחת' : `שוחזרו ${summary.photos} תמונות התקדמות`);
+  if (summary.measurements) lines.push(summary.measurements === 1 ? 'שוחזרה מדידת היקפים אחת' : `שוחזרו ${summary.measurements} מדידות היקפים`);
   return lines;
 }

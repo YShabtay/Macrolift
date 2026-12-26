@@ -393,7 +393,7 @@ export default function Dashboard({
 
       <RestFinishedAlert />
 
-      {isTourOpen && <GuidedTour steps={isInCloud ? ACCOUNT_TOUR_STEPS : TOUR_STEPS} onNavigate={(t) => selectTab(t as Tab)} onClose={() => setIsTourOpen(false)} />}
+      {isTourOpen && <GuidedTour steps={isInCloud ? ACCOUNT_TOUR_STEPS : TOUR_STEPS} onNavigate={(t) => selectTab(t as Tab)} onClose={() => { setIsTourOpen(false); selectTab('dashboard'); }} />}
 
       {/* App-wide rest timer: the full card on the workout screen, a compact bar above the nav everywhere else */}
       {restTimerStatus !== 'idle' &&
@@ -406,7 +406,7 @@ export default function Dashboard({
       {/* Sidebar - desktop / tablet: an icon rail that opens on hover, or stays open when pinned */}
       <DesktopSidebar
         items={NAV_ITEMS}
-        active={tab}
+        active={tab === 'academy' ? 'profile' : tab}
         homeId="dashboard"
         onSelect={selectTab}
         onReset={() => setIsResetConfirmOpen(true)}
@@ -547,7 +547,7 @@ export default function Dashboard({
       </main>
 
       {/* Bottom nav - mobile */}
-      <MobileTabBar items={NAV_ITEMS} current={tab} onSelect={selectTab} />
+      <MobileTabBar items={NAV_ITEMS} current={tab} highlight={tab === 'academy' ? 'profile' : undefined} onSelect={selectTab} />
 
       {isInstallGuideOpen && <PwaInstallModal appState={appState} onClose={() => setIsInstallGuideOpen(false)} />}
 
@@ -2539,7 +2539,7 @@ function ProfileTab({
             {!isInCloud && (
               <>
                 <p className="mt-3 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-                  {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
+                  {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : daysSinceTimestamp(lastBackupAt) === 1 ? 'אתמול' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
                 </p>
                 <p className="mt-4 rounded-xl border border-lime-400/25 bg-lime-400/5 p-3.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
                   💡 שים לב: בלי חשבון, המידע נשמר רק על המכשיר שלך, ותמונות ההתקדמות נשארות במכשיר גם עם חשבון. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו

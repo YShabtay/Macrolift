@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { useDialog } from '../hooks/useDialog';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -112,7 +113,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
       splitType: plan.splitType,
       daysPerWeek: Math.min(Math.max(days.length, 2), 6) as WorkoutPlan['daysPerWeek'],
       title: title.trim(),
-      description: `תוכנית אישית עם ${days.length} אימונים בשבוע, שנבנתה על ידך.`,
+      description: `תוכנית אישית עם ${countLabel(days.length, 'אימון אחד', 'אימונים')} בשבוע, שנבנתה על ידך.`,
       isCustom: true,
       days: days.map((d) => ({ ...d, dayLabel: d.dayLabel.trim(), focus: d.focus.trim() || d.dayLabel.trim() })),
     });
@@ -229,7 +230,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                       .filter((d) => d.id !== selected.id && d.exercises.length > 0)
                       .map((d) => (
                         <option key={d.id} value={d.id}>
-                          {d.dayLabel || 'ללא שם'} ({d.exercises.length} תרגילים)
+                          {d.dayLabel || 'ללא שם'} ({countLabel(d.exercises.length, 'תרגיל אחד', 'תרגילים')})
                         </option>
                       ))}
                   </select>

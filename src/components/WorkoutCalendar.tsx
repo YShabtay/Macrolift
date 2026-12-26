@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { useDialog } from '../hooks/useDialog';
 import { canUndoFinish } from '../utils/finishWorkout';
 import { useMemo, useState } from 'react';
@@ -231,7 +232,7 @@ function FixedWeekCard({
 
       {days.length > 0 && days.length !== workouts && (
         <p className="text-xs leading-relaxed text-orange-700 dark:text-orange-400">
-          התוכנית שלך בנויה ל-{workouts} אימונים בשבוע ובחרת {days.length} ימים. האימונים יתחלפו בתור משבוע לשבוע.
+          התוכנית שלך כוללת {countLabel(workouts, 'אימון אחד', 'אימונים')} בשבוע ובחרת {countLabel(days.length, 'יום אחד', 'ימים')}. האימונים יתחלפו בתור משבוע לשבוע.
         </p>
       )}
 

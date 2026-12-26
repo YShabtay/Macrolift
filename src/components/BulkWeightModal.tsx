@@ -87,7 +87,7 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
                 }`}
               >
                 {entries.length > 0 ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
-                {entries.length > 0 ? `זוהו ${entries.length} שקילות תקינות` : 'לא זוהו שקילות תקינות בטקסט שהודבק'}
+                {entries.length > 0 ? entries.length === 1 ? 'זוהתה שקילה תקינה אחת' : `זוהו ${entries.length} שקילות תקינות` : 'לא זוהו שקילות תקינות בטקסט שהודבק'}
               </div>
 
               {skippedCount > 0 && (

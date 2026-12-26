@@ -1,3 +1,4 @@
+import { countLabel } from '../utils/countLabel';
 import { useMemo, useState } from 'react';
 import { Check, Minus, Plus, Scale } from 'lucide-react';
 import type { FoodEntry, NutritionPlan, UserMetrics, WeightLog } from '../types/fitness';
@@ -116,8 +117,7 @@ export default function TargetCheckCard({ weightLogs, foodLog, metrics, profileC
 
       {result.status === 'collecting' && (
         <p className="text-sm text-zinc-700 dark:text-zinc-300">
-          עוד קצת סבלנות: צריך לפחות {MIN_CHECK_WEIGH_INS} שקילות על פני {MIN_CHECK_SPAN_DAYS} ימים מאז שהיעד הנוכחי נקבע. עד עכשיו יש {result.weighIns} שקילות ו-
-          {result.spanDays} ימים.
+          עוד קצת סבלנות: צריך לפחות {MIN_CHECK_WEIGH_INS} שקילות על פני {MIN_CHECK_SPAN_DAYS} ימים מאז שהיעד הנוכחי נקבע. עד עכשיו: {countLabel(result.weighIns, 'שקילה אחת', 'שקילות')}, על פני {countLabel(result.spanDays, 'יום אחד', 'ימים')}.
         </p>
       )}
 

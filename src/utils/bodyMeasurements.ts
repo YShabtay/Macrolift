@@ -13,7 +13,7 @@ export const METRIC_LABELS: Record<CircumferenceMetricKey, string> = {
 };
 
 export const EXPERIENCE_LABELS: Record<TrainingExperience, string> = {
-  under_1y: 'מתחיל (פחות משנה)',
+  under_1y: 'מתחיל, פחות משנה',
   '1_3y': 'בינוני (1-3 שנים)',
   over_3y: 'מתקדם (3+ שנים)',
 };

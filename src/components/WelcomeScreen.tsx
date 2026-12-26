@@ -1,3 +1,4 @@
+import { GUEST_USER_ID } from '../utils/guestSession';
 import { useState } from 'react';
 import { ArrowLeft, ChevronLeft, Dumbbell, FileUp, Loader2, LogIn, Sparkles, UserPlus } from 'lucide-react';
 import PrivacyTermsModal from './PrivacyTermsModal';
@@ -40,6 +41,8 @@ export default function WelcomeScreen({
   onOpenProfile,
 }: WelcomeScreenProps) {
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  // The big button is the guest's way in, so the guest is not listed a second time above it.
+  const hasGuest = profiles.some((p) => p.id === GUEST_USER_ID);
   return (
     // Phone: the photo fills the screen behind the content. Desktop (md+): the screen splits in half - content on one side, the photo in a frame on the other.
     <div className="relative flex min-h-svh flex-col overflow-hidden bg-zinc-950 text-white md:grid md:grid-cols-2">
@@ -75,7 +78,7 @@ export default function WelcomeScreen({
         )}
 
         <div className="mt-6 flex flex-col gap-3 rounded-[1.75rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-xl">
-          {profiles.map((p) => (
+          {profiles.filter((p) => p.id !== GUEST_USER_ID).map((p) => (
             <button
               key={p.id}
               type="button"
@@ -98,7 +101,7 @@ export default function WelcomeScreen({
             disabled={isGuestLoading}
             className="flex items-center justify-between rounded-2xl bg-lime-400 py-2 pe-2 ps-6 text-zinc-950 shadow-[0_10px_30px_-10px_rgba(163,230,53,0.7)] transition active:scale-[0.98] disabled:opacity-70"
           >
-            <span className="text-base font-extrabold">{isGuestLoading ? 'יוצר פרופיל...' : 'התחל כאורח'}</span>
+            <span className="text-base font-extrabold">{isGuestLoading ? 'יוצר פרופיל...' : hasGuest ? 'המשך כאורח' : 'התחל כאורח'}</span>
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-950 text-lime-400">
               {isGuestLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowLeft className="h-5 w-5" />}
             </span>

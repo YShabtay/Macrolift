@@ -68,7 +68,7 @@ export function QuickStepsModal({ dateLabel = 'היום', currentSteps, onSave, 
   return (
     <ModalShell title={`עדכון צעדים - ${dateLabel}`} icon={Footprints} onClose={onClose}>
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">הזן את מספר הצעדים מ-Apple Health</label>
+        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">הזן את מספר הצעדים מאפליקציית הבריאות בטלפון (Apple Health / Google Fit)</label>
         <input
           type="number"
           inputMode="numeric"

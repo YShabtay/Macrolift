@@ -10,6 +10,8 @@ interface TabBarItem<T extends string> {
 interface MobileTabBarProps<T extends string> {
   items: TabBarItem<T>[];
   current: T;
+  /** Highlighted instead of `current`, for a screen that lives inside another tab. */
+  highlight?: T;
   onSelect: (id: T) => void;
 }
 
@@ -23,12 +25,12 @@ const DRAG_THRESHOLD_PX = 8;
  * background, the active icon lifts a little, and a finger can slide along the bar: the pill follows it tab by tab and the screen changes only
  * when the finger is released, so scrubbing never re-renders the page underneath.
  */
-export default function MobileTabBar<T extends string>({ items, current, onSelect }: MobileTabBarProps<T>) {
+export default function MobileTabBar<T extends string>({ items, current, highlight, onSelect }: MobileTabBarProps<T>) {
   const navRef = useRef<HTMLElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startY: 0 });
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
-  const currentIndex = Math.max(items.findIndex((i) => i.id === current), 0);
+  const currentIndex = Math.max(items.findIndex((i) => i.id === (highlight ?? current)), 0);
   const shownIndex = dragIndex ?? currentIndex;
 
   function indexAt(clientX: number): number {
@@ -99,7 +101,7 @@ export default function MobileTabBar<T extends string>({ items, current, onSelec
               key={id}
               type="button"
               onClick={() => id !== current && onSelect(id)}
-              aria-current={id === current ? 'page' : undefined}
+              aria-current={id === (highlight ?? current) ? 'page' : undefined}
               className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors duration-300 active:scale-95 ${
                 isShown ? 'text-zinc-950' : 'text-zinc-600 dark:text-zinc-300'
               }`}

@@ -14,6 +14,8 @@ const STORAGE_KEY = 'macrolift-rest-timer';
 const TICK_MS = 250;
 /** Beeps are only worth playing close to the real finish; minutes late they are just confusing. */
 const MAX_OVERDUE_FOR_BEEP_MS = 5000;
+/** How long "the rest is over" stays on screen before it goes away by itself. */
+const FINISHED_LINGER_MS = 20000;
 
 const IDLE: RestTimerState = { status: 'idle', label: '', durationSec: 0, endTime: null, remainingMs: 0 };
 
@@ -243,6 +245,22 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     pendingVisualRef.current = false;
     commit(IDLE);
   }, [commit]);
+
+  // Counted only while the app is on screen, so a rest that ended in the pocket is still announced on return.
+  useEffect(() => {
+    if (timer.status !== 'finished') return;
+    let id: number | undefined;
+    const arm = () => {
+      window.clearTimeout(id);
+      if (document.visibilityState === 'visible') id = window.setTimeout(cancel, FINISHED_LINGER_MS);
+    };
+    arm();
+    document.addEventListener('visibilitychange', arm);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener('visibilitychange', arm);
+    };
+  }, [timer.status, cancel]);
 
   const remainingSec =
     timer.status === 'running' && timer.endTime !== null

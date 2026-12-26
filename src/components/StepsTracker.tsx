@@ -387,7 +387,7 @@ function StepsSummary({
               ? 'יעד השבוע הושג 🎉 כל צעד נוסף הוא בונוס'
               : weekly.daysRemaining === 1
                 ? `${isToday ? 'היום האחרון בשבוע' : 'היום האחרון'}: ${fmt(weekly.targetForTodayAndRemaining)} צעדים כדי לעמוד בממוצע השבועי`
-                : `נשארו ${weekly.daysRemaining} ימים${isToday ? ' (כולל היום)' : ''}: ${fmt(weekly.targetForTodayAndRemaining)} צעדים ביום כדי לעמוד בממוצע השבועי`}
+                : `${weekly.daysRemaining === 1 ? 'נשאר יום אחד' : `נשארו ${weekly.daysRemaining} ימים`}${isToday ? ' (כולל היום)' : ''}: ${fmt(weekly.targetForTodayAndRemaining)} צעדים ביום כדי לעמוד בממוצע השבועי`}
           </p>
           {weekly.stepsNeeded > 0 && !weekCovered && stepsOnDay > 0 && (
             <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
