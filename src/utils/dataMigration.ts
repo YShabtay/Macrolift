@@ -14,7 +14,7 @@ import type {
   WorkoutScheduleEntry,
 } from '../types/fitness';
 import { getExerciseAlternatives, getExerciseNameEn, getWorkoutTemplate, suggestSplitType } from '../data/workoutTemplates';
-import { NUTRITION_FORMULA_VERSION, calculateNutritionPlan, getMinimumTarget } from './calculations';
+import { NUTRITION_FORMULA_VERSION, calculateNutritionPlan, getMinimumTarget, withAppliedCorrection } from './calculations';
 import { hasValidNutritionPlan, mergeProfile } from './backupValidation';
 import { safeGetJSON } from './safeStorage';
 import { sanitizePhases } from './phases';
@@ -190,7 +190,7 @@ export function sanitizeAppState(raw: unknown): AppState | null {
   const mergedProfile = mergeProfile(undefined, isObject(raw.profile) ? raw.profile : {});
   const workoutPlan = normalizeWorkoutPlan(raw.workoutPlan, mergedProfile.metrics.trainingDaysPerWeek);
   // The calorie estimate reads how long the plan's sessions are; it follows from the plan, so it is worked out again on every load.
-  const metrics = withSessionMinutes(mergedProfile.metrics, workoutPlan);
+  const metrics = withAppliedCorrection(withSessionMinutes(mergedProfile.metrics, workoutPlan));
   const profile = { ...mergedProfile, metrics };
 
   const storedPlan =

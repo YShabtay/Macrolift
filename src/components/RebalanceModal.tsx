@@ -126,7 +126,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
           </p>
           {coverage.todayOffsetKcal > 0 ? (
             <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-lime-400/10 px-3 py-2">
-              <p className="text-[11px] font-semibold text-lime-800 dark:text-lime-300">קוזזו {coverage.todayOffsetKcal.toLocaleString()} קק״ל מהיעד של היום מול העודף.{coverage.blockedByMinimumKcal >= 10 ? ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString()}, ולכן ${coverage.blockedByMinimumKcal.toLocaleString()} קק״ל לא קוזזו.` : ''}</p>
+              <p className="text-[11px] font-semibold text-lime-800 dark:text-lime-300">קוזזו {coverage.todayOffsetKcal.toLocaleString()} קק״ל מהיעד של היום מול העודף.{coverage.blockedByMinimumKcal >= 10 ? ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString()}, ולכן ${coverage.blockedByMinimumKcal.toLocaleString()} קק״ל מהעודף השבועי נשארו לא מקוזזים.` : ''}</p>
               <button type="button" onClick={() => onSetTodayOffset(0)} className="shrink-0 text-[11px] font-bold underline underline-offset-2">
                 בטל קיזוז
               </button>
@@ -135,7 +135,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
             <div className="mt-2 flex flex-col gap-2 rounded-lg bg-zinc-100 px-3 py-2 dark:bg-zinc-800/60">
               <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
                 נשארו לך {coverage.closableKcal.toLocaleString()} קק״ל מהיעד של היום. אפשר לקזז מהם את העודף כבר עכשיו: היעד של היום יירד, והעודף השבועי יירד ל-{Math.max(coverage.weekOverSoFarKcal - coverage.offsettableKcal, 0).toLocaleString()} קק״ל.
-                {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString()} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString()} קק״ל לא יקוזזו.`}
+                {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString()} קק״ל, ולכן אי אפשר לקזז היום יותר מזה.`}
               </p>
               <button type="button" onClick={() => onSetTodayOffset(coverage.offsettableKcal)} className="btn-secondary self-start px-3 py-1.5 text-xs">
                 קזז {coverage.offsettableKcal.toLocaleString()} קק״ל מהיום
@@ -145,7 +145,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
             !coverage.isDayClosed &&
             coverage.blockedByMinimumKcal >= 10 && (
               <p className="mt-2 rounded-lg bg-zinc-100 px-3 py-2 text-[11px] text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
-                העודף לא קוזז מהיעד של היום: היעד כבר ב-{coverage.minimumKcal.toLocaleString()} קק״ל, המינימום, ולא יורדים ממנו.
+                העודף לא קוזז מהיעד של היום: היעד כבר ב-{coverage.minimumKcal.toLocaleString()} קק״ל, {coverage.floorIsBmr ? 'חילוף החומרים הבסיסי שלך' : 'המינימום'}, ולא יורדים ממנו.
               </p>
             )
           )}
@@ -160,7 +160,9 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
             coverage.closableKcal > 0 && (
               <div className="mt-2 flex flex-col gap-2 rounded-lg bg-zinc-100 px-3 py-2 dark:bg-zinc-800/60">
                 <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
-                  נשארו מהיעד של היום {coverage.closableKcal.toLocaleString()} קק״ל שלא אכלת. אם סיימת לאכול להיום, הם יקוזזו מהעודף ({(coverage.weekOverSoFarKcal - coverage.closableKcal).toLocaleString()} קק״ל במקום {coverage.weekOverSoFarKcal.toLocaleString()}).
+                  {coverage.closableKcal > coverage.targetKcal - coverage.minimumKcal + 10
+                    ? `אכלת היום פחות מ-${coverage.minimumKcal.toLocaleString()} קק״ל. אם זה עוד לא הכל, כדאי להשלים לפחות עד שם לפני שמסיימים את היום.`
+                    : `נשארו מהיעד של היום ${coverage.closableKcal.toLocaleString()} קק״ל שלא אכלת. אם סיימת לאכול להיום, הם יקוזזו מהעודף (${(coverage.weekOverSoFarKcal - coverage.closableKcal).toLocaleString()} קק״ל במקום ${coverage.weekOverSoFarKcal.toLocaleString()}).`}
                 </p>
                 <button type="button" onClick={onToggleDayClosed} className="btn-secondary self-start px-3 py-1.5 text-xs">
                   סיימתי לאכול היום
@@ -181,7 +183,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
           {taper.available ? (
             <>
               <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-                {`החריגה של ${excessKcal} קק״ל`}{' '}
+                {`החריגה של ${excessKcal.toLocaleString('he-IL')} קק״ל`}{' '}
                 {daysRemaining === 1 ? 'לפיזור על היום שנותר בשבוע' : `מתחלקת על פני ${daysRemaining} הימים שנותרו בשבוע`}.{' '}
                 {daysRemaining === 1 ? (
                   <>
@@ -218,7 +220,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
             השלמת תנועה (צעדים)
           </p>
           <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-            {excessKcal} קק״ל שווים לכ-{Math.round((excessKcal / 40) * 1000).toLocaleString()} צעדים בסך הכל (כ-40 קק״ל ל-1,000 צעדים)
+            {excessKcal.toLocaleString('he-IL')} קק״ל שווים לכ-{Math.round((excessKcal / 40) * 1000).toLocaleString()} צעדים בסך הכל (כ-40 קק״ל ל-1,000 צעדים)
             .
           </p>
           {(
@@ -258,8 +260,9 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
         <div className="flex flex-col gap-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3.5">
           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">המשך כרגיל</p>
           <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-            {excessKcal <= 300 ? `חריגה של ${excessKcal} קק״ל היא זניחה (` : `חריגה של ${excessKcal} קק״ל קטנה ביחס לשבוע שלם (`}כ-{fatEquivalentG} גרם שומן
-            בלבד). הגוף מאזן זאת טבעית, אין צורך בשינוי - פשוט חזרו ליעד הרגיל מחר.
+            {excessKcal <= 1000
+              ? `${excessKcal <= 300 ? `חריגה של ${excessKcal.toLocaleString('he-IL')} קק״ל היא זניחה` : `חריגה של ${excessKcal.toLocaleString('he-IL')} קק״ל קטנה ביחס לשבוע שלם`} (כ-${fatEquivalentG} גרם שומן בלבד). הגוף מאזן זאת טבעית, אין צורך בשינוי - פשוט חזרו ליעד הרגיל מחר.`
+              : `חריגה של ${excessKcal.toLocaleString('he-IL')} קק״ל היא בערך ${fatEquivalentG.toLocaleString('he-IL')} גרם שומן. ההתקדמות תתעכב קצת, ולא צריך לפצות בבת אחת - פשוט חזרו ליעד הרגיל מחר.`}
           </p>
           <button type="button" onClick={() => choose({ kind: 'keep' })} className="btn-secondary text-sm">
             השאר הכל כרגיל 👍

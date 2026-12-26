@@ -1,5 +1,5 @@
 import type { AppState } from '../types/fitness';
-import { calculateNutritionPlan } from './calculations';
+import { calculateNutritionPlan, withAppliedCorrection } from './calculations';
 
 /**
  * The daily step average the app plans around is one number, shown in two places: "ממוצע צעדים" in the profile, which sets the activity
@@ -17,7 +17,7 @@ export function getBaseStepGoal(state: Pick<AppState, 'stepGoal' | 'profile'>): 
 /** Saves a new step goal from the dashboard and makes it the profile's average, recalculating the calorie and macro targets from it. */
 export function applyStepGoal(prev: AppState, goal: number, mode: 'weekly' | 'daily'): AppState {
   // The profile only accepts averages up to 50,000 (the step tracker allows a higher single-day goal); stay inside that so the profile stays editable.
-  const metrics = { ...prev.profile.metrics, averageDailySteps: Math.min(goal, MAX_PROFILE_AVERAGE_STEPS) };
+  const metrics = { ...withAppliedCorrection(prev.profile.metrics), averageDailySteps: Math.min(goal, MAX_PROFILE_AVERAGE_STEPS) };
   return {
     ...prev,
     stepGoal: goal,

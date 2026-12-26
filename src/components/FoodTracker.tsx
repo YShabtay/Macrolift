@@ -381,7 +381,7 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
         <div className="-mt-2 flex items-center justify-between gap-3 rounded-xl bg-lime-400/10 px-3 py-2.5">
           <p className="min-w-0 flex-1 text-[11px] font-semibold leading-snug text-lime-800 dark:text-lime-300">
             קוזזו {coverage.todayOffsetKcal.toLocaleString('he-IL')} קק״ל מהיעד של היום מול העודף השבועי, והיעד של היום ירד בהתאם. אפשר לאכול עוד, אבל מה שמעל היעד החדש יחזור לעודף.
-            {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString('he-IL')} קק״ל לא קוזזו.`}
+            {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString('he-IL')} קק״ל מהעודף השבועי נשארו לא מקוזזים.`}
           </p>
           <button type="button" onClick={() => onSetTodayOffset(selectedDate, 0)} className="shrink-0 text-[11px] font-bold underline underline-offset-2">
             בטל קיזוז
@@ -392,7 +392,7 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
         <div className="-mt-2 flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
           <p className="min-w-0 flex-1 text-[11px] leading-snug text-zinc-700 dark:text-zinc-300">
             אפשר לקזז את העודף השבועי ({coverage.weekOverSoFarKcal.toLocaleString('he-IL')} קק״ל) ממה שנשאר לך לאכול היום ({coverage.closableKcal.toLocaleString('he-IL')} קק״ל). היעד של היום יירד, ועדיין אפשר לאכול עוד או לסמן שסיימת.
-            {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString('he-IL')} קק״ל לא יקוזזו.`}
+            {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString('he-IL')} קק״ל מהעודף השבועי לא יקוזזו היום.`}
           </p>
           <button type="button" onClick={() => onSetTodayOffset(selectedDate, coverage.offsettableKcal)} className="btn-secondary shrink-0 px-3 py-1.5 text-xs">
             קזז {coverage.offsettableKcal.toLocaleString('he-IL')} קק״ל
@@ -401,7 +401,7 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
       )}
       {isToday && !coverage.isDayClosed && coverage.todayOffsetKcal === 0 && coverage.offsettableKcal === 0 && coverage.blockedByMinimumKcal >= 10 && (
         <p className="-mt-2 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
-          העודף השבועי לא קוזז מהיעד של היום: היעד כבר ב-{coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, המינימום, ולא יורדים ממנו.
+          העודף השבועי לא קוזז מהיעד של היום: היעד כבר ב-{coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, {coverage.floorIsBmr ? 'חילוף החומרים הבסיסי שלך' : 'המינימום'}, ולא יורדים ממנו.
         </p>
       )}
       {isToday && !coverage.isDayClosed && coverage.closableKcal > 0 && entriesForDate.length > 0 && (

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import type { FoodEntry, NutritionPlan, UserMetrics, WeightLog } from '../types/fitness';
-import { calculateNutritionPlan } from '../utils/calculations';
+import { calculateNutritionPlan, getAppliedCorrection } from '../utils/calculations';
 import { MIN_LOGGED_DAYS, MIN_SPAN_DAYS, MIN_WEIGH_INS, getCalibrationHold, observeTdee, suggestForTarget } from '../utils/calibration';
 import { formatDateDisplay, todayIso } from '../utils/weightCalculations';
 
@@ -68,7 +68,7 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
   const observation = useMemo(() => observeTdee(foodLog, weightLogs, today), [foodLog, weightLogs, today]);
   const formulaTdee = useMemo(() => calculateNutritionPlan({ ...metrics, tdeeAdjustmentKcal: 0 }).tdee, [metrics]);
 
-  const suggestion = observation.status === 'ready' ? suggestForTarget(observation, formulaTdee, currentAdjustment, metrics.targetAdjustmentKcal ?? 0) : null;
+  const suggestion = observation.status === 'ready' ? suggestForTarget(observation, formulaTdee, currentAdjustment, getAppliedCorrection(metrics)) : null;
   const holdUntil = getCalibrationHold(metrics.targetAdjustmentDate, today);
   const isDismissed = dismissedOn !== null && daysBetween(dismissedOn, today) < DISMISS_DAYS;
   const newTarget = suggestion ? calculateNutritionPlan({ ...metrics, tdeeAdjustmentKcal: suggestion.tdeeAdjustment }).targetCalories : null;

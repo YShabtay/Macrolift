@@ -41,7 +41,7 @@ import type {
   WorkoutSplitType,
 } from './types/fitness';
 import type { NutritionPlan, WorkoutPlan } from './types/fitness';
-import { calculateMacros, calculateNutritionPlan, clampPlanDelta } from './utils/calculations';
+import { calculateMacros, calculateNutritionPlan, clampPlanDelta, withAppliedCorrection } from './utils/calculations';
 import { suggestSplitType } from './data/workoutTemplates';
 import { buildWorkoutProgram, gymExperienceChanged, trainingSetupChanged } from './utils/programSelection';
 import { applyStepGoal, followProfileSteps } from './utils/stepGoalSync';
@@ -716,7 +716,9 @@ export default function App() {
   function handleUpdateProfileFull(rawUpdates: Partial<UserMetrics>) {
     setAppState((current) => {
       if (!current) return current;
-      const compute = (prev: AppState): AppState => {
+      const compute = (stored: AppState): AppState => {
+        // Only what the saved correction really does carries over: a new weight or profile never brings a hidden part back.
+        const prev = { ...stored, profile: { ...stored.profile, metrics: withAppliedCorrection(stored.profile.metrics) } };
         const updates = withTargetWeightBookkeeping(prev.profile.metrics, rawUpdates, prev.weightLogs, todayIso());
         const updatedMetrics = { ...prev.profile.metrics, ...updates };
         const newNutritionPlan = calculateNutritionPlan(updatedMetrics);

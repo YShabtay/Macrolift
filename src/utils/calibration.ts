@@ -1,5 +1,5 @@
 import type { AppState, FoodEntry, WeightLog } from '../types/fitness';
-import { calculateNutritionPlan } from './calculations';
+import { calculateNutritionPlan, withAppliedCorrection } from './calculations';
 import { dayIndex, fitWeightTrend, spanDays as spanOf, weighInPoints } from './weightTrend';
 
 /**
@@ -161,7 +161,7 @@ export function suggestForTarget(
 /** Sets (or, with 0, removes) the personal TDEE correction and recalculates the calorie and macro targets from it. */
 export function applyTdeeAdjustment(prev: AppState, adjustment: number): AppState {
   const value = Math.max(-MAX_TDEE_ADJUSTMENT_KCAL, Math.min(MAX_TDEE_ADJUSTMENT_KCAL, Math.round(adjustment)));
-  const { tdeeAdjustmentKcal: _previous, ...rest } = prev.profile.metrics;
+  const { tdeeAdjustmentKcal: _previous, ...rest } = withAppliedCorrection(prev.profile.metrics);
   const metrics = value === 0 ? rest : { ...rest, tdeeAdjustmentKcal: value };
   return { ...prev, profile: { ...prev.profile, metrics }, nutritionPlan: calculateNutritionPlan(metrics) };
 }

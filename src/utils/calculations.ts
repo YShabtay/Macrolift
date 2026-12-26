@@ -129,10 +129,13 @@ export const getMinimumTarget = (gender: Gender, tdee: number): number => Math.m
 /** The plan's own minimum; plans from before it was stored get the lower of the two, until they are loaded again. */
 export const planMinimum = (plan: Pick<NutritionPlan, 'tdee' | 'minimumKcal'>): number => plan.minimumKcal ?? getMinimumTarget('female', plan.tdee);
 
-/** How much of a change to a plan's target really happens: a cut stops at the minimum (a target already under it just does not go lower). */
+/** The line no day's target is lowered past: the app's minimum, or the resting metabolism when that is higher. */
+export const planFloor = (plan: Pick<NutritionPlan, 'bmr' | 'tdee' | 'minimumKcal'>): number => Math.max(plan.bmr, planMinimum(plan));
+
+/** How much of a change to a plan's target really happens: a cut stops at the floor (a target already under it just does not go lower). */
 export function clampPlanDelta(plan: NutritionPlan, deltaKcal: number): number {
   const current = plan.targetCalories;
-  return Math.max(current + deltaKcal, Math.min(current, planMinimum(plan))) - current;
+  return Math.max(current + deltaKcal, Math.min(current, planFloor(plan))) - current;
 }
 
 /**
@@ -297,6 +300,17 @@ export function getAppliedCorrection(metrics: UserMetrics, correctionKcal: numbe
   if (correctionKcal >= 0) return correctionKcal;
   const target = (shift: number) => calculateNutritionPlan({ ...metrics, targetAdjustmentKcal: shift }).targetCalories;
   return Math.min(0, Math.max(correctionKcal, target(correctionKcal) - target(0)));
+}
+
+/**
+ * The saved correction is only ever what it really does. Applied to stored data and before the profile changes, so a part that had no
+ * effect can never come to life later on its own.
+ */
+export function withAppliedCorrection(metrics: UserMetrics): UserMetrics {
+  const applied = getAppliedCorrection(metrics);
+  if (applied === (metrics.targetAdjustmentKcal ?? 0)) return metrics;
+  const { targetAdjustmentKcal: _saved, ...rest } = metrics;
+  return applied === 0 ? rest : { ...rest, targetAdjustmentKcal: applied };
 }
 
 /** What holds a target up, in words: the app's minimum, or the resting metabolism when that is higher. */

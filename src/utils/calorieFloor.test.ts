@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState, FoodEntry, Gender, UserMetrics, WeeklyBalanceAdjustment } from '../types/fitness';
-import { calculateNutritionPlan, clampPlanDelta, getAppliedCorrection } from './calculations';
+import { calculateNutritionPlan, clampPlanDelta, getAppliedCorrection, planFloor, withAppliedCorrection } from './calculations';
 import { getWeeklyCalorieBudget } from './calorieBudget';
 import { sanitizeAppState } from './dataMigration';
 import { getDebtAllowance, getOvershootCoverage } from './overshoot';
@@ -49,12 +49,38 @@ describe.each([
   });
 
   it('lets only the part above the minimum be set off (1)', () => {
-    const room = roomy.targetCalories - minimum;
+    const room = roomy.targetCalories - planFloor(roomy);
     const foodLog = [meal(SUNDAY, roomy.targetCalories + room + 500)];
     const coverage = getOvershootCoverage({ foodLog, plan: roomy, adjustment: undefined, today: MONDAY });
     expect(coverage.offsettableKcal).toBe(room);
     expect(coverage.blockedByMinimumKcal).toBeGreaterThan(0);
-    expect(getDailyTargets(roomy, offset(coverage.offsettableKcal), MONDAY).calories).toBe(minimum);
+    expect(getDailyTargets(roomy, offset(coverage.offsettableKcal), MONDAY).calories).toBe(planFloor(roomy));
+  });
+
+  it('stops today at the resting metabolism when that is above the minimum', () => {
+    const plan = { ...roomy, targetCalories: minimum + 400, bmr: minimum + 250 };
+    const foodLog = [meal(SUNDAY, plan.targetCalories + 2000)];
+    expect(getDailyTargets(plan, offset(400), MONDAY).calories).toBe(plan.bmr);
+    expect(getOvershootCoverage({ foodLog, plan, adjustment: undefined, today: MONDAY })).toMatchObject({ offsettableKcal: 150, floorIsBmr: true });
+    expect(buildRebalanceOptions(3000, plan, MONDAY).taper.perDayKcal).toBe(150);
+  });
+
+  it('reports all of the overshoot that stays, not only what was left to eat today', () => {
+    const plan = { ...roomy, targetCalories: minimum + 300, bmr: minimum - 200 };
+    const foodLog = [meal(SUNDAY, plan.targetCalories + 2300), meal(MONDAY, 100)];
+    const before = getOvershootCoverage({ foodLog, plan, adjustment: undefined, today: MONDAY });
+    expect(before).toMatchObject({ offsettableKcal: 300, blockedByMinimumKcal: 2000 });
+    const after = getOvershootCoverage({ foodLog, plan, adjustment: offset(300), today: MONDAY });
+    expect(after).toMatchObject({ weekOverSoFarKcal: 2000, blockedByMinimumKcal: 2000 });
+  });
+
+  it('does not let a correction that had no effect come back later', () => {
+    const stale = { ...small, targetAdjustmentKcal: -600 };
+    const loaded = sanitizeAppState({ profile: { name: 'x', metrics: stale } }) as AppState;
+    expect(loaded.profile.metrics.targetAdjustmentKcal).toBeUndefined();
+    expect(withAppliedCorrection(stale).targetAdjustmentKcal).toBeUndefined();
+    const real = applyTargetAdjustment(sanitizeAppState({ profile: { name: 'x', metrics: large } }) as AppState, -100, MONDAY).profile.metrics;
+    expect(withAppliedCorrection(real)).toBe(real);
   });
 
   it('does not ask for a debt again after it was set off (2)', () => {

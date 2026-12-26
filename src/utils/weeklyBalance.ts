@@ -2,7 +2,7 @@ import type { FoodEntry, MacroGrams, NutritionPlan, StepLog, WeeklyBalanceAdjust
 import { getStepsForDate } from './stepsCalculations';
 import { daysBetween, formatIsoDate, getWeekEnd, getWeekStart, parseIsoDate } from './weightCalculations';
 import { sumTotals } from './nutritionLog';
-import { planMinimum } from './calculations';
+import { planFloor } from './calculations';
 import { getTargetOnDate } from './targetHistory';
 
 /** Rough walking energy cost used to convert calories to steps (~40 kcal per 1,000 steps). */
@@ -59,10 +59,10 @@ export function getStepAppliedKcal(adjustment: WeeklyBalanceAdjustment | undefin
   return kcal && kcal > 0 ? Math.round(kcal) : 0;
 }
 
-/** The reductions that really apply on a date: neither a rebalance nor today's offset takes the target under the minimum. */
+/** The reductions that really apply on a date: neither a rebalance nor today's offset takes the target under the floor. */
 function getReductions(plan: NutritionPlan, adjustment: WeeklyBalanceAdjustment | undefined, date: string): { taper: number; offset: number } {
   const calorie = getActiveAdjustment(adjustment, date)?.calorie;
-  const room = Math.max(0, getTargetOnDate(plan, date) + getStepAllowanceKcal(adjustment, date) - planMinimum(plan));
+  const room = Math.max(0, getTargetOnDate(plan, date) + getStepAllowanceKcal(adjustment, date) - planFloor(plan));
   const taper = Math.min(calorie && date >= calorie.fromDate ? calorie.reductionKcal : 0, room);
   return { taper, offset: Math.min(getTodayOffsetKcal(adjustment, date), room - taper) };
 }
@@ -269,7 +269,7 @@ export function buildRebalanceOptions(surplusKcal: number, plan: NutritionPlan, 
   if (daysRemaining > 0 && excessKcal > 0) {
     const wanted = Math.max(Math.round(excessKcal / daysRemaining), 1);
     const maxPerDay = Math.max(
-      Math.min(Math.round(plan.targetCalories * MAX_REDUCTION_SHARE), plan.targetCalories - Math.max(plan.bmr, planMinimum(plan))),
+      Math.min(Math.round(plan.targetCalories * MAX_REDUCTION_SHARE), plan.targetCalories - planFloor(plan)),
       0,
     );
     perDayKcal = Math.min(wanted, maxPerDay);
