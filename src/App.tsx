@@ -67,6 +67,9 @@ import WelcomeGuide from './components/WelcomeGuide';
 import PullToRefresh from './components/PullToRefresh';
 import type { RebalanceChoice } from './components/RebalanceModal';
 import { applyRebalanceChoice, getActiveAdjustment } from './utils/weeklyBalance';
+import { closedAfterUnrememberedSignIn, setRememberMe } from './utils/rememberMe';
+import { quietSession } from './utils/cloudAccount';
+import { forgetCloudSignIn } from './services/cloud';
 
 const RESET_OFFLINE = 'לא ניתן למחוק כרגע את העותק בענן, ולכן לא אופס כלום. בדקו את החיבור ונסו שוב.';
 
@@ -167,6 +170,13 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
+        if (closedAfterUnrememberedSignIn()) {
+          const previous = await getSessionUserId();
+          if (previous) quietSession(previous);
+          forgetCloudSignIn();
+          await clearSession();
+          setRememberMe(true);
+        }
         let sessionUserId = await getSessionUserId();
         // A guest never lands on the sign-in screen after a refresh: if the session pointer is gone but the guest flag is set, reopen the guest.
         if (!sessionUserId && isGuestFlagSet()) sessionUserId = await ensureGuestSession();
@@ -397,6 +407,7 @@ export default function App() {
     // The rest timer belongs to whoever started it, not to the next person on this device.
     cancelRestTimer();
     await cloud.signOut();
+    setRememberMe(true);
     setDeletedFood(null);
     clearSession();
     setUserId(null);

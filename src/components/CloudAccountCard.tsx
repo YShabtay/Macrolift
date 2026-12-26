@@ -4,6 +4,8 @@ import { CloudContext, type CloudStatus } from '../hooks/useCloudSync';
 import { CloudError, PASSWORD_RESET_READY } from '../services/cloud';
 import PasswordResetModal from './PasswordResetModal';
 import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules } from '../utils/passwordRules';
+import RememberMeCheckbox from './RememberMeCheckbox';
+import { setRememberMe } from '../utils/rememberMe';
 
 const STATUS_TEXT: Record<CloudStatus, string> = {
   unlinked: '',
@@ -25,6 +27,7 @@ export default function CloudAccountCard() {
   const [error, setError] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
   const [isResetOpen, setIsResetOpen] = useState(false);
+  const [remember, setRemember] = useState(true);
   if (!cloud) return null;
 
   const { status } = cloud;
@@ -42,6 +45,7 @@ export default function CloudAccountCard() {
     setIsWorking(true);
     try {
       await cloud.connect(formMode, address, password);
+      setRememberMe(remember);
       setPassword('');
       setMode(null);
     } catch (err) {
@@ -62,7 +66,7 @@ export default function CloudAccountCard() {
         <div className="mt-3 flex flex-col gap-2 text-sm text-zinc-700 dark:text-zinc-300">
           {cloud.email && <p dir="ltr" className="break-all text-right font-semibold">{cloud.email}</p>}
           <p role="status">{STATUS_TEXT[status]}</p>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">תמונות ההתקדמות נשמרות רק בטלפון הזה, לכן כדאי להמשיך לגבות לקובץ.</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">תמונות ההתקדמות נשמרות רק בטלפון הזה.</p>
           {status !== 'syncing' && (
             <button type="button" onClick={() => void cloud.syncNow()} className="btn-secondary self-start">
               סנכרון עכשיו
@@ -102,6 +106,7 @@ export default function CloudAccountCard() {
                   className={`mt-1 ${INPUT}`}
                 />
               </label>
+              <RememberMeCheckbox checked={remember} onChange={setRemember} />
               {formMode === 'login' && PASSWORD_RESET_READY && (
                 <button type="button" onClick={() => setIsResetOpen(true)} className="self-start text-xs font-semibold underline underline-offset-2">
                   שכחתי סיסמה

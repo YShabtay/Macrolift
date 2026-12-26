@@ -1,8 +1,8 @@
-import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { createContext, useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppState } from '../types/fitness';
 import { snapshotStore } from '../services/snapshotStore';
 import { CloudError, cloudCurrentUser, cloudRemote, cloudRole, cloudSessionEnded, cloudSignIn, cloudSignOut, cloudSignUp } from '../services/cloud';
-import { clearSessionEnded, noteSessionEnded, linkProfile, linkedCloudId, loadSyncMeta, saveSyncMeta } from '../utils/cloudAccount';
+import { quietSession, confirmSession, noteSessionEnded, linkProfile, linkedCloudId, loadSyncMeta, saveSyncMeta } from '../utils/cloudAccount';
 import { fingerprint, syncOnce, toCloudData } from '../utils/syncEngine';
 
 export type CloudStatus = 'unlinked' | 'signed-out' | 'syncing' | 'saved' | 'offline' | 'error';
@@ -21,6 +21,12 @@ export interface CloudControls {
 }
 
 export const CloudContext = createContext<CloudControls | null>(null);
+
+/** Whether the open profile is kept in an account, so there is no need to nag about backups. 'offline' counts: it catches up later. */
+export function useIsInCloud(): boolean {
+  const status = useContext(CloudContext)?.status;
+  return status === 'saved' || status === 'syncing' || status === 'offline';
+}
 
 const DEBOUNCE_MS = 2500;
 const LOGOUT_WAIT_MS = 4000;
@@ -89,7 +95,7 @@ export function useCloudSync(
           setAppState(result.state);
         }
         if (result.kind !== 'empty') saveSyncMeta(id, result.meta);
-        clearSessionEnded(id);
+        confirmSession(id);
         setStatus('saved');
         if (!again.current) return;
       } catch {
@@ -215,6 +221,7 @@ export function useCloudSync(
   const signOut = useCallback(async () => {
     if (!account.current) return;
     await Promise.race([sync(), new Promise((resolve) => setTimeout(resolve, LOGOUT_WAIT_MS))]);
+    quietSession(account.current.userId);
     account.current = null;
     await cloudSignOut().catch(() => undefined);
   }, [sync]);

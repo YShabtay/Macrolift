@@ -29,13 +29,24 @@ export function saveSyncMeta(userId: string, meta: SyncMeta | null): void {
   }
 }
 
-const ENDED_KEY = 'macrolift-cloud-session-ended';
+const NOTICE_KEY = 'macrolift-cloud-session-ended';
+/** A profile whose missing sign-in needs no announcing: it was announced already, or the person chose it. */
+const quietKey = (userId: string) => `macrolift-cloud-quiet-${userId}`;
 
-/** True the first time a profile's sign-in is found ended, so it is sent to the opening screen once and never kept out of its own data. */
+export function quietSession(userId: string): void {
+  try {
+    localStorage.setItem(quietKey(userId), 'true');
+  } catch {
+    // At worst the opening screen shows once more.
+  }
+}
+
+/** True the first time a sign-in is found ended without the person asking, so they are sent to the opening screen once and never kept out. */
 export function noteSessionEnded(userId: string): boolean {
   try {
-    if (localStorage.getItem(ENDED_KEY) === userId) return false;
-    localStorage.setItem(ENDED_KEY, userId);
+    if (localStorage.getItem(quietKey(userId))) return false;
+    localStorage.setItem(quietKey(userId), 'true');
+    localStorage.setItem(NOTICE_KEY, 'true');
     return true;
   } catch {
     return false;
@@ -45,15 +56,17 @@ export function noteSessionEnded(userId: string): boolean {
 /** Whether the opening screen should explain why the person is there. */
 export function sessionEndedNoticeDue(): boolean {
   try {
-    return localStorage.getItem(ENDED_KEY) !== null;
+    return localStorage.getItem(NOTICE_KEY) !== null;
   } catch {
     return false;
   }
 }
 
-export function clearSessionEnded(userId: string): void {
+/** Signed in and saving again: a later loss is news once more. */
+export function confirmSession(userId: string): void {
   try {
-    if (localStorage.getItem(ENDED_KEY) === userId) localStorage.removeItem(ENDED_KEY);
+    localStorage.removeItem(quietKey(userId));
+    localStorage.removeItem(NOTICE_KEY);
   } catch {
     // Nothing to forget.
   }

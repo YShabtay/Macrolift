@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, CheckCircle2, Compass, Download, MoreVertical, Save, X } from 'lucide-react';
 import type { AppState } from '../types/fitness';
 import { exportBackup, hasTrackedData } from '../utils/backupExport';
+import { useIsInCloud } from '../hooks/useCloudSync';
 import {
   detectPlatform,
   getInAppBrowserName,
@@ -103,7 +104,9 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
   const [installResult, setInstallResult] = useState<'accepted' | 'dismissed' | null>(null);
   const alreadyInstalled = isStandalone();
   // Browser storage and the home-screen app's storage are separate on iPhone, so existing data has to travel in a backup file.
-  const hasExistingData = !alreadyInstalled && !!appState && hasTrackedData(appState);
+  // With an account the installed app just needs a sign-in; only progress photos would still have to travel in a file.
+  const isInCloud = useIsInCloud();
+  const hasExistingData = !alreadyInstalled && !!appState && hasTrackedData(appState) && (!isInCloud || appState.progressPhotos.length > 0);
   const [isBackupDone, setIsBackupDone] = useState(false);
   // A link opened from Instagram & co. lands in their built-in browser, which can't install anything.
   const inAppBrowser = alreadyInstalled ? null : getInAppBrowserName();
@@ -297,9 +300,11 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
             })}
           </ol>
 
-          <p className="mt-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
-            שימו לב: הנתונים נשמרים בנפרד בדפדפן ובאפליקציה שבמסך הבית. אם כבר התחלתם לתעד בדפדפן, ייצאו גיבוי (פרופיל ← גיבוי נתונים) ושחזרו אותו באפליקציה.
-          </p>
+          {!isInCloud && (
+            <p className="mt-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+              שימו לב: הנתונים נשמרים בנפרד בדפדפן ובאפליקציה שבמסך הבית. אם כבר התחלתם לתעד בדפדפן, ייצאו גיבוי (פרופיל ← גיבוי נתונים) ושחזרו אותו באפליקציה.
+            </p>
+          )}
         </div>
       </div>
     </div>,

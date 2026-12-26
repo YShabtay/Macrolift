@@ -140,6 +140,7 @@ import type { BulkWeightEntry } from '../utils/bulkWeightParser';
 import { buildAppStateCsv } from '../utils/csvExport';
 import { parseBackupFile, type RestoreSummary } from '../utils/backupValidation';
 import RestoreResultModal, { type RestoreResult } from './RestoreResultModal';
+import { useIsInCloud } from '../hooks/useCloudSync';
 import type {
   AppState,
   DayWorkout,
@@ -726,7 +727,6 @@ function DashboardTab({
 
       {isBackupReminderVisible && (
         <BackupReminder
-          hasPhotos={appState.progressPhotos.length > 0}
           daysSinceBackup={getLastBackupAt() === null ? null : daysSinceTimestamp(getLastBackupAt() ?? 0)}
           onBackup={async () => {
             const result = await exportBackup(appState);
@@ -2171,6 +2171,7 @@ function ProfileTab({
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isWelcomeGuideOpen, setIsWelcomeGuideOpen] = useState(false);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
+  const isInCloud = useIsInCloud();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [restoreResult, setRestoreResult] = useState<RestoreResult | null>(null);
   const [pendingImport, setPendingImport] = useState<
@@ -2512,13 +2513,17 @@ function ProfileTab({
             className="hidden"
           />
         </div>
-        <p className="mt-3 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-          {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
-        </p>
-        <p className="mt-4 rounded-xl border border-lime-400/25 bg-lime-400/5 p-3.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-          💡 שים לב: בלי חשבון, המידע נשמר רק על המכשיר שלך, ותמונות ההתקדמות נשארות במכשיר גם עם חשבון. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו
-          במסך הבית בלחיצה אחת.
-        </p>
+        {!isInCloud && (
+          <>
+            <p className="mt-3 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+              {lastBackupAt === null ? 'עדיין לא גיבית ממכשיר זה.' : `הגיבוי האחרון: ${daysSinceTimestamp(lastBackupAt) === 0 ? 'היום' : `לפני ${daysSinceTimestamp(lastBackupAt)} ימים`}.`}
+            </p>
+            <p className="mt-4 rounded-xl border border-lime-400/25 bg-lime-400/5 p-3.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+              💡 שים לב: בלי חשבון, המידע נשמר רק על המכשיר שלך, ותמונות ההתקדמות נשארות במכשיר גם עם חשבון. אם התחלת להשתמש בדפדפן (ספארי) ואתה עובר לאפליקציה במסך הבית, ייצא גיבוי מכאן ושחזר אותו
+              במסך הבית בלחיצה אחת.
+            </p>
+          </>
+        )}
       </div>
 
       <AutoBackupCard userId={userId} refreshKey={appState} onRestore={onRestoreSnapshot} />

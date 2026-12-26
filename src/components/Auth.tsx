@@ -12,6 +12,8 @@ import { cloudSignIn, cloudSignUp, CloudError, PASSWORD_RESET_READY } from '../s
 import PasswordResetModal from './PasswordResetModal';
 import { sessionEndedNoticeDue, openCloudProfile } from '../utils/cloudAccount';
 import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules, getPasswordStrength, type PasswordStrength } from '../utils/passwordRules';
+import RememberMeCheckbox from './RememberMeCheckbox';
+import { setRememberMe } from '../utils/rememberMe';
 
 // ---------------------------------------------------------------------------
 // Validation helpers
@@ -40,6 +42,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [confirmTouched, setConfirmTouched] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -148,7 +151,9 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   async function enterWithAccount(signIn: () => Promise<Parameters<typeof openCloudProfile>[0]>) {
     setIsSubmitting(true);
     try {
-      onAuthenticated(await openCloudProfile(await signIn()));
+      const userId = await openCloudProfile(await signIn());
+      setRememberMe(remember);
+      onAuthenticated(userId);
     } catch (err) {
       setError(err instanceof CloudError ? err.message : 'הפעולה נכשלה, נסו שוב');
     } finally {
@@ -185,6 +190,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
           return;
         }
         await setSessionUserId(existing.id);
+        setRememberMe(remember);
         onAuthenticated(existing.id);
       } finally {
         setIsSubmitting(false);
@@ -411,6 +417,8 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   onToggleShow={() => setShowPassword((s) => !s)}
                   autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 />
+
+                <RememberMeCheckbox checked={remember} onChange={setRemember} />
 
                 {mode === 'login' && PASSWORD_RESET_READY && (
                   <button type="button" onClick={() => setIsResetOpen(true)} className="-mt-2 self-start text-xs font-semibold text-zinc-600 underline underline-offset-2 dark:text-zinc-400">

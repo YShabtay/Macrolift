@@ -112,6 +112,15 @@ export function cloudSessionEnded(): boolean {
   }
 }
 
+/** Drops the stored sign-in without asking the server, for someone who chose not to be kept signed in. */
+export function forgetCloudSignIn(): void {
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    // Nothing stored to drop.
+  }
+}
+
 /** Signs out this device only. */
 export async function cloudSignOut(): Promise<void> {
   await (await client()).auth.signOut({ scope: 'local' });
