@@ -10,7 +10,7 @@ import RestoreResultModal, { type RestoreResult } from './RestoreResultModal';
 import WelcomeScreen from './WelcomeScreen';
 import { cloudSignIn, cloudSignUp, CloudError, PASSWORD_RESET_READY } from '../services/cloud';
 import PasswordResetModal from './PasswordResetModal';
-import { openCloudProfile } from '../utils/cloudAccount';
+import { sessionEndedNoticeDue, openCloudProfile } from '../utils/cloudAccount';
 import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules, getPasswordStrength, type PasswordStrength } from '../utils/passwordRules';
 
 // ---------------------------------------------------------------------------
@@ -23,6 +23,8 @@ import { EMAIL_REGEX, PASSWORD_RULE_ERRORS, getPasswordRules, getPasswordStrengt
 // ---------------------------------------------------------------------------
 
 type Mode = 'login' | 'register';
+
+const SESSION_ENDED_NOTICE = 'התנתקתם מהחשבון, למשל בגלל החלפת סיסמה. התחברו שוב עם המייל והסיסמה. הנתונים שלכם שמורים.';
 /** The photo welcome screen comes first; sign-in and sign-up open from it. */
 type View = 'welcome' | 'form';
 
@@ -234,6 +236,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
       <>
         <WelcomeScreen
           profiles={localProfiles}
+          notice={sessionEndedNoticeDue() ? SESSION_ENDED_NOTICE : null}
           isGuestLoading={isGuestLoading}
           isRestoring={isRestoring}
           isDemoLoading={isDemoLoading}
@@ -283,6 +286,12 @@ export default function Auth({ onAuthenticated }: AuthProps) {
             <span className="mt-1 block text-sm text-zinc-600 dark:text-zinc-500">כושר ותזונה אישית, בנוי בשבילך</span>
           </span>
         </button>
+
+        {sessionEndedNoticeDue() && mode === 'login' && (
+          <p role="status" className="mb-4 rounded-2xl border border-orange-400/40 bg-orange-400/10 p-4 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+            {SESSION_ENDED_NOTICE}
+          </p>
+        )}
 
         {isFreshDevice && (
           <div className="mb-4 flex items-start gap-3 rounded-2xl border border-lime-400/30 bg-lime-400/5 p-4">

@@ -11,6 +11,7 @@ import {
   todayIso,
 } from '../utils/weightCalculations';
 import { compressImage } from '../utils/imageCompressor';
+import { IMAGE_TOO_LARGE } from '../utils/imageEncoding';
 import ProgressAIReviewModal from './ProgressAIReviewModal';
 import DateField from './DateField';
 import { ConfirmDeletePhotoModal, EditPhotoModal } from './ProgressPhotoDialogs';
@@ -122,7 +123,8 @@ export default function ProgressPhotos({
       await onAdd({ date: pendingDate, photoUrl, weightKg });
       setToastMessage('התמונה נשמרה בהצלחה');
     } catch (err) {
-      setError(isQuotaExceededError(err) ? QUOTA_ERROR_MESSAGE : GENERIC_ERROR_MESSAGE);
+      const isTooLarge = err instanceof Error && err.message === IMAGE_TOO_LARGE;
+      setError(isTooLarge ? IMAGE_TOO_LARGE : isQuotaExceededError(err) ? QUOTA_ERROR_MESSAGE : GENERIC_ERROR_MESSAGE);
     } finally {
       setIsProcessing(false);
     }

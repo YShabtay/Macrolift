@@ -29,6 +29,36 @@ export function saveSyncMeta(userId: string, meta: SyncMeta | null): void {
   }
 }
 
+const ENDED_KEY = 'macrolift-cloud-session-ended';
+
+/** True the first time a profile's sign-in is found ended, so it is sent to the opening screen once and never kept out of its own data. */
+export function noteSessionEnded(userId: string): boolean {
+  try {
+    if (localStorage.getItem(ENDED_KEY) === userId) return false;
+    localStorage.setItem(ENDED_KEY, userId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the opening screen should explain why the person is there. */
+export function sessionEndedNoticeDue(): boolean {
+  try {
+    return localStorage.getItem(ENDED_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSessionEnded(userId: string): void {
+  try {
+    if (localStorage.getItem(ENDED_KEY) === userId) localStorage.removeItem(ENDED_KEY);
+  } catch {
+    // Nothing to forget.
+  }
+}
+
 export async function linkedCloudId(userId: string): Promise<string | null> {
   return (await storageService.getUsers()).find((u) => u.id === userId)?.cloudId ?? null;
 }

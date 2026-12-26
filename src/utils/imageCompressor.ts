@@ -1,3 +1,5 @@
+import { IMAGE_TOO_LARGE, MAX_IMAGE_FILE_BYTES } from './imageEncoding';
+
 const MAX_DIMENSION = 1200;
 const JPEG_QUALITY = 0.82;
 
@@ -13,6 +15,10 @@ const JPEG_QUALITY = 0.82;
  */
 export function compressImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
+    if (file.size > MAX_IMAGE_FILE_BYTES) {
+      reject(new Error(IMAGE_TOO_LARGE));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(reader.error ?? new Error('קריאת הקובץ נכשלה'));
     reader.onload = () => {

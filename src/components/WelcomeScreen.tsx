@@ -4,6 +4,8 @@ import PrivacyTermsModal from './PrivacyTermsModal';
 import type { AuthUser } from '../utils/authStorage';
 
 interface WelcomeScreenProps {
+  /** Why the person is back here, when it was not their choice. */
+  notice: string | null;
   /** Profiles already saved on this device - offered first, so a returning user is one tap from their data. */
   profiles: AuthUser[];
   isGuestLoading: boolean;
@@ -30,6 +32,7 @@ export default function WelcomeScreen({
   isRestoring,
   isDemoLoading,
   onGuest,
+  notice,
   onLogin,
   onRegister,
   onRestore,
@@ -64,6 +67,12 @@ export default function WelcomeScreen({
         <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-300">
           מעקב קלוריות, אימונים וצעדים. בלי חשבון הנתונים נשארים במכשיר; עם חשבון הם נשמרים גם בענן.
         </p>
+
+        {notice && (
+          <p role="status" className="mt-4 rounded-2xl border border-orange-400/50 bg-zinc-950/80 p-3 text-sm leading-relaxed text-orange-200">
+            {notice}
+          </p>
+        )}
 
         <div className="mt-6 flex flex-col gap-3 rounded-[1.75rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-xl">
           {profiles.map((p) => (

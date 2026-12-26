@@ -1,9 +1,16 @@
 const MAX_IMAGE_DIMENSION = 900;
+/** Far above any phone photo; a bigger file could crash the tab while it is being decoded. */
+export const MAX_IMAGE_FILE_BYTES = 40 * 1024 * 1024;
+export const IMAGE_TOO_LARGE = 'התמונה גדולה מדי. אפשר להעלות תמונה של עד 40 מגה.';
 const JPEG_QUALITY = 0.8;
 
 /** Downscales and re-encodes an image file to a compressed JPEG data URL, capped at MAX_IMAGE_DIMENSION on the longer side. */
 export function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
+    if (file.size > MAX_IMAGE_FILE_BYTES) {
+      reject(new Error(IMAGE_TOO_LARGE));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(reader.error ?? new Error('קריאת הקובץ נכשלה'));
     reader.onload = () => {

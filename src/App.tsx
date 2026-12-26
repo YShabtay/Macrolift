@@ -289,7 +289,8 @@ export default function App() {
     setUserId(newUserId);
     setAppState(loaded);
   }, []);
-  const cloud = useCloudSync(userId, appState, setAppState, switchProfile);
+  // A sign-in the server ended (a password change on another device) leads back to the opening screen. The data on the device stays.
+  const cloud = useCloudSync(userId, appState, setAppState, switchProfile, () => void handleLogout());
   const [resetError, setResetError] = useState<string | null>(null);
 
   async function handleAuthenticated(newUserId: string) {

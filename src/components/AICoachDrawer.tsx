@@ -9,7 +9,7 @@ import { hasGeminiApiKey, sendCoachMessage, type ChatMessage } from '../services
 import PhotoSourceSheet from './PhotoSourceSheet';
 import { prepareImageForAI, scanMealImage, type FoodScanResult } from '../services/aiFoodScanner';
 import { calculateRemaining, getEntriesForDate, getMealForCurrentTime, sumTotals } from '../utils/nutritionLog';
-import { compressImageToDataUrl } from '../utils/imageEncoding';
+import { compressImageToDataUrl, IMAGE_TOO_LARGE } from '../utils/imageEncoding';
 import { todayIso } from '../utils/weightCalculations';
 import Toast from './Toast';
 import { useVisualViewport } from '../hooks/useVisualViewport';
@@ -197,8 +197,8 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
     try {
       const previewUrl = await compressImageToDataUrl(file);
       setPendingImage({ file, previewUrl });
-    } catch {
-      setError('טעינת התמונה נכשלה, נסו תמונה אחרת.');
+    } catch (err) {
+      setError(err instanceof Error && err.message === IMAGE_TOO_LARGE ? IMAGE_TOO_LARGE : 'טעינת התמונה נכשלה, נסו תמונה אחרת.');
     }
   }
 

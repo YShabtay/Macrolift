@@ -23,12 +23,15 @@ export interface CloudUser {
 /** An error whose message is already the Hebrew sentence to show. */
 export class CloudError extends Error {}
 
+/** Where the sign-in is kept on this device. It stays until the person signs out, clears the browser, or the server ends it. */
+const AUTH_STORAGE_KEY = 'macrolift-cloud-auth';
+
 let clientPromise: Promise<SupabaseClient> | null = null;
 
 /** Loaded only when somebody actually uses an account, so guests never download it at start-up. */
 function client(): Promise<SupabaseClient> {
   clientPromise ??= import('@supabase/supabase-js')
-    .then(({ createClient }) => createClient(CLOUD_URL, CLOUD_KEY, { auth: { storageKey: 'macrolift-cloud-auth', detectSessionInUrl: false } }))
+    .then(({ createClient }) => createClient(CLOUD_URL, CLOUD_KEY, { auth: { storageKey: AUTH_STORAGE_KEY, detectSessionInUrl: false } }))
     .catch((error) => {
       clientPromise = null;
       throw error;
@@ -95,6 +98,18 @@ export async function cloudResetPassword(email: string, code: string, password: 
 export async function cloudCurrentUser(): Promise<CloudUser | null> {
   const { data } = await (await client()).auth.getSession();
   return data.session ? toCloudUser(data.session.user) : null;
+}
+
+/**
+ * Whether the sign-in is really gone (ended by the server, e.g. after a password change), as opposed to one that could not be renewed for lack of
+ * a connection, which stays stored. Ask after cloudCurrentUser() found nobody.
+ */
+export function cloudSessionEnded(): boolean {
+  try {
+    return localStorage.getItem(AUTH_STORAGE_KEY) === null;
+  } catch {
+    return false;
+  }
 }
 
 /** Signs out this device only. */

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AppState } from '../types/fitness';
 import { snapshotStore } from '../services/snapshotStore';
-import { CloudError, cloudCurrentUser, cloudRemote, cloudRole, cloudSignIn, cloudSignOut, cloudSignUp } from '../services/cloud';
-import { linkProfile, linkedCloudId, loadSyncMeta, saveSyncMeta } from '../utils/cloudAccount';
+import { CloudError, cloudCurrentUser, cloudRemote, cloudRole, cloudSessionEnded, cloudSignIn, cloudSignOut, cloudSignUp } from '../services/cloud';
+import { clearSessionEnded, noteSessionEnded, linkProfile, linkedCloudId, loadSyncMeta, saveSyncMeta } from '../utils/cloudAccount';
 import { fingerprint, syncOnce, toCloudData } from '../utils/syncEngine';
 
 export type CloudStatus = 'unlinked' | 'signed-out' | 'syncing' | 'saved' | 'offline' | 'error';
@@ -31,6 +31,7 @@ export function useCloudSync(
   appState: AppState | null,
   setAppState: Dispatch<SetStateAction<AppState | null>>,
   onProfileChanged: (userId: string) => Promise<void>,
+  onSessionEnded: () => void,
 ) {
   const [status, setStatus] = useState<CloudStatus>('unlinked');
   const [email, setEmail] = useState('');
@@ -42,11 +43,21 @@ export function useCloudSync(
   useLayoutEffect(() => {
     latest.current = { userId, appState };
   }, [userId, appState]);
+  const sessionEnded = useRef(onSessionEnded);
+  useLayoutEffect(() => {
+    sessionEnded.current = onSessionEnded;
+  });
   /** The account of the open profile; set only after it was checked, so nothing is sent for the wrong profile. */
   const account = useRef<{ userId: string; cloudId: string } | null>(null);
   const running = useRef<Promise<void> | null>(null);
   const again = useRef(false);
   const asking = useRef(false);
+
+  /** Nobody is signed in for a profile that has an account. */
+  const lost = useCallback((id: string) => {
+    setStatus(navigator.onLine ? 'signed-out' : 'offline');
+    if (navigator.onLine && cloudSessionEnded() && noteSessionEnded(id)) sessionEnded.current();
+  }, []);
 
   const run = useCallback(async () => {
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -57,7 +68,7 @@ export function useCloudSync(
       const isStale = () => latest.current.userId !== id || account.current?.cloudId !== link.cloudId;
       try {
         if ((await cloudCurrentUser())?.id !== link.cloudId) {
-          if (!isStale()) setStatus(navigator.onLine ? 'signed-out' : 'offline');
+          if (!isStale()) lost(id);
           return;
         }
         setStatus('syncing');
@@ -78,6 +89,7 @@ export function useCloudSync(
           setAppState(result.state);
         }
         if (result.kind !== 'empty') saveSyncMeta(id, result.meta);
+        clearSessionEnded(id);
         setStatus('saved');
         if (!again.current) return;
       } catch {
@@ -85,7 +97,7 @@ export function useCloudSync(
         return;
       }
     }
-  }, [setAppState]);
+  }, [setAppState, lost]);
 
   /** Asked again whenever the app comes back: a failed first try, or a role given while it was open, must not wait for a full restart. */
   const checkRole = useCallback(() => {
@@ -125,7 +137,7 @@ export function useCloudSync(
       const user = await cloudCurrentUser().catch(() => null);
       if (cancelled) return;
       if (user?.id !== cloudId) {
-        setStatus(navigator.onLine ? 'signed-out' : 'offline');
+        lost(userId);
         return;
       }
       setEmail(user.email);
@@ -135,7 +147,7 @@ export function useCloudSync(
     return () => {
       cancelled = true;
     };
-  }, [userId, linkVersion, sync, checkRole]);
+  }, [userId, linkVersion, sync, checkRole, lost]);
 
   useEffect(() => {
     if (!appState) return;
