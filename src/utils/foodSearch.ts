@@ -18,8 +18,16 @@ export function searchFoods(query: string, foods: FoodPer100g[], limit = 12): Fo
   if (q.length < 1) return [];
   const words = q.split(' ');
 
+  // A food the AI once looked up and the list now has, or the same item saved twice, is shown once.
+  const listed = new Set(foods.filter((f) => !f.fromAI).map((f) => normalizeFoodQuery(f.name)));
+  const seen = new Set<string>();
+
   const scored: { food: FoodPer100g; score: number }[] = [];
   for (const food of foods) {
+    const name = normalizeFoodQuery(food.name);
+    const key = `${name}|${food.calories}|${food.protein}|${food.carbs}|${food.fat}`;
+    if ((food.fromAI && listed.has(name)) || seen.has(key)) continue;
+    seen.add(key);
     const haystacks = [food.name, ...(food.aliases ?? [])].map(normalizeFoodQuery);
     let best = -1;
     for (const h of haystacks) {

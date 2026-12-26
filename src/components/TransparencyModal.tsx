@@ -1,7 +1,7 @@
 import { useDialog } from '../hooks/useDialog';
 import { formatMacro } from '../utils/formatMacro';
 import { getCalorieRange } from '../utils/calorieRange';
-import { estimateEnergyExpenditure, getLowIntakeWarning } from '../utils/calculations';
+import { estimateEnergyExpenditure, getLowIntakeWarning, describeTargetFloor, getAppliedCorrection } from '../utils/calculations';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Flame, GraduationCap, PieChart, Target, X } from 'lucide-react';
@@ -51,7 +51,8 @@ function getGoalExplanation(metrics: UserMetrics, nutritionPlan: NutritionPlan):
       const gap = nutritionPlan.tdee - nutritionPlan.targetCalories;
       const gapText = gap > 0 ? `היעד שלך נמוך ב-${gap} קק״ל ביום מהערכת התחזוקה` : 'היעד שלך בגובה הערכת התחזוקה';
       const safety = getLowIntakeWarning(metrics) ? '' : ' זה קצב מתון, ששומר על מסת השריר.';
-      return `בחרת בירידה במשקל. ${gapText}, והוא לא יורד מתחת לחילוף החומרים הבסיסי שלך ולא מתחת למינימום של האפליקציה.${safety}${rangeNote}`;
+      const floor = describeTargetFloor(metrics);
+      return `בחרת בירידה במשקל. ${gapText}, והוא לא יורד מתחת ל-${floor}.${safety}${rangeNote}`;
     }
     case 'recomp':
       return `בחרת בשיפור הרכב גוף – גירעון קל של כ-${Math.max(0, nutritionPlan.tdee - nutritionPlan.targetCalories)} קק״ל (עד כ-5% מתחת לתחזוקה) מאפשר ירידה הדרגתית בשומן תוך שמירה על מסת השריר, בשילוב אימוני כוח וחלבון גבוה.${range ? ` הטווח הוא ${rangeText} קק״ל.` : ''}`;
@@ -122,8 +123,8 @@ export default function TransparencyModal({ metrics, nutritionPlan, variant = 'b
                   icon={Target}
                   title="הגירעון / העודף הקלורי"
                   text={`${getGoalExplanation(metrics, nutritionPlan)}${
-                    metrics.targetAdjustmentKcal
-                      ? ` בנוסף יש התאמה אישית של ${metrics.targetAdjustmentKcal > 0 ? '+' : '-'}${Math.abs(metrics.targetAdjustmentKcal)} קק״ל ליום, שהתקבלה מהצעת מגמת המשקל או נקבעה ידנית, והיא כבר כלולה ביעד ובטווח.`
+                    getAppliedCorrection(metrics)
+                      ? ` בנוסף יש התאמה אישית של ${getAppliedCorrection(metrics) > 0 ? '+' : '-'}${Math.abs(getAppliedCorrection(metrics))} קק״ל ליום, שהתקבלה מהצעת מגמת המשקל או נקבעה ידנית, והיא כבר כלולה ביעד ובטווח.`
                       : ''
                   }`}
                 />

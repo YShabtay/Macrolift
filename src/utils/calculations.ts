@@ -126,6 +126,15 @@ const BMI_UNDERWEIGHT = 18.5;
 /** The lowest target to plan for someone who burns `tdee` a day. */
 export const getMinimumTarget = (gender: Gender, tdee: number): number => Math.min(MIN_TARGET_KCAL[gender], tdee);
 
+/** The plan's own minimum; plans from before it was stored get the lower of the two, until they are loaded again. */
+export const planMinimum = (plan: Pick<NutritionPlan, 'tdee' | 'minimumKcal'>): number => plan.minimumKcal ?? getMinimumTarget('female', plan.tdee);
+
+/** How much of a change to a plan's target really happens: a cut stops at the minimum (a target already under it just does not go lower). */
+export function clampPlanDelta(plan: NutritionPlan, deltaKcal: number): number {
+  const current = plan.targetCalories;
+  return Math.max(current + deltaKcal, Math.min(current, planMinimum(plan))) - current;
+}
+
 /**
  * BMR (Mifflin-St Jeor, by gender) -> TDEE (daily life + walking + training, plus the user's personal calibration) -> goal calories -> gender-aware macros.
  *  lean_bulk: TDEE + 220 (a stable 200-250 kcal; 120 is lost in NEAT swings and food-label error)
@@ -279,5 +288,21 @@ export function calculateNutritionPlan(metrics: UserMetrics): NutritionPlan {
     targetMin: result.targetMin,
     targetMax: result.targetMax,
     intendedOffsetKcal: result.intendedOffsetKcal,
+    minimumKcal: getMinimumTarget(metrics.gender, result.tdee),
   };
+}
+
+/** The saved manual / weight-trend correction, cut down to what it really does (one saved beyond the floor counts only up to it). */
+export function getAppliedCorrection(metrics: UserMetrics, correctionKcal: number = metrics.targetAdjustmentKcal ?? 0): number {
+  if (correctionKcal >= 0) return correctionKcal;
+  const target = (shift: number) => calculateNutritionPlan({ ...metrics, targetAdjustmentKcal: shift }).targetCalories;
+  return Math.min(0, Math.max(correctionKcal, target(correctionKcal) - target(0)));
+}
+
+/** What holds a target up, in words: the app's minimum, or the resting metabolism when that is higher. */
+export function describeTargetFloor(metrics: UserMetrics): string {
+  const { bmr, minimumKcal = 0 } = calculateNutritionPlan(metrics);
+  return minimumKcal > bmr
+    ? `${minimumKcal.toLocaleString('he-IL')} קק״ל, המינימום שהאפליקציה מתכננת`
+    : `${bmr.toLocaleString('he-IL')} קק״ל, חילוף החומרים הבסיסי שלך`;
 }

@@ -171,7 +171,7 @@ tests/            Tests of the serverless proxy
 npm test
 ```
 
-557 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
+574 unit tests (Vitest) cover the logic where a silent mistake would give users wrong numbers, rather than the UI:
 
 | Area | What is verified |
 | --- | --- |

@@ -1,6 +1,7 @@
 import type { FoodEntry, NutritionPlan, WeeklyBalanceAdjustment } from '../types/fitness';
 import { getEntriesForDate, sumTotals } from './nutritionLog';
-import { KCAL_PER_1000_STEPS, getCarryInKcal, getDailyTargets, getStepAllowanceKcal, getStepAppliedKcal, getTodayOffsetKcal, getWeeklyEnergyBalance } from './weeklyBalance';
+import { KCAL_PER_1000_STEPS, getCarryInKcal, getDailyTargets, getStepAllowanceKcal, getStepAppliedKcal, getAppliedTodayOffsetKcal, getWeeklyEnergyBalance } from './weeklyBalance';
+import { planMinimum } from './calculations';
 import { getStepBoostExtraSteps } from './weeklySteps';
 import { addDaysIso } from './dateMath';
 import { daysBetween, getWeekStart } from './weightCalculations';
@@ -37,6 +38,12 @@ export interface OvershootCoverage {
   carryInKcal: number;
   /** What the person already used of this day's target against the overshoot (the day's target is lowered by it, and it is already taken off `weekOverSoFarKcal`). */
   todayOffsetKcal: number;
+  /** The lowest target the app sets for this person. */
+  minimumKcal: number;
+  /** How much of the day's remaining target can still be set against the overshoot without going under the minimum. */
+  offsettableKcal: number;
+  /** The part of what was left to set against it that the minimum does not allow. */
+  blockedByMinimumKcal: number;
   /** What the user already planned to make up with a rebalance: the lowered targets of the days after this one, and the extra walking, in kcal. */
   plannedCompensationKcal: number;
 }
@@ -77,7 +84,7 @@ export function getOvershootCoverage(params: {
   const closableKcal = isUntracked ? 0 : Math.max(0, target - unspentBankKcal - eaten);
   const stepsAppliedKcal = getStepAppliedKcal(adjustment, today);
   const carryInKcal = getCarryInKcal(adjustment, today);
-  const todayOffsetKcal = getTodayOffsetKcal(adjustment, today);
+  const todayOffsetKcal = getAppliedTodayOffsetKcal(plan, adjustment, today);
   let weekOverSoFarKcal = (isUntracked ? 0 : todayClosed ? eaten - target + unspentBankKcal : overshootKcal - unspentBankKcal) - stepsAppliedKcal - carryInKcal - todayOffsetKcal;
   for (let i = 0; i < dayIndex; i++) {
     const day = addDaysIso(weekStart, i);
@@ -87,7 +94,21 @@ export function getOvershootCoverage(params: {
   let plannedCompensationKcal = (getStepBoostExtraSteps(adjustment, today) * KCAL_PER_1000_STEPS) / 1000;
   for (let i = dayIndex + 1; i < 7; i++) plannedCompensationKcal += getDailyTargets(plan, adjustment, addDaysIso(weekStart, i)).reductionKcal;
 
-  return { overshootKcal, isCovered, weekBalanceKcal, roomKcal, unspentBankKcal: Math.round(unspentBankKcal), weekOverSoFarKcal: Math.round(weekOverSoFarKcal), closableKcal: Math.round(closableKcal), stepsAppliedKcal, carryInKcal, todayOffsetKcal, isDayClosed: todayClosed, plannedCompensationKcal: Math.round(plannedCompensationKcal) };
+  const minimumKcal = planMinimum(plan);
+  const wantedOffset = Math.max(0, Math.round(Math.min(weekOverSoFarKcal, closableKcal)));
+  const offsettableKcal = Math.min(wantedOffset, Math.max(0, Math.round(target - minimumKcal)));
+
+  return { minimumKcal, offsettableKcal, blockedByMinimumKcal: wantedOffset - offsettableKcal, overshootKcal, isCovered, weekBalanceKcal, roomKcal, unspentBankKcal: Math.round(unspentBankKcal), weekOverSoFarKcal: Math.round(weekOverSoFarKcal), closableKcal: Math.round(closableKcal), stepsAppliedKcal, carryInKcal, todayOffsetKcal, isDayClosed: todayClosed, plannedCompensationKcal: Math.round(plannedCompensationKcal) };
+}
+
+/**
+ * What a day's opening note may say about a debt from the earlier days: what of it is still open (what today's offset already paid is not asked
+ * for again), how much can be eaten today without adding to it, never under the minimum, and how much of it today cannot absorb.
+ */
+export function getDebtAllowance({ owedKcal, offsetKcal, targetKcal, minimumKcal }: { owedKcal: number; offsetKcal: number; targetKcal: number; minimumKcal: number }) {
+  const debtKcal = Math.round(owedKcal - offsetKcal);
+  const canEatKcal = Math.max(Math.round(targetKcal - debtKcal), Math.min(minimumKcal, targetKcal));
+  return { debtKcal, canEatKcal, notTodayKcal: Math.max(0, debtKcal - (targetKcal - canEatKcal)) };
 }
 
 /** What the rebalance works from: the week's overshoot so far, earlier days included. 0 when the week is at or under its target. */

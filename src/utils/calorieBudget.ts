@@ -1,3 +1,4 @@
+import { planMinimum } from './calculations';
 import type { FoodEntry, NutritionPlan, WeeklyBalanceAdjustment } from '../types/fitness';
 import { addDaysIso } from './dateMath';
 import { sumTotals } from './nutritionLog';
@@ -101,7 +102,7 @@ export function getWeeklyCalorieBudget(
     // What is left of the base budget (the targets without the step calories; what earlier days ate on their step calories did not use it up) is shared
     // over every remaining day. Today's own step calories go on top, outside the flex limits.
     const shared = (weeklyTarget - allocated - assumedBeforeToday + allowanceBefore) / daysLeft;
-    const low = Math.max(baseTarget * (1 - PACE_FLEX), plan.bmr);
+    const low = Math.max(baseTarget * (1 - PACE_FLEX), plan.bmr, Math.min(planMinimum(plan), baseTarget));
     const high = baseTarget * (1 + PACE_FLEX);
     // Calories of today's target the person set aside against the overshoot are not for eating today either.
     const kcal = Math.round(Math.min(Math.max(shared, low), Math.max(high, low)) + todayAllowance - getTodayOffsetKcal(adjustment, today));

@@ -2,15 +2,15 @@ import type { FoodEntry, MacroGrams, NutritionPlan, StepLog, WeeklyBalanceAdjust
 import { getStepsForDate } from './stepsCalculations';
 import { daysBetween, formatIsoDate, getWeekEnd, getWeekStart, parseIsoDate } from './weightCalculations';
 import { sumTotals } from './nutritionLog';
+import { planMinimum } from './calculations';
 import { getTargetOnDate } from './targetHistory';
 
 /** Rough walking energy cost used to convert calories to steps (~40 kcal per 1,000 steps). */
 export const KCAL_PER_1000_STEPS = 40;
 /** Moderate walking cadence, used to turn steps into minutes. */
 const STEPS_PER_MINUTE = 100;
-/** Gentle limits: never trim more than this share of the daily target, never go below BMR / this floor. */
+/** Gentle limits: never trim more than this share of the daily target, never go below BMR or the app's minimum. */
 const MAX_REDUCTION_SHARE = 0.2;
-const MIN_SAFE_TARGET_KCAL = 1200;
 /** Sanity limits on extra walking: per day when spread out, and for a single-day catch-up. */
 const MAX_STEP_BOOST = 5000;
 const MAX_ONE_DAY_STEP_BOOST = 10000;
@@ -59,14 +59,27 @@ export function getStepAppliedKcal(adjustment: WeeklyBalanceAdjustment | undefin
   return kcal && kcal > 0 ? Math.round(kcal) : 0;
 }
 
+/** The reductions that really apply on a date: neither a rebalance nor today's offset takes the target under the minimum. */
+function getReductions(plan: NutritionPlan, adjustment: WeeklyBalanceAdjustment | undefined, date: string): { taper: number; offset: number } {
+  const calorie = getActiveAdjustment(adjustment, date)?.calorie;
+  const room = Math.max(0, getTargetOnDate(plan, date) + getStepAllowanceKcal(adjustment, date) - planMinimum(plan));
+  const taper = Math.min(calorie && date >= calorie.fromDate ? calorie.reductionKcal : 0, room);
+  return { taper, offset: Math.min(getTodayOffsetKcal(adjustment, date), room - taper) };
+}
+
+/** The part of today's offset that really came off the target (all the week's sums use this one, so they agree with the target). */
+export function getAppliedTodayOffsetKcal(plan: NutritionPlan, adjustment: WeeklyBalanceAdjustment | undefined, date: string): number {
+  return getReductions(plan, adjustment, date).offset;
+}
+
 /**
  * The calorie/macro target for one date. The base plan unless a rebalance reduction covers that date (same week, on or after its
  * start date); the cut comes out of fat and carbs in proportion to their calories, protein stays put. A step allowance the user put on
  * the date is added on top, all of it to carbs (4 kcal/g), since protein and fat are what usually run over.
  */
 export function getDailyTargets(plan: NutritionPlan, adjustment: WeeklyBalanceAdjustment | undefined, date: string): DailyTargets {
-  const active = getActiveAdjustment(adjustment, date);
-  const reduction = (active?.calorie && date >= active.calorie.fromDate ? active.calorie.reductionKcal : 0) + getTodayOffsetKcal(adjustment, date);
+  const { taper, offset } = getReductions(plan, adjustment, date);
+  const reduction = taper + offset;
   const allowance = getStepAllowanceKcal(adjustment, date);
 
   // The target the day had: an earlier day keeps the target from before the plan changed (the difference is in carbs, like an allowance).
@@ -204,7 +217,7 @@ export function getWeeklyEnergyBalance(
 
   // Spare step calories that cancelled the overshoot count as part of the week's budget, and so does what the earlier weeks left over (or owe).
   // The calories of today's target set aside against the overshoot stay part of the week's budget: lowering today's target moves them, it does not remove them.
-  targetKcal += getStepAppliedKcal(adjustment, today) + getCarryInKcal(adjustment, today) + getTodayOffsetKcal(adjustment, today);
+  targetKcal += getStepAppliedKcal(adjustment, today) + getCarryInKcal(adjustment, today) + getAppliedTodayOffsetKcal(plan, adjustment, today);
   return { daysCounted, eatenKcal: Math.round(eatenKcal), targetKcal: Math.round(targetKcal), balanceKcal: Math.round(eatenKcal - targetKcal) };
 }
 
@@ -256,7 +269,7 @@ export function buildRebalanceOptions(surplusKcal: number, plan: NutritionPlan, 
   if (daysRemaining > 0 && excessKcal > 0) {
     const wanted = Math.max(Math.round(excessKcal / daysRemaining), 1);
     const maxPerDay = Math.max(
-      Math.min(Math.round(plan.targetCalories * MAX_REDUCTION_SHARE), plan.targetCalories - Math.max(plan.bmr, MIN_SAFE_TARGET_KCAL)),
+      Math.min(Math.round(plan.targetCalories * MAX_REDUCTION_SHARE), plan.targetCalories - Math.max(plan.bmr, planMinimum(plan))),
       0,
     );
     perDayKcal = Math.min(wanted, maxPerDay);

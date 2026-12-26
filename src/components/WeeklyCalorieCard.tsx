@@ -66,7 +66,7 @@ export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKc
             מה שנשאר מהתקציב אחרי הימים הקודמים, מחולק על {budget.pace.daysLeft} {budget.pace.daysLeft === 1 ? 'יום' : 'ימים'}.
             {budget.pace.stepBonusKcal > 0 && ` כולל ${budget.pace.stepBonusKcal.toLocaleString()} קק״ל מצעדים מעל היעד ${isToday ? 'היום' : 'ביום הזה'}.`}
             {budget.pace.clamped === 'up' && ' הוגבל ל-15% מעל היעד: לא כדאי "לפצות" על ימי אכילה קלה בבת אחת.'}
-            {budget.pace.clamped === 'down' && ' הוגבל כדי לא לרדת מתחת לחילוף החומרים הבסיסי או מתחת ל-85% מהיעד.'}
+            {budget.pace.clamped === 'down' && ' הוגבל כדי לא לרדת מתחת למינימום, לחילוף החומרים הבסיסי או ל-85% מהיעד.'}
           </span>
         </p>
       )}

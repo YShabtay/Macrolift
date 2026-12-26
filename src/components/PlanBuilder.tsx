@@ -290,7 +290,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                         </div>
                       </div>
                       <div>
-                        <p className="mb-1 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">חזרות</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">חזרות</p>
                         <input
                           value={exercise.repsRange}
                           onChange={(e) => updateExercise(selected.id, exercise.id, { repsRange: e.target.value.slice(0, 20) })}

@@ -3,7 +3,7 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 import type { FoodEntry, NutritionPlan, UserMetrics, WeightLog } from '../types/fitness';
 import { checkTarget, getCheckStart } from '../utils/targetCheck';
 import { describeTrendNote, getWeeklyTrendNote } from '../utils/weeklyTrendNote';
-import { calculateNutritionPlan } from '../utils/calculations';
+import { calculateNutritionPlan, describeTargetFloor } from '../utils/calculations';
 import { daysBetween } from '../utils/weightCalculations';
 import { useToday } from '../hooks/useToday';
 
@@ -56,7 +56,10 @@ export default function WeeklyTrendNoteCard({ weightLogs, foodLog, metrics, prof
   if (snoozedOn !== null && daysBetween(snoozedOn, today) < SNOOZE_DAYS) return null;
 
   const Icon = note.eatMore ? TrendingUp : TrendingDown;
-  const kcal = Math.abs(note.suggestedDeltaKcal);
+  // A cut stops at the floor, so the card promises only what will really come off.
+  const effective = preview.targetCalories - nutritionPlan.targetCalories;
+  const isBlocked = !note.eatMore && effective >= 0;
+  const kcal = Math.abs(note.eatMore ? note.suggestedDeltaKcal : effective);
 
   function snooze() {
     try {
@@ -76,13 +79,22 @@ export default function WeeklyTrendNoteCard({ weightLogs, foodLog, metrics, prof
       <p className="text-sm font-semibold tabular-nums text-zinc-800 dark:text-zinc-200" dir="ltr">
         {note.weeks.map((w) => w.averageKg).join(' → ')} <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">ק״ג</span>
       </p>
+      {isBlocked && (
+        <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+          לא מורידים עוד את היעד: הוא כבר ב-{describeTargetFloor(metrics)}. אפשר להוסיף הליכה, או להתייעץ עם דיאטן.
+        </p>
+      )}
+      {!isBlocked && (
       <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
         {note.eatMore ? 'כדאי להוסיף' : 'כדאי להוריד'} כ-{kcal} קק״ל ליום: היעד יהיה {preview.targetCalories.toLocaleString('he-IL')} קק״ל. אחרי השינוי הבדיקה מתחילה מחדש, ושווה לחכות כמה שבועות לפני שמשנים שוב.
       </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => onApply(note.suggestedDeltaKcal)} className="btn-primary text-xs">
-          {note.eatMore ? `הוסף ${kcal} קק״ל` : `הורד ${kcal} קק״ל`}
-        </button>
+        {!isBlocked && (
+          <button type="button" onClick={() => onApply(note.suggestedDeltaKcal)} className="btn-primary text-xs">
+            {note.eatMore ? `הוסף ${kcal} קק״ל` : `הורד ${kcal} קק״ל`}
+          </button>
+        )}
         <button type="button" onClick={snooze} className="btn-secondary text-xs">
           לא עכשיו
         </button>

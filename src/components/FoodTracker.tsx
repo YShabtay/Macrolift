@@ -39,7 +39,7 @@ import { hasSeenBarcodeIntro, markBarcodeIntroSeen } from '../utils/barcodeIntro
 import { copyMealEntries, findFavorite, getRecentFoods, templateToEntry } from '../utils/foodShortcuts';
 import { getDailyTargets } from '../utils/weeklyBalance';
 import { buildWeekLedger, getLedgerDayStatus, CARRY_KEY, SETTLED_TOLERANCE_KCAL, type DayLedger } from '../utils/weekLedger';
-import { COVERAGE_TOLERANCE_KCAL, describeCoverage, describeRoom, getOpenRebalanceDebtKcal, getOvershootCoverage, shouldOfferRebalance } from '../utils/overshoot';
+import { COVERAGE_TOLERANCE_KCAL, describeCoverage, describeRoom, getDebtAllowance, getOpenRebalanceDebtKcal, getOvershootCoverage, shouldOfferRebalance } from '../utils/overshoot';
 import BalancedRing from './BalancedRing';
 import { describeRangeShort, getCalorieRange } from '../utils/calorieRange';
 import HeroCarousel from './HeroCarousel';
@@ -239,6 +239,9 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
     return false;
   }, [calorieBudget, selectedDate, foodLog, nutritionPlan, adjustmentFor]);
 
+  // How much of what is left today may be left uneaten without going under the minimum.
+  const skippableKcal = Math.max(0, Math.min(coverage.closableKcal, Math.round(targets.calories - coverage.minimumKcal)));
+
   return (
     <div className="flex flex-col gap-5">
       <HeroCarousel
@@ -333,16 +336,25 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
           מאוזן: עברת את היעד ב-{Math.abs(Math.round(remaining.calories))} קק״ל, אבל {describeCoverage(coverage)}. {isLiveDay && describeRoom(coverage)} {isToday && 'אין צורך באיזון.'}
         </p>
       )}
-      {entering && !coverage.isDayClosed && Math.abs(entering.owedKcal) >= 10 && (
-        <p className="-mt-2 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
-          {entering.owedKcal > 0
-            ? `נכנסת להיום עם חוב של ${entering.owedKcal.toLocaleString('he-IL')} קק״ל מהימים הקודמים, כלומר היום אפשר לאכול עד ${(targets.calories - entering.owedKcal).toLocaleString('he-IL')} קק״ל בלי להגדיל את החוב השבועי.`
-            : `נכנסת להיום עם ${Math.abs(entering.owedKcal).toLocaleString('he-IL')} קק״ל שלא אכלת בימים הקודמים: אפשר לאכול עד ${(targets.calories + Math.abs(entering.owedKcal)).toLocaleString('he-IL')} קק״ל היום בלי חריגה שבועית.`}
-          {entering.savedYesterdayKcal >= 10 &&
-            entering.beforeYesterdayKcal > entering.savedYesterdayKcal &&
-            ` אתמול חסכת ${entering.savedYesterdayKcal.toLocaleString('he-IL')} קק״ל, אבל הם כיסו חוב קודם של ${entering.beforeYesterdayKcal.toLocaleString('he-IL')} קק״ל (ימים שעברו על היעד או שבוע שעבר), ולכן נשאר ${entering.owedKcal > 0 ? `חוב של ${entering.owedKcal.toLocaleString('he-IL')}` : 'הכל מכוסה'}.`}
-        </p>
-      )}
+      {entering && !coverage.isDayClosed && Math.abs(entering.owedKcal) >= 10 && (() => {
+        const n = (v: number) => v.toLocaleString('he-IL');
+        // What today's offset already paid is not asked for a second time.
+        const debt = entering.owedKcal > 0 ? getDebtAllowance({ owedKcal: entering.owedKcal, offsetKcal: coverage.todayOffsetKcal, targetKcal: targets.calories, minimumKcal: coverage.minimumKcal }) : null;
+        if (debt && debt.debtKcal < 10) return null;
+        const openKcal = debt ? debt.debtKcal : entering.owedKcal;
+        return (
+          <p className="-mt-2 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
+            {debt
+              ? debt.notTodayKcal >= 10
+                ? `נכנסת להיום עם חוב של ${n(debt.debtKcal)} קק״ל מהימים הקודמים. לא יורדים מתחת ל-${n(coverage.minimumKcal)} קק״ל ביום, ולכן היום אפשר לאכול עד ${n(debt.canEatKcal)}, ו-${n(debt.notTodayKcal)} קק״ל מהחוב נשארים לאחר כך.`
+                : `נכנסת להיום עם חוב של ${n(debt.debtKcal)} קק״ל מהימים הקודמים, כלומר היום אפשר לאכול עד ${n(debt.canEatKcal)} קק״ל בלי להגדיל את החוב השבועי.`
+              : `נכנסת להיום עם ${n(Math.abs(entering.owedKcal))} קק״ל שלא אכלת בימים הקודמים: אפשר לאכול עד ${n(targets.calories + Math.abs(entering.owedKcal))} קק״ל היום בלי חריגה שבועית.`}
+            {entering.savedYesterdayKcal >= 10 &&
+              entering.beforeYesterdayKcal > entering.savedYesterdayKcal &&
+              ` אתמול חסכת ${n(entering.savedYesterdayKcal)} קק״ל, אבל הם כיסו חוב קודם של ${n(entering.beforeYesterdayKcal)} קק״ל (ימים שעברו על היעד או שבוע שעבר), ולכן נשאר ${openKcal > 0 ? `חוב של ${n(openKcal)}` : 'הכל מכוסה'}.`}
+          </p>
+        );
+      })()}
       {isToday && shouldOfferRebalance(coverage) && (
         <button
           type="button"
@@ -354,12 +366,13 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
               ? `⚖️ עודף של ${getOpenRebalanceDebtKcal(coverage).toLocaleString('he-IL')} קק״ל השבוע • לאפשרויות האיזון`
               : '⚖️ איזון שבועי פעיל • לשינוי בדשבורד'}
           </span>
-          {!coverage.isDayClosed && coverage.closableKcal > 0 && (
+          {!coverage.isDayClosed && skippableKcal >= 10 && (
             <span className="text-[11px] font-semibold opacity-90">
               עוד לא אכלת {coverage.closableKcal.toLocaleString('he-IL')} קק״ל מהיעד של היום, והם עדיין לא נספרים כחיסכון.{' '}
-              {coverage.weekOverSoFarKcal - coverage.closableKcal > 0
-                ? `אם לא תאכל אותם, העודף יירד ל-${(coverage.weekOverSoFarKcal - coverage.closableKcal).toLocaleString('he-IL')} קק״ל.`
-                : `אם לא תאכל אותם, השבוע ייסגר ${Math.abs(coverage.weekOverSoFarKcal - coverage.closableKcal).toLocaleString('he-IL')} קק״ל מתחת ליעד.`}
+              {skippableKcal < coverage.closableKcal ? `אם תשאיר ${skippableKcal.toLocaleString('he-IL')} מהם` : 'אם לא תאכל אותם'}
+              {coverage.weekOverSoFarKcal - skippableKcal > 0
+                ? `, העודף יירד ל-${(coverage.weekOverSoFarKcal - skippableKcal).toLocaleString('he-IL')} קק״ל.`
+                : `, השבוע ייסגר ${Math.abs(coverage.weekOverSoFarKcal - skippableKcal).toLocaleString('he-IL')} קק״ל מתחת ליעד.`}
             </span>
           )}
         </button>
@@ -368,21 +381,28 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
         <div className="-mt-2 flex items-center justify-between gap-3 rounded-xl bg-lime-400/10 px-3 py-2.5">
           <p className="min-w-0 flex-1 text-[11px] font-semibold leading-snug text-lime-800 dark:text-lime-300">
             קוזזו {coverage.todayOffsetKcal.toLocaleString('he-IL')} קק״ל מהיעד של היום מול העודף השבועי, והיעד של היום ירד בהתאם. אפשר לאכול עוד, אבל מה שמעל היעד החדש יחזור לעודף.
+            {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString('he-IL')} קק״ל לא קוזזו.`}
           </p>
           <button type="button" onClick={() => onSetTodayOffset(selectedDate, 0)} className="shrink-0 text-[11px] font-bold underline underline-offset-2">
             בטל קיזוז
           </button>
         </div>
       )}
-      {isToday && !coverage.isDayClosed && coverage.todayOffsetKcal === 0 && coverage.weekOverSoFarKcal > 0 && coverage.closableKcal > 0 && (
+      {isToday && !coverage.isDayClosed && coverage.todayOffsetKcal === 0 && coverage.offsettableKcal > 0 && (
         <div className="-mt-2 flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
           <p className="min-w-0 flex-1 text-[11px] leading-snug text-zinc-700 dark:text-zinc-300">
             אפשר לקזז את העודף השבועי ({coverage.weekOverSoFarKcal.toLocaleString('he-IL')} קק״ל) ממה שנשאר לך לאכול היום ({coverage.closableKcal.toLocaleString('he-IL')} קק״ל). היעד של היום יירד, ועדיין אפשר לאכול עוד או לסמן שסיימת.
+            {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString('he-IL')} קק״ל לא יקוזזו.`}
           </p>
-          <button type="button" onClick={() => onSetTodayOffset(selectedDate, Math.min(coverage.weekOverSoFarKcal, coverage.closableKcal))} className="btn-secondary shrink-0 px-3 py-1.5 text-xs">
-            קזז {Math.min(coverage.weekOverSoFarKcal, coverage.closableKcal).toLocaleString('he-IL')} קק״ל
+          <button type="button" onClick={() => onSetTodayOffset(selectedDate, coverage.offsettableKcal)} className="btn-secondary shrink-0 px-3 py-1.5 text-xs">
+            קזז {coverage.offsettableKcal.toLocaleString('he-IL')} קק״ל
           </button>
         </div>
+      )}
+      {isToday && !coverage.isDayClosed && coverage.todayOffsetKcal === 0 && coverage.offsettableKcal === 0 && coverage.blockedByMinimumKcal >= 10 && (
+        <p className="-mt-2 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
+          העודף השבועי לא קוזז מהיעד של היום: היעד כבר ב-{coverage.minimumKcal.toLocaleString('he-IL')} קק״ל, המינימום, ולא יורדים ממנו.
+        </p>
       )}
       {isToday && !coverage.isDayClosed && coverage.closableKcal > 0 && entriesForDate.length > 0 && (
         <div className="-mt-2 flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">

@@ -2,7 +2,7 @@ import { countLabel } from '../utils/countLabel';
 import { useMemo, useState } from 'react';
 import { Check, Minus, Plus, Scale } from 'lucide-react';
 import type { FoodEntry, NutritionPlan, UserMetrics, WeightLog } from '../types/fitness';
-import { calculateNutritionPlan } from '../utils/calculations';
+import { calculateNutritionPlan, describeTargetFloor, getAppliedCorrection } from '../utils/calculations';
 import { getCalorieRange } from '../utils/calorieRange';
 import { MIN_CHECK_SPAN_DAYS, MIN_CHECK_WEIGH_INS, checkTarget, getCheckStart, type TargetCheckResult } from '../utils/targetCheck';
 import { todayIso } from '../utils/weightCalculations';
@@ -70,7 +70,7 @@ export default function TargetCheckCard({ weightLogs, foodLog, metrics, profileC
     [weightLogs, foodLog, metrics, nutritionPlan.targetCalories, profileCreatedAt, today],
   );
 
-  const currentShift = metrics.targetAdjustmentKcal ?? 0;
+  const currentShift = getAppliedCorrection(metrics);
   const isDismissed = dismissedOn !== null && daysBetween(dismissedOn, today) < DISMISS_DAYS;
   const actionable = result.status === 'ready' && (result.verdict === 'add' || result.verdict === 'reduce');
   const needsAttention = result.status === 'ready' && (actionable || result.verdict === 'reach-target' || result.verdict === 'hold-target');
@@ -81,6 +81,8 @@ export default function TargetCheckCard({ weightLogs, foodLog, metrics, profileC
   const sign = suggested < 0 ? -1 : 1;
   const chosen = editing ? sign * amount : suggested;
   const preview = calculateNutritionPlan({ ...metrics, targetAdjustmentKcal: currentShift + chosen });
+  const effective = preview.targetCalories - nutritionPlan.targetCalories;
+  const isBlocked = chosen < 0 && effective >= 0;
   const previewRange = getCalorieRange(preview);
 
   function startEditing() {
@@ -123,14 +125,21 @@ export default function TargetCheckCard({ weightLogs, foodLog, metrics, profileC
 
       {result.status === 'ready' && <Verdict result={result} />}
 
-      {actionable && !isDismissed && (
+      {actionable && !isDismissed && isBlocked && (
+        <p className="rounded-xl border border-orange-400/40 bg-orange-400/10 p-3 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
+          לא מורידים עוד את היעד: הוא כבר ב-{describeTargetFloor(metrics)}. אפשר להוסיף הליכה, או להתייעץ עם דיאטן.
+        </p>
+      )}
+
+      {actionable && !isDismissed && !isBlocked && (
         <div className="rounded-xl border border-lime-400/30 bg-lime-400/5 p-4">
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            מומלץ: {described(chosen)} קק״ל ביום
+            מומלץ: {described(chosen < 0 ? effective : chosen)} קק״ל ביום
           </p>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
             יעד חדש: {preview.targetCalories.toLocaleString('he-IL')} קק״ל (היום {nutritionPlan.targetCalories.toLocaleString('he-IL')})
             {previewRange ? `, טווח ${previewRange.min.toLocaleString('he-IL')}-${previewRange.max.toLocaleString('he-IL')}` : ''}. התזונה, המאקרו והתקציב השבועי יתעדכנו בהתאם.
+            {chosen < 0 && effective > chosen ? ` היעד נעצר ב-${describeTargetFloor(metrics)}, ולכן ההפחתה קטנה יותר.` : ''}
           </p>
 
           {editing && (

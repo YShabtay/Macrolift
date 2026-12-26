@@ -1,3 +1,4 @@
+import { getAppliedCorrection } from './calculations';
 import type { AppState, NutritionPlan, TargetHistoryEntry } from '../types/fitness';
 
 /** The date of the first entry: the target the plan had before anything was recorded. */
@@ -26,7 +27,7 @@ function seedHistory(state: AppState): TargetHistoryEntry[] {
   const { targetAdjustmentKcal, targetAdjustmentDate } = state.profile.metrics;
   if (targetAdjustmentKcal && targetAdjustmentDate) {
     return [
-      { from: HISTORY_BEGINNING, calories: target - targetAdjustmentKcal },
+      { from: HISTORY_BEGINNING, calories: target - getAppliedCorrection(state.profile.metrics) },
       { from: targetAdjustmentDate, calories: target },
     ];
   }

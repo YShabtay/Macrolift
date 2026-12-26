@@ -1,3 +1,4 @@
+import { getAppliedCorrection } from './calculations';
 import { getDailyTargets } from './weeklyBalance';
 import { getStepMode } from './weeklySteps';
 import { deriveWeeklyAdjustment } from './weekCarry';
@@ -70,7 +71,7 @@ export function buildCoachSystemPrompt(appState: AppState, isFirstReply: boolean
 - מטרה: ${GOAL_LABELS[metrics.goal] ?? metrics.goal}
 - ימי אימון בשבוע: ${metrics.trainingDaysPerWeek}
 - מקום האימון: ${trainingPlaceText(metrics)}
-${metrics.targetAdjustmentKcal ? `- התאמה אישית ליעד הקלוריות (לפי מגמת המשקל או שנקבעה ידנית כניסוי): ${metrics.targetAdjustmentKcal > 0 ? 'תוספת' : 'הפחתה'} של ${Math.abs(metrics.targetAdjustmentKcal)} קק"ל ביום\n` : ''}${metrics.tdeeAdjustmentKcal ? `- התאמה אישית של השריפה (TDEE) לפי המשקל והאכילה שלו: ${metrics.tdeeAdjustmentKcal > 0 ? '+' : ''}${metrics.tdeeAdjustmentKcal} קק"ל ביום\n` : ''}- ממוצע צעדים יומי: ${metrics.averageDailySteps}, צעדים שנצברו היום: ${stepsToday}
+${getAppliedCorrection(metrics) ? `- התאמה אישית ליעד הקלוריות (לפי מגמת המשקל או שנקבעה ידנית כניסוי): ${getAppliedCorrection(metrics) > 0 ? 'תוספת' : 'הפחתה'} של ${Math.abs(getAppliedCorrection(metrics))} קק"ל ביום\n` : ''}${metrics.tdeeAdjustmentKcal ? `- התאמה אישית של השריפה (TDEE) לפי המשקל והאכילה שלו: ${metrics.tdeeAdjustmentKcal > 0 ? '+' : ''}${metrics.tdeeAdjustmentKcal} קק"ל ביום\n` : ''}- ממוצע צעדים יומי: ${metrics.averageDailySteps}, צעדים שנצברו היום: ${stepsToday}
 
 ## יעד תזונתי יומי (מחושב אוטומטית לפי הפרופיל)
 ${rangeLine(nutritionPlan)}- קלוריות להיום: ${todayTargets.calories}${todayTargets.reductionKcal > 0 ? ` (יעד בסיס ${nutritionPlan.targetCalories}, מופחת זמנית באיזון שבועי)` : ''}${todayTargets.allowanceKcal > 0 ? ` (כולל ${todayTargets.allowanceKcal} קק"ל מהצעדים שהמשתמש הלך מעל היעד היום)` : ''} (BMR: ${nutritionPlan.bmr}, TDEE: ${nutritionPlan.tdee})

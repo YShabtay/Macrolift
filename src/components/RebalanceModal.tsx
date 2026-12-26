@@ -126,23 +126,27 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
           </p>
           {coverage.todayOffsetKcal > 0 ? (
             <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-lime-400/10 px-3 py-2">
-              <p className="text-[11px] font-semibold text-lime-800 dark:text-lime-300">קוזזו {coverage.todayOffsetKcal.toLocaleString()} קק״ל מהיעד של היום מול העודף.</p>
+              <p className="text-[11px] font-semibold text-lime-800 dark:text-lime-300">קוזזו {coverage.todayOffsetKcal.toLocaleString()} קק״ל מהיעד של היום מול העודף.{coverage.blockedByMinimumKcal >= 10 ? ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString()}, ולכן ${coverage.blockedByMinimumKcal.toLocaleString()} קק״ל לא קוזזו.` : ''}</p>
               <button type="button" onClick={() => onSetTodayOffset(0)} className="shrink-0 text-[11px] font-bold underline underline-offset-2">
                 בטל קיזוז
               </button>
             </div>
+          ) : !coverage.isDayClosed && coverage.offsettableKcal > 0 ? (
+            <div className="mt-2 flex flex-col gap-2 rounded-lg bg-zinc-100 px-3 py-2 dark:bg-zinc-800/60">
+              <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
+                נשארו לך {coverage.closableKcal.toLocaleString()} קק״ל מהיעד של היום. אפשר לקזז מהם את העודף כבר עכשיו: היעד של היום יירד, והעודף השבועי יירד ל-{Math.max(coverage.weekOverSoFarKcal - coverage.offsettableKcal, 0).toLocaleString()} קק״ל.
+                {coverage.blockedByMinimumKcal >= 10 && ` היעד לא יורד מתחת ל-${coverage.minimumKcal.toLocaleString()} קק״ל, ולכן ${coverage.blockedByMinimumKcal.toLocaleString()} קק״ל לא יקוזזו.`}
+              </p>
+              <button type="button" onClick={() => onSetTodayOffset(coverage.offsettableKcal)} className="btn-secondary self-start px-3 py-1.5 text-xs">
+                קזז {coverage.offsettableKcal.toLocaleString()} קק״ל מהיום
+              </button>
+            </div>
           ) : (
             !coverage.isDayClosed &&
-            coverage.weekOverSoFarKcal > 0 &&
-            coverage.closableKcal > 0 && (
-              <div className="mt-2 flex flex-col gap-2 rounded-lg bg-zinc-100 px-3 py-2 dark:bg-zinc-800/60">
-                <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
-                  נשארו לך {coverage.closableKcal.toLocaleString()} קק״ל מהיעד של היום. אפשר לקזז מהם את העודף כבר עכשיו: היעד של היום יירד, והעודף השבועי יירד ל-{Math.max(coverage.weekOverSoFarKcal - coverage.closableKcal, 0).toLocaleString()} קק״ל.
-                </p>
-                <button type="button" onClick={() => onSetTodayOffset(Math.min(coverage.weekOverSoFarKcal, coverage.closableKcal))} className="btn-secondary self-start px-3 py-1.5 text-xs">
-                  קזז {Math.min(coverage.weekOverSoFarKcal, coverage.closableKcal).toLocaleString()} קק״ל מהיום
-                </button>
-              </div>
+            coverage.blockedByMinimumKcal >= 10 && (
+              <p className="mt-2 rounded-lg bg-zinc-100 px-3 py-2 text-[11px] text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
+                העודף לא קוזז מהיעד של היום: היעד כבר ב-{coverage.minimumKcal.toLocaleString()} קק״ל, המינימום, ולא יורדים ממנו.
+              </p>
             )
           )}
           {coverage.isDayClosed ? (

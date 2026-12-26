@@ -199,6 +199,8 @@ export interface NutritionPlan {
   targetMax?: number;
   /** What the goal asks for relative to maintenance (+220 lean bulk, -400 cut, ...), before the range shifts the starting point. */
   intendedOffsetKcal?: number;
+  /** The lowest daily target the app sets for this person (1,200 / 1,500, never above maintenance). Nothing lowers a day under it. */
+  minimumKcal?: number;
   /** Not stored with the plan: the dates its target changed on (from the state's `targetHistory`), attached for the screens so a day is judged by the target it had. */
   targetHistory?: TargetHistoryEntry[];
 }

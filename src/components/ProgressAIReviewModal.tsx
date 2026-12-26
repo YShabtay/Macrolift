@@ -1,3 +1,4 @@
+import { clampPlanDelta } from '../utils/calculations';
 import { useDialog } from '../hooks/useDialog';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -136,9 +137,12 @@ export default function ProgressAIReviewModal({
     // Runs once per mount (plus on retry) - the modal is always freshly mounted when opened, so these props never change in place.
   }, [beforePhoto, afterPhoto, weightLogs, goal, goalIntensity, retryToken]);
 
+  // What would really happen to the target; a cut stops at the minimum.
+  const applicable = result?.calorieAdjustment ? clampPlanDelta(appState.nutritionPlan, result.calorieAdjustment) : 0;
+
   function handleApply() {
-    if (!result?.calorieAdjustment) return;
-    onApplyCalorieAdjustment(result.calorieAdjustment);
+    if (!applicable) return;
+    onApplyCalorieAdjustment(applicable);
     setIsApplied(true);
   }
 
@@ -251,7 +255,7 @@ export default function ProgressAIReviewModal({
               <p className="mb-1.5 text-sm font-bold text-zinc-900 dark:text-zinc-100">{result.recommendationTitle}</p>
               <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{result.recommendationText}</p>
 
-              {result.calorieAdjustment !== undefined && result.calorieAdjustment !== 0 && (
+              {(applicable !== 0 || isApplied) && (
                 <button
                   type="button"
                   onClick={handleApply}
@@ -266,8 +270,8 @@ export default function ProgressAIReviewModal({
                   ) : (
                     <>
                       <Sparkles className="h-3.5 w-3.5" />
-                      עדכן יעד קלוריות בהתאם להמלצה ({result.calorieAdjustment > 0 ? '+' : ''}
-                      {result.calorieAdjustment} קק״ל)
+                      עדכן יעד קלוריות בהתאם להמלצה ({applicable > 0 ? '+' : ''}
+                      {applicable} קק״ל)
                     </>
                   )}
                 </button>

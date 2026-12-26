@@ -193,14 +193,16 @@ export function sanitizeAppState(raw: unknown): AppState | null {
   const metrics = withSessionMinutes(mergedProfile.metrics, workoutPlan);
   const profile = { ...mergedProfile, metrics };
 
+  const storedPlan =
+    raw.nutritionFormulaVersion === NUTRITION_FORMULA_VERSION && hasValidNutritionPlan(raw.nutritionPlan) && !isBelowMinimum(raw.nutritionPlan, metrics)
+      ? (raw.nutritionPlan as AppState['nutritionPlan'])
+      : calculateNutritionPlan(metrics);
+
   const state: AppState = {
     ...(raw as unknown as AppState),
     profile,
     // A stored plan survives unless the TDEE model changed since it was calculated (then it is recalculated once, here).
-    nutritionPlan:
-      raw.nutritionFormulaVersion === NUTRITION_FORMULA_VERSION && hasValidNutritionPlan(raw.nutritionPlan) && !isBelowMinimum(raw.nutritionPlan, metrics)
-        ? (raw.nutritionPlan as AppState['nutritionPlan'])
-        : calculateNutritionPlan(metrics),
+    nutritionPlan: { ...storedPlan, minimumKcal: getMinimumTarget(metrics.gender, storedPlan.tdee) },
     nutritionFormulaVersion: NUTRITION_FORMULA_VERSION,
     workoutPlan,
     progress: keep<SetProgressEntry>(raw.progress, (p) => typeof p.dayId === 'string' && typeof p.exerciseId === 'string' && isIsoDate(p.date)).map(normalizeProgressEntry),

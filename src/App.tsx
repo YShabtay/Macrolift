@@ -41,7 +41,7 @@ import type {
   WorkoutSplitType,
 } from './types/fitness';
 import type { NutritionPlan, WorkoutPlan } from './types/fitness';
-import { calculateMacros, calculateNutritionPlan, getMinimumTarget } from './utils/calculations';
+import { calculateMacros, calculateNutritionPlan, clampPlanDelta } from './utils/calculations';
 import { suggestSplitType } from './data/workoutTemplates';
 import { buildWorkoutProgram, gymExperienceChanged, trainingSetupChanged } from './utils/programSelection';
 import { applyStepGoal, followProfileSteps } from './utils/stepGoalSync';
@@ -502,9 +502,9 @@ export default function App() {
   function handleApplyCalorieAdjustment(deltaKcal: number) {
     setAppState((prev) => {
       if (!prev) return prev;
-      const { targetCalories: current, tdee } = prev.nutritionPlan;
-      // A cut never takes the target under the minimum (one already under it just does not go lower).
-      const targetCalories = Math.max(current + deltaKcal, Math.min(current, getMinimumTarget(prev.profile.metrics.gender, tdee)));
+      // A cut never takes the target under the minimum.
+      const applied = clampPlanDelta(prev.nutritionPlan, deltaKcal);
+      const targetCalories = prev.nutritionPlan.targetCalories + applied;
       const macros = calculateMacros(targetCalories, prev.profile.metrics.weightKg, prev.profile.metrics.gender);
       return {
         ...prev,
@@ -513,8 +513,8 @@ export default function App() {
           targetCalories,
           macros,
           calorieDeficitOrSurplus: Math.round(targetCalories - prev.nutritionPlan.tdee),
-          ...(prev.nutritionPlan.targetMin !== undefined ? { targetMin: Math.max(prev.nutritionPlan.targetMin + deltaKcal, 0) } : {}),
-          ...(prev.nutritionPlan.targetMax !== undefined ? { targetMax: Math.max(prev.nutritionPlan.targetMax + deltaKcal, 0) } : {}),
+          ...(prev.nutritionPlan.targetMin !== undefined ? { targetMin: Math.max(prev.nutritionPlan.targetMin + applied, 0) } : {}),
+          ...(prev.nutritionPlan.targetMax !== undefined ? { targetMax: Math.max(prev.nutritionPlan.targetMax + applied, 0) } : {}),
         },
       };
     });

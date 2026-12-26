@@ -514,7 +514,7 @@ function StepModeToggle({ mode, onChange }: { mode: StepMode; onChange: (mode: S
             }`}
           >
             <span className="text-sm font-extrabold">{o.label}</span>
-            <span className={`text-[11px] leading-tight ${selected ? 'text-zinc-800' : 'text-zinc-500 dark:text-zinc-400'}`}>{o.hint}</span>
+            <span className={`text-[11px] leading-tight ${selected ? 'text-zinc-800' : 'text-zinc-600 dark:text-zinc-400'}`}>{o.hint}</span>
           </button>
         );
       })}

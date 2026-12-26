@@ -1,5 +1,5 @@
 import type { AppState, FoodEntry, Goal, GoalIntensity, WeightLog } from '../types/fitness';
-import { calculateNutritionPlan } from './calculations';
+import { calculateNutritionPlan, getAppliedCorrection } from './calculations';
 import { KCAL_PER_KG_GAINED, KCAL_PER_KG_LOST } from './calibration';
 import { dayIndex, fitWeightTrend, spanDays as spanOf, weighInPoints } from './weightTrend';
 
@@ -148,8 +148,10 @@ export function getCheckStart(metrics: { targetAdjustmentDate?: string }, profil
  * starts the next check from `today`. A correction that nets out to zero is removed.
  */
 export function applyTargetAdjustment(prev: AppState, deltaKcal: number, today: string): AppState {
-  const current = prev.profile.metrics.targetAdjustmentKcal ?? 0;
-  const next = Math.max(-MAX_TARGET_ADJUSTMENT_KCAL, Math.min(MAX_TARGET_ADJUSTMENT_KCAL, Math.round(current + deltaKcal)));
+  const current = getAppliedCorrection(prev.profile.metrics);
+  const wanted = Math.max(-MAX_TARGET_ADJUSTMENT_KCAL, Math.min(MAX_TARGET_ADJUSTMENT_KCAL, Math.round(current + deltaKcal)));
+  // What is saved is what really happens: a cut beyond the floor would only be a number on the screen.
+  const next = getAppliedCorrection(prev.profile.metrics, wanted);
   const { targetAdjustmentKcal: _previous, ...rest } = prev.profile.metrics;
   const metrics = { ...rest, ...(next !== 0 ? { targetAdjustmentKcal: next } : {}), targetAdjustmentDate: today };
   return { ...prev, profile: { ...prev.profile, metrics }, nutritionPlan: calculateNutritionPlan(metrics) };

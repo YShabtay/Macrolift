@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
 import type { UserMetrics } from '../types/fitness';
-import { calculateNutritionPlan } from '../utils/calculations';
+import { calculateNutritionPlan, describeTargetFloor, getAppliedCorrection } from '../utils/calculations';
 import { getCalorieRange } from '../utils/calorieRange';
 import { MAX_TARGET_ADJUSTMENT_KCAL } from '../utils/targetCheck';
 
@@ -22,7 +22,9 @@ interface CalorieAdjustControlProps {
  * from today to see whether the change moved the weight.
  */
 export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjustControlProps) {
-  const current = metrics.targetAdjustmentKcal ?? 0;
+  // What the saved correction really does; a cut stops at the floor, so the numbers shown here never claim more than that.
+  const current = getAppliedCorrection(metrics);
+  const lowest = getAppliedCorrection(metrics, -MAX_TARGET_ADJUSTMENT_KCAL);
   const [open, setOpen] = useState(false);
   const dialogRef = useDialog(() => setOpen(false));
   const [candidate, setCandidate] = useState(current);
@@ -38,7 +40,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
   }
 
   function nudge(delta: number) {
-    setCandidate((c) => Math.max(-MAX_TARGET_ADJUSTMENT_KCAL, Math.min(MAX_TARGET_ADJUSTMENT_KCAL, c + delta)));
+    setCandidate((c) => Math.max(lowest, Math.min(MAX_TARGET_ADJUSTMENT_KCAL, c + delta)));
   }
 
   function apply() {
@@ -81,7 +83,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
               </p>
 
               <div className="flex items-center justify-center gap-4">
-                <button type="button" onClick={() => nudge(-STEP_KCAL)} disabled={candidate <= -MAX_TARGET_ADJUSTMENT_KCAL} aria-label="הפחתת 50 קק״ל" className="btn-secondary h-11 w-11 justify-center p-0 disabled:opacity-30">
+                <button type="button" onClick={() => nudge(-STEP_KCAL)} disabled={candidate <= lowest} aria-label="הפחתת 50 קק״ל" className="btn-secondary h-11 w-11 justify-center p-0 disabled:opacity-30">
                   <Minus className="h-4 w-4" />
                 </button>
                 <div className="min-w-[8rem] text-center">
@@ -108,8 +110,8 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
                   {metrics.goal === 'gain_muscle' ? 'ההתאמה מורידה את היעד, וזה יאט את העלייה במשקל.' : 'ההתאמה מעלה את היעד, וזה יאט את הירידה במשקל.'}
                 </p>
               )}
-              {candidate !== 0 && preview.targetCalories !== base.targetCalories + candidate && (
-                <p className="text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">היעד לא ירד מתחת לחילוף החומרים הבסיסי, ולכן ההתאמה בפועל קטנה יותר.</p>
+              {candidate <= lowest && lowest > -MAX_TARGET_ADJUSTMENT_KCAL && (
+                <p className="text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">אי אפשר להוריד עוד: היעד נעצר ב-{describeTargetFloor(metrics)}.</p>
               )}
 
               <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">

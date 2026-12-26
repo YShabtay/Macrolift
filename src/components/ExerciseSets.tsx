@@ -114,7 +114,7 @@ export default function ExerciseSets({ exercise, entry, lastSession, onToggle, o
               aria-label={`משקל בק״ג לסט ${currentIndex + 1} - ${exercise.name}`}
               className="h-9 w-16 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
             />
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">ק״ג ×</span>
+            <span className="text-[11px] text-zinc-600 dark:text-zinc-400">ק״ג ×</span>
             <DecimalInput
               value={values.reps}
               onValueChange={(reps) => setDraft({ ...values, reps })}
@@ -123,7 +123,7 @@ export default function ExerciseSets({ exercise, entry, lastSession, onToggle, o
               aria-label={`חזרות לסט ${currentIndex + 1} - ${exercise.name}`}
               className="h-9 w-14 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
             />
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">חזרות</span>
+            <span className="text-[11px] text-zinc-600 dark:text-zinc-400">חזרות</span>
           </div>
           {setError && (
             <p role="alert" className="mt-1.5 text-[11px] font-semibold text-orange-700 dark:text-orange-400">
@@ -227,7 +227,7 @@ function EditSetRow({ index, set, onChange }: { index: number; set: SetLog; onCh
         aria-label={`תיקון משקל סט ${index + 1}`}
         className="h-9 w-16 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
       />
-      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">ק״ג ×</span>
+      <span className="text-[11px] text-zinc-600 dark:text-zinc-400">ק״ג ×</span>
       <DecimalInput
         value={reps}
         onValueChange={(text) => {
@@ -239,7 +239,7 @@ function EditSetRow({ index, set, onChange }: { index: number; set: SetLog; onCh
         aria-label={`תיקון חזרות סט ${index + 1}`}
         className="h-9 w-14 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
       />
-      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">חזרות</span>
+      <span className="text-[11px] text-zinc-600 dark:text-zinc-400">חזרות</span>
       {getSetError(weight, reps) && <span role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">{getSetError(weight, reps)}</span>}
     </div>
   );
