@@ -21,7 +21,7 @@ export default function AppVersionCard() {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">גרסת האפליקציה{getAppVersion() && <span dir="ltr"> v{getAppVersion()}</span>}</p>
-          <p className="text-[11px] tabular-nums text-zinc-500">מזהה בנייה: {getBuildId()}</p>
+          <p className="text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">מזהה בנייה: {getBuildId()}</p>
         </div>
         <button type="button" onClick={() => void check()} disabled={status === 'checking' || status === 'updating'} className="btn-secondary shrink-0 text-xs disabled:opacity-50">
           <RefreshCw className={`h-3.5 w-3.5 ${status === 'checking' || status === 'updating' ? 'animate-spin' : ''}`} />
@@ -47,7 +47,7 @@ export default function AppVersionCard() {
         </div>
       )}
       {status === 'updating' && <p className="text-xs text-zinc-600 dark:text-zinc-400">מעדכן... האפליקציה תיטען מחדש. הנתונים שלך נשמרים.</p>}
-      {(status === 'available' || status === 'idle') && <p className="text-[11px] leading-relaxed text-zinc-500">העדכון מחליף רק את קוד האפליקציה. הנתונים נשארים כמו שהם.</p>}
+      {(status === 'available' || status === 'idle') && <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">העדכון מחליף רק את קוד האפליקציה. הנתונים נשארים כמו שהם.</p>}
     </div>
   );
 }

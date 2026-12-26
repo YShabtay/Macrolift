@@ -352,9 +352,9 @@ function Header({ step }: { step: number }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xl font-extrabold tracking-tight text-lime-700 dark:text-lime-400">MacroLift</span>
-          <span className="text-sm text-zinc-600 dark:text-zinc-500">בניית פרופיל</span>
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">בניית פרופיל</span>
         </div>
-        <span className="text-sm font-medium text-zinc-600 dark:text-zinc-500">
+        <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
           שלב {step + 1} מתוך {TOTAL_STEPS}
         </span>
       </div>
@@ -434,7 +434,7 @@ function StepBodyState({
               </div>
               <div>
                 <p className="font-bold text-zinc-900 dark:text-zinc-100">{label}</p>
-                <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-500">{description}</p>
+                <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-400">{description}</p>
               </div>
               {selected && (
                 <span className="absolute left-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-lime-400 text-zinc-950">
@@ -484,7 +484,7 @@ function StepGoal({
               </div>
               <div className="flex-1">
                 <p className="font-bold text-zinc-900 dark:text-zinc-100">{label}</p>
-                <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-500">{description}</p>
+                <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-400">{description}</p>
               </div>
               {selected && (
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime-400 text-zinc-950">
@@ -516,7 +516,7 @@ function StepGoal({
                   <p className={`text-sm font-bold ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-800 dark:text-zinc-200'}`}>
                     {label}
                   </p>
-                  <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-500">{description}</p>
+                  <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-400">{description}</p>
                 </button>
               );
             })}
@@ -564,7 +564,7 @@ function StepMetrics({
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             האפליקציה מיועדת לבוגרים בריאים. היא לא מתאימה להריון, להנקה או למצבים רפואיים: במקרים כאלה יש להיוועץ ברופא או בדיאטן.
           </p>
         </div>
@@ -648,7 +648,7 @@ function StepMetrics({
               <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">דיוק מתקדם: היקפי גוף (אופציונלי)</span>
             </div>
             <ChevronDown
-              className={`h-4 w-4 text-zinc-600 dark:text-zinc-500 transition-transform ${measurementsOpen ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 text-zinc-600 dark:text-zinc-400 transition-transform ${measurementsOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
@@ -761,7 +761,7 @@ function NumberField({
               : 'border-zinc-300 dark:border-zinc-700 focus:border-lime-400 focus:ring-lime-400/20'
           }`}
         />
-        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-zinc-600 dark:text-zinc-500">
+        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-zinc-600 dark:text-zinc-400">
           {suffix}
         </span>
       </div>
@@ -1035,10 +1035,10 @@ function StepResults({
       <div className="glass-card p-5 sm:p-6">
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <p className="text-sm text-zinc-600 dark:text-zinc-500">יעד קלורי יומי</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">יעד קלורי יומי</p>
             <p className="text-4xl font-extrabold text-lime-700 dark:text-lime-400">{targetCalories}</p>
           </div>
-          <p className="text-sm text-zinc-600 dark:text-zinc-500">TDEE: {tdee} קק״ל</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">TDEE: {tdee} קק״ל</p>
         </div>
 
         {getCalorieRange(nutritionPlan) && (
@@ -1065,7 +1065,7 @@ function StepResults({
           <Dumbbell className="h-5 w-5 text-lime-700 dark:text-lime-400" />
           <p className="font-bold text-zinc-900 dark:text-zinc-100">{workoutPlan.title}</p>
         </div>
-        <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-500">{workoutPlan.description}</p>
+        <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">{workoutPlan.description}</p>
         <div className="flex flex-wrap gap-2">
           {workoutPlan.days.map((d) => (
             <span
@@ -1099,9 +1099,9 @@ function MacroStat({ color, label, grams }: { color: string; label: string; gram
     <div className="relative min-w-0 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3">
       <div className="mb-1.5 flex items-center justify-center gap-1.5">
         <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
-        <span className="text-xs text-zinc-600 dark:text-zinc-500">{label}</span>
+        <span className="text-xs text-zinc-600 dark:text-zinc-400">{label}</span>
       </div>
-      <p className="truncate whitespace-nowrap text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatMacro(grams)}<span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-500">גר׳</span></p>
+      <p className="truncate whitespace-nowrap text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatMacro(grams)}<span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-400">גר׳</span></p>
     </div>
   );
 }
@@ -1114,7 +1114,7 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) 
   return (
     <div className="mb-5">
       <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{title}</h2>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">{subtitle}</p>
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{subtitle}</p>
     </div>
   );
 }

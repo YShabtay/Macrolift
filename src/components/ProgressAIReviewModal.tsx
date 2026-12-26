@@ -162,7 +162,7 @@ export default function ProgressAIReviewModal({
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -192,7 +192,7 @@ export default function ProgressAIReviewModal({
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
               <AlertTriangle className="h-8 w-8 text-orange-700 dark:text-orange-400" />
               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">הניתוח נכשל</p>
-              <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">{errorMessage}</p>
+              <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{errorMessage}</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setRetryToken((t) => t + 1)} className="btn-primary text-xs">
                   <RotateCw className="h-3.5 w-3.5" />
@@ -229,20 +229,20 @@ export default function ProgressAIReviewModal({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3.5">
-                <div className="mb-1.5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-500">
+                <div className="mb-1.5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                   <Percent className="h-3.5 w-3.5" />
                   <span className="text-[11px]">אחוז שומן (הערכה חזותית)</span>
                 </div>
                 <p className="font-bold text-zinc-900 dark:text-zinc-100">{result.bodyFatEstimateRange}</p>
               </div>
               <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3.5">
-                <div className="mb-1.5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-500">
+                <div className="mb-1.5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                   <MuscleMassIcon trend={result.muscleMassTrend} />
                   <span className="text-[11px]">מסת שריר נראית לעין</span>
                 </div>
                 <p className="font-bold text-zinc-900 dark:text-zinc-100">{MUSCLE_MASS_LABELS[result.muscleMassTrend]}</p>
                 {result.muscleMassNote && (
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">{result.muscleMassNote}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{result.muscleMassNote}</p>
                 )}
               </div>
             </div>
@@ -315,7 +315,7 @@ export default function ProgressAIReviewModal({
                     ),
                   )}
                   {isReplying && (
-                    <div className="flex items-center gap-2 self-end text-xs text-zinc-600 dark:text-zinc-500">
+                    <div className="flex items-center gap-2 self-end text-xs text-zinc-600 dark:text-zinc-400">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       המאמן כותב תשובה...
                     </div>
@@ -336,7 +336,7 @@ export default function ProgressAIReviewModal({
               )}
 
               {chat.length === 0 && isReplying && (
-                <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-500">
+                <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   המאמן כותב תשובה...
                 </div>
@@ -439,7 +439,7 @@ function MissingApiKeyNotice() {
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
       <AlertTriangle className="h-8 w-8 text-orange-700 dark:text-orange-400" />
       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">ניתוח AI לא מחובר</p>
-      <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   שירות ה-AI אינו זמין כרגע. נסו שוב מאוחר יותר.
                 </p>
     </div>

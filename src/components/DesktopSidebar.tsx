@@ -186,7 +186,7 @@ export default function DesktopSidebar<T extends string>({ items, active, homeId
             tabIndex={expanded ? 0 : -1}
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition ${
               expanded ? 'opacity-100' : 'pointer-events-none opacity-0'
-            } ${pinned ? 'bg-lime-400/10 text-lime-700 dark:text-lime-400' : 'text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'}`}
+            } ${pinned ? 'bg-lime-400/10 text-lime-700 dark:text-lime-400' : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'}`}
           >
             {pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
           </button>
@@ -219,16 +219,16 @@ export default function DesktopSidebar<T extends string>({ items, active, homeId
             onClick={choose(toggleTheme)}
             title={isDark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'}
             aria-label={isDark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'}
-            className={`${ROW} text-zinc-600 hover:bg-white hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-200`}
+            className={`${ROW} text-zinc-600 hover:bg-white hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200`}
           >
             {isDark ? <Sun className="h-5 w-5 shrink-0" /> : <Moon className="h-5 w-5 shrink-0" />}
             {label(isDark ? 'מצב בהיר' : 'מצב כהה')}
           </button>
-          <button type="button" onClick={choose(onReset)} title="התחלה מחדש" aria-label="התחלה מחדש" className={`${ROW} text-zinc-600 hover:bg-white hover:text-red-400 dark:text-zinc-500 dark:hover:bg-zinc-900`}>
+          <button type="button" onClick={choose(onReset)} title="התחלה מחדש" aria-label="התחלה מחדש" className={`${ROW} text-zinc-600 hover:bg-white hover:text-red-400 dark:text-zinc-400 dark:hover:bg-zinc-900`}>
             <RotateCcw className="h-5 w-5 shrink-0" />
             {label('התחלה מחדש')}
           </button>
-          <button type="button" onClick={choose(onLogout)} title="התנתקות" aria-label="התנתקות" className={`${ROW} text-zinc-600 hover:bg-white hover:text-red-400 dark:text-zinc-500 dark:hover:bg-zinc-900`}>
+          <button type="button" onClick={choose(onLogout)} title="התנתקות" aria-label="התנתקות" className={`${ROW} text-zinc-600 hover:bg-white hover:text-red-400 dark:text-zinc-400 dark:hover:bg-zinc-900`}>
             <LogOut className="h-5 w-5 shrink-0" />
             {label('התנתקות')}
           </button>

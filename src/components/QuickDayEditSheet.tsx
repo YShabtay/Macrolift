@@ -113,13 +113,13 @@ export default function QuickDayEditSheet({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100">{WEEKDAY_NAMES[parseIsoDate(date).getDay()]}</h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-500">{formatDateLong(date)}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{formatDateLong(date)}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-500 dark:hover:bg-zinc-900"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
           >
             <X className="h-5 w-5" />
           </button>
@@ -172,7 +172,7 @@ export default function QuickDayEditSheet({
               <CalendarPlus className="h-4 w-4" />
               סנכרן תזכורת ליומן הטלפון 📅
             </button>
-            <p className="text-[11px] leading-snug text-zinc-500">
+            <p className="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
               {reminderSent ? 'הקובץ מוכן - אשרו את ההוספה ליומן. התראה תופיע ב-09:00 ביום האימון.' : 'התראה ביומן ב-09:00 ביום האימון, ללא שרת.'}
             </p>
           </div>
@@ -181,7 +181,7 @@ export default function QuickDayEditSheet({
         {/* Nothing planned yet (or switching): pick the day's workout straight from the active program, or make it a rest day. */}
         {(!scheduledDay && !isCompleted) || isChangingType || (isRest && !isCompleted) ? (
           <div className="flex flex-col gap-1.5 animate-fade-in">
-            <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-500">
+            <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
               {scheduledDay ? 'החלפת האימון ליום זה' : 'מה מתכננים ליום הזה?'}
             </p>
             {workoutPlan.days.map((day, index) => (

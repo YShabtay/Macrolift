@@ -93,13 +93,13 @@ export function EditPhotoModal({ photo, currentWeightKg, onSave, onClose }: Edit
             </span>
             <h3 className="font-bold text-zinc-900 dark:text-zinc-100">עריכת תאריך ומשקל</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">תאריך התמונה</label>
+          <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">תאריך התמונה</label>
           <DateField
             value={date}
             max={today}
@@ -109,7 +109,7 @@ export function EditPhotoModal({ photo, currentWeightKg, onSave, onClose }: Edit
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">משקל באותו יום (ק״ג)</label>
+          <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">משקל באותו יום (ק״ג)</label>
           <input
             type="number"
             inputMode="decimal"
@@ -122,7 +122,7 @@ export function EditPhotoModal({ photo, currentWeightKg, onSave, onClose }: Edit
           {weightInvalid ? (
             <p className="mt-1 text-[11px] font-medium text-red-400">הזינו משקל בין {MIN_WEIGHT_KG} ל-{MAX_WEIGHT_KG} ק״ג</p>
           ) : (
-            <p className="mt-1 text-[11px] text-zinc-500">שינוי המשקל מעדכן גם את יומן השקילות והגרף.</p>
+            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">שינוי המשקל מעדכן גם את יומן השקילות והגרף.</p>
           )}
         </div>
 

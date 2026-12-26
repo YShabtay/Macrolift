@@ -99,7 +99,7 @@ export default function CircumferenceTracker({
         <Ruler className="h-5 w-5 text-lime-700 dark:text-lime-400" />
         <h2 className="font-bold text-zinc-900 dark:text-zinc-100">יעדי היקפים ותחזית גדילה</h2>
       </div>
-      <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
         עקיבה אחר זרוע, חזה, מותניים וירך, עם תחזית ריאלית לפי ותק האימונים שלך
         {' '}({EXPERIENCE_LABELS[experience]}).
       </p>
@@ -137,7 +137,7 @@ export default function CircumferenceTracker({
 
       {mode === 'duration' && (
         <div className="mb-4">
-          <p className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-500">{goal === 'gain_muscle' ? 'משך תקופת המסה' : 'לכמה זמן להציג תחזית'}</p>
+          <p className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">{goal === 'gain_muscle' ? 'משך תקופת המסה' : 'לכמה זמן להציג תחזית'}</p>
           <div className="flex flex-wrap gap-1.5">
             {monthOptions.map((m) => (
               <button
@@ -155,7 +155,7 @@ export default function CircumferenceTracker({
             ))}
           </div>
           {goal !== 'gain_muscle' && (
-            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">שימו לב: המטרה הנוכחית שלך היא לא עלייה במסה, ולכן לא צפויה גדילה כזו עכשיו. התחזית מתאימה לתקופה שבה אוכלים יותר כדי לבנות שריר.</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">שימו לב: המטרה הנוכחית שלך היא לא עלייה במסה, ולכן לא צפויה גדילה כזו עכשיו. התחזית מתאימה לתקופה שבה אוכלים יותר כדי לבנות שריר.</p>
           )}
         </div>
       )}
@@ -242,13 +242,13 @@ export default function CircumferenceTracker({
             className="flex w-full items-center justify-between p-3.5 text-right"
           >
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-zinc-600 dark:text-zinc-500" />
+              <Calendar className="h-4 w-4 text-zinc-600 dark:text-zinc-400" />
               <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 היסטוריית מדידות ({sortedLogs.length})
               </span>
             </div>
             <ChevronDown
-              className={`h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-500 transition-transform ${isHistoryOpen ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-400 transition-transform ${isHistoryOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
@@ -270,7 +270,7 @@ export default function CircumferenceTracker({
                     type="button"
                     onClick={() => onDeleteEntry(entry.id)}
                     aria-label="מחיקת מדידה"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -282,7 +282,7 @@ export default function CircumferenceTracker({
       )}
 
       {sortedLogs.length === 0 && !isAddingMeasurement && (
-        <p className="text-center text-sm text-zinc-600 dark:text-zinc-500">
+        <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
           עדיין אין מדידות. לחצו על "עדכן מדידה חדשה" כדי להתחיל לעקוב.
         </p>
       )}
@@ -295,10 +295,10 @@ const CARD_CLASS = 'rounded-xl border border-zinc-200 dark:border-zinc-800 bg-wh
 function CurrentValue({ label, current }: { label: string; current: number }) {
   return (
     <>
-      <p className="text-xs text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="mb-2 text-xl font-extrabold text-zinc-900 dark:text-zinc-100">
         {current}
-        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-500">ס״מ</span>
+        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-400">ס״מ</span>
       </p>
     </>
   );
@@ -324,9 +324,9 @@ function DurationMetricCard({
   return (
     <div className={CARD_CLASS}>
       <CurrentValue label={label} current={current} />
-      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">צפי עלייה ב-{months} חודשים</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">צפי עלייה ב-{months} חודשים</p>
       <p className="whitespace-nowrap text-sm font-extrabold text-lime-700 dark:text-lime-400">+{formatRangeCm(minCm, maxCm)} ס״מ</p>
-      <p className="mt-1.5 text-[11px] text-zinc-600 dark:text-zinc-500">
+      <p className="mt-1.5 text-[11px] text-zinc-600 dark:text-zinc-400">
         היקף צפוי בסיום: <b className="whitespace-nowrap">{formatRangeCm(Math.round((current + minCm) * 10) / 10, Math.round((current + maxCm) * 10) / 10)} ס״מ</b>
       </p>
     </div>
@@ -360,7 +360,7 @@ function TargetMetricCard({
       ) : (
         <>
           <p className="text-xs text-zinc-700 dark:text-zinc-300">
-            יעד: <b>{goalValue} ס״מ</b> <span className="text-zinc-500">(נותרו {delta} ס״מ)</span>
+            יעד: <b>{goalValue} ס״מ</b> <span className="text-zinc-500 dark:text-zinc-400">(נותרו {delta} ס״מ)</span>
           </p>
           {!isRealisticGoal(metric, current, goalValue) ? (
             <p className="mt-1.5 flex items-start gap-1 text-[11px] leading-relaxed text-orange-700 dark:text-orange-300">
@@ -369,7 +369,7 @@ function TargetMetricCard({
             </p>
           ) : (
             months !== null && (
-              <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                 משך משוער בקצב מבוקר: <b>כ-{months} חודשים</b> להגעה
               </p>
             )
@@ -387,7 +387,7 @@ function WaistDurationCard({ current, ceilingCm }: { current: number | undefined
   return (
     <div className={CARD_CLASS}>
       <CurrentValue label={label} current={current} />
-      <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
         {ceilingCm !== null ? (
           <>
             לעלייה נקייה: מתחת ל-<b>{ceilingCm} ס״מ</b>
@@ -415,16 +415,16 @@ function WaistMetricCard({ current, goalValue }: { current: number | undefined; 
 
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3.5">
-      <p className="text-xs text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="mb-1.5 text-xl font-extrabold text-zinc-900 dark:text-zinc-100">
         {current}
-        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-500">ס״מ</span>
+        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-400">ס״מ</span>
       </p>
       {delta <= 0 ? (
         <p className="text-xs font-semibold text-lime-700 dark:text-lime-400">היעד הושג! 🎉</p>
       ) : (
         <p className="text-xs text-zinc-700 dark:text-zinc-300">
-          יעד: {goalValue} ס״מ <span className="text-zinc-500 dark:text-zinc-500">(נותרו {delta} ס״מ)</span>
+          יעד: {goalValue} ס״מ <span className="text-zinc-500 dark:text-zinc-400">(נותרו {delta} ס״מ)</span>
         </p>
       )}
     </div>
@@ -434,8 +434,8 @@ function WaistMetricCard({ current, goalValue }: { current: number | undefined; 
 function EmptyCard({ label }: { label: string }) {
   return (
     <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-3.5">
-      <p className="text-xs text-zinc-600 dark:text-zinc-500">{label}</p>
-      <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-600">אין מדידה עדיין</p>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{label}</p>
+      <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">אין מדידה עדיין</p>
     </div>
   );
 }
@@ -443,12 +443,12 @@ function EmptyCard({ label }: { label: string }) {
 function CurrentOnlyCard({ label, current }: { label: string; current: number }) {
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3.5">
-      <p className="text-xs text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="mb-1.5 text-xl font-extrabold text-zinc-900 dark:text-zinc-100">
         {current}
-        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-500">ס״מ</span>
+        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-400">ס״מ</span>
       </p>
-      <p className="text-[11px] text-zinc-500 dark:text-zinc-600">לא הוגדר יעד</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">לא הוגדר יעד</p>
     </div>
   );
 }
@@ -492,7 +492,7 @@ function MeasurementForm({
   return (
     <div className="mb-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/40 p-3.5">
       <div className="mb-3">
-        <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">תאריך</label>
+        <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">תאריך</label>
         <DateField
           value={date}
           max={today}
@@ -567,7 +567,7 @@ function GoalsForm({
 function MeasurementInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <label className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-500">{label}</label>
+      <label className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{label}</label>
       <input
         type="number"
         inputMode="decimal"
@@ -596,7 +596,7 @@ function BulkingPlanCard({ plan, logs, experience }: { plan: BulkingPlan; logs: 
     <div className="mb-4 rounded-xl border border-orange-400/20 bg-orange-400/5 p-3.5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">התקדמות בתקופת המסה</p>
-        <span className="text-[11px] text-zinc-600 dark:text-zinc-500">
+        <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
           התחלה {formatDateDisplay(plan.startDate)} · נותרו כ-{Math.round(remaining * 10) / 10} חודשים
         </span>
       </div>
@@ -611,7 +611,7 @@ function BulkingPlanCard({ plan, logs, experience }: { plan: BulkingPlan; logs: 
             <span className="shrink-0 font-bold text-zinc-900 dark:text-zinc-100">
               {p.gainedCm == null ? 'אין מספיק מדידות' : `${p.gainedCm > 0 ? '+' : ''}${formatCm(p.gainedCm)} ס״מ`}
               {p.gainedCm != null && (
-                <span className="mr-1 text-[11px] font-normal text-zinc-600 dark:text-zinc-500">מתוך כ-{formatCm(p.expectedCm)} צפוי עד כה</span>
+                <span className="mr-1 text-[11px] font-normal text-zinc-600 dark:text-zinc-400">מתוך כ-{formatCm(p.expectedCm)} צפוי עד כה</span>
               )}
             </span>
           </div>

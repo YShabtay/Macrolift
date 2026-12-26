@@ -27,7 +27,7 @@ function ModalShell({ title, icon: Icon, onClose, children }: { title: string; i
             </span>
             <h3 className="font-bold text-zinc-900 dark:text-zinc-100">{title}</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -68,7 +68,7 @@ export function QuickStepsModal({ dateLabel = 'היום', currentSteps, onSave, 
   return (
     <ModalShell title={`עדכון צעדים - ${dateLabel}`} icon={Footprints} onClose={onClose}>
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">הזן את מספר הצעדים מאפליקציית הבריאות בטלפון (Apple Health / Google Fit)</label>
+        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">הזן את מספר הצעדים מאפליקציית הבריאות בטלפון (Apple Health / Google Fit)</label>
         <input
           type="number"
           inputMode="numeric"
@@ -140,7 +140,7 @@ export function StepGoalModal({ goal, mode: initialMode, onSave, onClose }: Step
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">
+        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">
           {isWeekly ? 'ממוצע צעדים ליום (בשבוע)' : 'כמה צעדים ביום תרצו להגיע?'}
         </label>
         <input
@@ -156,7 +156,7 @@ export function StepGoalModal({ goal, mode: initialMode, onSave, onClose }: Step
         {parsed === null ? (
           <p className="mt-1.5 text-[11px] font-medium text-red-400">יעד תקין: בין 1,000 ל-{MAX_STEPS_PER_DAY.toLocaleString()} צעדים</p>
         ) : (
-          <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
             {isWeekly
               ? `זה ${(parsed * 7).toLocaleString()} צעדים בשבוע. יום עם יותר צעדים מקזז ימים עם פחות, והיעד של כל יום מתעדכן לפי מה שנשאר מהשבוע.`
               : 'אותו יעד בדיוק בכל יום, בלי קיזוז בין ימים.'}

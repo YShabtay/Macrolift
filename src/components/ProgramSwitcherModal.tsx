@@ -94,7 +94,7 @@ export default function ProgramSwitcherModal({
             </span>
             <h3 className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100">{recommendation ? 'המלצה לתוכנית אימון' : 'שינוי תוכנית אימון'}</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -145,7 +145,7 @@ export default function ProgramSwitcherModal({
 
                 {isSelected && option.days.length > 1 && (
                   <div className="mt-2.5 flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">ימי אימון בשבוע:</span>
+                    <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">ימי אימון בשבוע:</span>
                     {option.days.map((d) => (
                       <button
                         key={d}
@@ -168,7 +168,7 @@ export default function ProgramSwitcherModal({
           })}
         </div>
 
-        <p className="text-[11px] leading-relaxed text-zinc-500">
+        <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
           החלפה תבנה את האימונים מחדש (עם ההתאמות האישיות שלך), תפזר אותם בלוח השנה הקרוב ותחשב מחדש את יעד הקלוריות לתדירות החדשה. אימונים שכבר סימנת
           כהושלמו יישמרו.
         </p>

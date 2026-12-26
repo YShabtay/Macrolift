@@ -22,7 +22,7 @@ function Stat({ icon: Icon, label, value, hint }: { icon: typeof Dumbbell; label
         {label}
       </div>
       <p className="text-lg font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100">{value}</p>
-      {hint && <p className="text-[11px] text-zinc-500">{hint}</p>}
+      {hint && <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{hint}</p>}
     </div>
   );
 }
@@ -45,7 +45,7 @@ export default function WeeklySummaryCard({ appState }: { appState: AppState }) 
           <BarChart3 className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <span className="font-bold text-zinc-900 dark:text-zinc-100">סיכום שבועי</span>
         </span>
-        <span className="flex items-center gap-1 text-xs font-semibold text-zinc-500">
+        <span className="flex items-center gap-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
           הצג
           <ChevronDown className="h-4 w-4" />
         </span>
@@ -85,7 +85,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
           <BarChart3 className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">סיכום שבועי</h2>
           {onCollapse && (
-            <button type="button" onClick={onCollapse} aria-label="הסתר את הסיכום השבועי" aria-expanded className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <button type="button" onClick={onCollapse} aria-label="הסתר את הסיכום השבועי" aria-expanded className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">
               <ChevronUp className="h-4 w-4" />
             </button>
           )}
@@ -114,7 +114,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
           </button>
         </div>
       </div>
-      <p className="mb-3 text-[11px] text-zinc-500">
+      <p className="mb-3 text-[11px] text-zinc-500 dark:text-zinc-400">
         {formatDateDisplay(summary.weekStart)} - {formatDateDisplay(summary.weekEnd)}
       </p>
 
@@ -141,7 +141,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
       </div>
 
       {!hasAnything ? (
-        <p className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-center text-xs text-zinc-600 dark:text-zinc-500">
+        <p className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-center text-xs text-zinc-600 dark:text-zinc-400">
           עוד אין נתונים בשבוע הזה. אימון, ארוחה או צעדים שתתעד יופיעו כאן.
         </p>
       ) : (
@@ -181,7 +181,7 @@ function WeeklySummaryBody({ appState, onCollapse }: { appState: AppState; onCol
         {isHistoryOpen && (
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[22rem] text-right text-[11px]">
-              <thead className="text-zinc-500">
+              <thead className="text-zinc-500 dark:text-zinc-400">
                 <tr>
                   <th className="py-1 font-semibold">שבוע</th>
                   <th className="py-1 font-semibold">אימונים</th>

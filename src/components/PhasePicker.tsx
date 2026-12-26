@@ -73,9 +73,9 @@ export default function PhasePicker({ phases, selectedId, onSelect, stats, hasBa
               )}
             </p>
           ) : (
-            <p className="mt-0.5 text-zinc-500">אין עדיין שקילות בתקופה הזו.</p>
+            <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">אין עדיין שקילות בתקופה הזו.</p>
           )}
-          {hasBaselinePhoto && <p className="mt-0.5 text-zinc-500">בתמונות: כולל התמונה האחרונה מלפני התקופה, כנקודת פתיחה.</p>}
+          {hasBaselinePhoto && <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">בתמונות: כולל התמונה האחרונה מלפני התקופה, כנקודת פתיחה.</p>}
         </div>
       )}
     </div>
@@ -117,7 +117,7 @@ export function PhasesEditorModal({ phases, onSave, onClose }: { phases: GoalPha
       <div onClick={(e) => e.stopPropagation()} className="glass-card neon-border flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-b-none shadow-glow animate-slide-up sm:rounded-b-2xl">
         <div className="flex items-center justify-between gap-3 border-b border-zinc-200 p-4 dark:border-zinc-800">
           <h3 className="font-extrabold text-zinc-900 dark:text-zinc-100">עריכת תקופות</h3>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -149,7 +149,7 @@ export function PhasesEditorModal({ phases, onSave, onClose }: { phases: GoalPha
                         type="button"
                         onClick={() => setDraft((list) => list.filter((p) => p.id !== phase.id))}
                         aria-label="מחיקת התקופה"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -157,11 +157,11 @@ export function PhasesEditorModal({ phases, onSave, onClose }: { phases: GoalPha
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <div>
-                      <p className="mb-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">התחלה</p>
+                      <p className="mb-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">התחלה</p>
                       <DateField value={phase.startDate} max={today} onChange={(value) => update(phase.id, { startDate: value })} className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
                     </div>
                     <div>
-                      <p className="mb-1 flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">
+                      <p className="mb-1 flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                         <span>סיום</span>
                         {phase.endDate !== undefined && (
                           <button type="button" onClick={() => update(phase.id, { endDate: undefined })} className="font-semibold text-lime-700 underline-offset-2 hover:underline dark:text-lime-400">

@@ -15,7 +15,7 @@ export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKc
           <CalendarRange className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">תקציב קלוריות שבועי</h3>
         </div>
-        <span className="text-[11px] text-zinc-500">
+        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
           {formatDateDisplay(budget.weekStart)} - {formatDateDisplay(budget.weekEnd)}
         </span>
       </div>
@@ -23,7 +23,7 @@ export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKc
       <div className="mb-1.5 flex items-end justify-between gap-2">
         <p className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
           {budget.eaten.toLocaleString()}
-          <span className="font-medium text-zinc-500"> / {budget.weeklyTarget.toLocaleString()} קק״ל</span>
+          <span className="font-medium text-zinc-500 dark:text-zinc-400"> / {budget.weeklyTarget.toLocaleString()} קק״ל</span>
         </p>
         <p className={`text-xs font-bold tabular-nums ${isOver ? 'text-orange-700 dark:text-orange-400' : 'text-lime-700 dark:text-lime-400'}`}>
           {isOver ? `חריגה של ${Math.abs(budget.remaining).toLocaleString()}` : `נשארו ${budget.remaining.toLocaleString()}`}
@@ -60,7 +60,7 @@ export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKc
       {!dayClosed && budget.pace && shouldShowPace(budget.pace) && (
         <p className="mt-3 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
           <span className="font-bold">{isToday ? 'מומלץ להיום' : 'מומלץ ליום הזה'}: {budget.pace.kcal.toLocaleString()} קק״ל</span>
-          {budget.pace.kcal !== budget.pace.target && <span className="text-zinc-500"> (היעד היומי {budget.pace.target.toLocaleString()})</span>}
+          {budget.pace.kcal !== budget.pace.target && <span className="text-zinc-500 dark:text-zinc-400"> (היעד היומי {budget.pace.target.toLocaleString()})</span>}
           <br />
           <span className="text-zinc-600 dark:text-zinc-400">
             מה שנשאר מהתקציב אחרי הימים הקודמים, מחולק על {budget.pace.daysLeft} {budget.pace.daysLeft === 1 ? 'יום' : 'ימים'}.

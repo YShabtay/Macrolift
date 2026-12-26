@@ -44,7 +44,7 @@ export default function PullToRefresh({ onRefresh, children }: PullToRefreshProp
             <Loader2 className="h-5 w-5 animate-spin text-lime-600 dark:text-lime-400" />
           ) : (
             <ArrowDown
-              className={`h-5 w-5 ${isReady ? 'text-lime-600 dark:text-lime-400' : 'text-zinc-500'}`}
+              className={`h-5 w-5 ${isReady ? 'text-lime-600 dark:text-lime-400' : 'text-zinc-500 dark:text-zinc-400'}`}
               style={{ transform: `rotate(${progress * 180}deg)`, transition: isPulling ? 'none' : 'transform 0.2s ease-out' }}
             />
           )}

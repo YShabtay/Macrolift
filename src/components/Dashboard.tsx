@@ -1,3 +1,4 @@
+import { clearScreenToReturnTo, rememberScreen, screenToReturnTo } from '../utils/chunkRecovery';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { canUndoFinish } from '../utils/finishWorkout';
 import {
@@ -347,7 +348,10 @@ export default function Dashboard({
   onReset,
   onLogout,
 }: DashboardProps) {
-  const [tab, setTab] = useState<Tab>('dashboard');
+  // Normally the dashboard; after reloading for a new version, the screen that was being opened.
+  const [tab, setTab] = useState<Tab>(() => (screenToReturnTo() as Tab | null) ?? 'dashboard');
+  const [isUpdatedNoticeOpen, setIsUpdatedNoticeOpen] = useState(() => screenToReturnTo() !== null);
+  useEffect(() => clearScreenToReturnTo(), []);
   // Which workout sub-view the workout screen opens on. Plain navigation always lands on "today's workout"; only the
   const effectiveWeeklyBalance = useEffectiveWeeklyBalance(appState);
   const adjustmentForDate = useAdjustmentForDate(appState);
@@ -356,6 +360,7 @@ export default function Dashboard({
   // Opening a screen starts it from the top (the page scroll would otherwise carry over from the previous screen); tapping the
   // tab you are already on scrolls back to its top instead.
   const goToTab = (next: Tab) => {
+    rememberScreen(next);
     window.scrollTo({ top: 0, behavior: next === tab ? 'smooth' : 'instant' });
     setTab(next);
   };
@@ -450,6 +455,7 @@ export default function Dashboard({
               onOpenInstallGuide={() => setIsInstallGuideOpen(true)}
             />
           )}
+          {tab === 'workout' && workoutEntryView !== 'calendar' && <h1 className="sr-only">אימון</h1>}
           {tab === 'workout' && (
             <WorkoutPlanTab
               initialView={workoutEntryView}
@@ -473,6 +479,7 @@ export default function Dashboard({
               onApplyProgram={onApplyProgram}
             />
           )}
+          {tab === 'nutrition' && <h1 className="sr-only">תזונה</h1>}
           {tab === 'nutrition' && (
             <FoodTracker
               closedFoodDays={appState.closedFoodDays}
@@ -498,6 +505,7 @@ export default function Dashboard({
           {tab === 'nutrition' && (
             <RebalanceHost isOpen={isFoodRebalanceOpen} appState={appState} weeklyBalance={effectiveWeeklyBalance} onApply={onApplyRebalance} onSetDayClosed={onSetFoodDayClosed} onSetTodayOffset={onSetTodayOffset} onClose={() => setIsFoodRebalanceOpen(false)} />
           )}
+          {tab === 'progress' && <h1 className="sr-only">התקדמות</h1>}
           {tab === 'progress' && (
             <ProgressTab
               weightLogs={appState.weightLogs}
@@ -523,6 +531,7 @@ export default function Dashboard({
               <Academy />
             </Suspense>
           )}
+          {tab === 'profile' && <h1 className="sr-only">פרופיל</h1>}
           {tab === 'profile' && (
             <ProfileTab
               appState={appState}
@@ -547,6 +556,7 @@ export default function Dashboard({
       </main>
 
       {/* Bottom nav - mobile */}
+      {isUpdatedNoticeOpen && <Toast message="יש גרסה חדשה של MacroLift. טענו אותה והחזרנו אותך לאותו מסך." onDismiss={() => setIsUpdatedNoticeOpen(false)} />}
       <MobileTabBar items={NAV_ITEMS} current={tab} highlight={tab === 'academy' ? 'profile' : undefined} onSelect={selectTab} />
 
       {isInstallGuideOpen && <PwaInstallModal appState={appState} onClose={() => setIsInstallGuideOpen(false)} />}
@@ -628,6 +638,9 @@ function DashboardTab({
   const [isCompletingDetails, setIsCompletingDetails] = useState(false);
   const installBanner = useInstallBanner();
   const [isBackupReminderVisible, setIsBackupReminderVisible] = useState(() => shouldShowBackupReminder(appState));
+  // One message per visit: backup first, then installing, then the account invitation.
+  const [hadBackupReminder] = useState(isBackupReminderVisible);
+  const [hadInstallBanner] = useState(installBanner.isVisible);
   // A brand-new, still-empty profile in a browser tab: the moment to suggest installing first, so tracking starts inside the installed app.
   const isStorageFresh =
     appState.weightLogs.length === 0 &&
@@ -696,17 +709,19 @@ function DashboardTab({
 
       <div>
         <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">שלום, {profile.name} 👋</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">הנה סיכום היעדים והאימון שלך להיום</p>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">הנה סיכום היעדים והאימון שלך להיום</p>
       </div>
 
-      <CloudInvite
-        appState={appState}
-        onOpenAccount={() => {
-          onNavigate('profile');
-          // The card is there once the profile screen has drawn.
-          setTimeout(() => document.getElementById('cloud-account')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 400);
-        }}
-      />
+      {!hadBackupReminder && !hadInstallBanner && (
+        <CloudInvite
+          appState={appState}
+          onOpenAccount={() => {
+            onNavigate('profile');
+            // The card is there once the profile screen has drawn.
+            setTimeout(() => document.getElementById('cloud-account')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 400);
+          }}
+        />
+      )}
 
       {hasSampleDetails(profile) && (
         <div role="status" className="glass-card flex flex-col gap-3 border-orange-400/30 bg-orange-400/10 p-4 sm:flex-row sm:items-center">
@@ -745,7 +760,7 @@ function DashboardTab({
         />
       )}
 
-      {installBanner.isVisible && (
+      {installBanner.isVisible && !hadBackupReminder && (
         <PwaInstallBanner
           variant={hasLoggedMealOrWorkout(appState) ? 'has-data' : isStorageFresh ? 'first-install' : 'default'}
           onOpen={onOpenInstallGuide}
@@ -1133,7 +1148,7 @@ function WeeklyCalendarWidget({
           <CalendarIcon className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">לוח השבוע</h2>
         </div>
-        <button type="button" onClick={onNavigate} className="tap text-xs text-zinc-600 transition hover:text-lime-700 dark:text-zinc-500 dark:hover:text-lime-400">
+        <button type="button" onClick={onNavigate} className="tap text-xs text-zinc-600 transition hover:text-lime-700 dark:text-zinc-400 dark:hover:text-lime-400">
           לצפייה בלוח המלא ←
         </button>
       </div>
@@ -1150,14 +1165,14 @@ function WeeklyCalendarWidget({
                 : 'border-zinc-200 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/40 hover:border-lime-400/40'
             }`}
           >
-            <span className="text-[11px] text-zinc-600 dark:text-zinc-500">{weekdayLetters[i]}</span>
+            <span className="text-[11px] text-zinc-600 dark:text-zinc-400">{weekdayLetters[i]}</span>
             <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{day.dayOfMonth}</span>
             {day.isCompleted ? (
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-lime-400 text-zinc-950">
                 <Dumbbell className="h-2.5 w-2.5" />
               </span>
             ) : day.scheduled?.dayId === REST_DAY_ID ? (
-              <span className="flex h-4 w-4 items-center justify-center text-zinc-500">
+              <span className="flex h-4 w-4 items-center justify-center text-zinc-500 dark:text-zinc-400">
                 <Moon className="h-3 w-3" />
               </span>
             ) : day.scheduled ? (
@@ -1191,7 +1206,7 @@ function CollapsibleCard({ title, icon: Icon, children }: { title: string; icon:
           <Icon className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <span className="font-bold text-zinc-900 dark:text-zinc-100">{title}</span>
         </span>
-        <span className="flex items-center gap-1 text-xs font-semibold text-zinc-500">
+        <span className="flex items-center gap-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
           {isOpen ? 'הסתר' : 'הצג'}
           <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
         </span>
@@ -1278,14 +1293,14 @@ function StreaksCard({
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3 text-center">
           <p className="text-xl">🔥</p>
           <p className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{weighInsThisWeek}</p>
-          <p className="text-[11px] leading-snug text-zinc-600 dark:text-zinc-500">ימי שקילה השבוע</p>
+          <p className="text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">ימי שקילה השבוע</p>
         </div>
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3 text-center">
           <p className="text-xl">💪</p>
           <p className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
             {workoutsThisWeek}/{trainingDaysPerWeek}
           </p>
-          <p className="text-[11px] leading-snug text-zinc-600 dark:text-zinc-500">אימונים בשבוע האימונים</p>
+          <p className="text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">אימונים בשבוע האימונים</p>
         </div>
       </div>
 
@@ -1354,7 +1369,7 @@ function NutritionCard({
           <p className={`text-5xl font-extrabold tracking-tight ${isOver ? 'text-orange-700 dark:text-orange-400' : 'text-lime-700 dark:text-lime-400'}`}>
             {formatMacro(Math.abs(remainingCalories))}
           </p>
-          <p className="text-xs text-zinc-600 dark:text-zinc-500">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             {isOver ? 'קק״ל מעל היעד' : isClosed ? 'קק״ל נחסכו' : 'קק״ל שנותרו'} · נצרכו {formatMacro(eaten.calories)} מתוך {formatMacro(targetCalories)} קק״ל
           </p>
 
@@ -1371,13 +1386,13 @@ function NutritionCard({
           </p>
         )}
         {targets.reductionKcal > 0 && (
-          <p className="mt-1 text-[11px] text-zinc-500">יעד מותאם השבוע: -{targets.reductionKcal} קק״ל (איזון שבועי)</p>
+          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">יעד מותאם השבוע: -{targets.reductionKcal} קק״ל (איזון שבועי)</p>
         )}
         {targets.reductionKcal === 0 && getCalorieRange(nutritionPlan) && (
           <p className="mt-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">{describeRangeShort(getCalorieRange(nutritionPlan)!)}</p>
         )}
         {targets.reductionKcal === 0 && tomorrowReductionKcal > 0 && (
-          <p className="mt-1 text-[11px] text-zinc-500">מחר: יעד מותאם -{tomorrowReductionKcal} קק״ל (איזון שבועי) ⚖️</p>
+          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">מחר: יעד מותאם -{tomorrowReductionKcal} קק״ל (איזון שבועי) ⚖️</p>
         )}
         {rebalance.offered && (
           <button
@@ -1440,15 +1455,15 @@ function MacroStat({
     <div className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-2 min-[360px]:p-2.5">
       <div className="mb-1 flex min-w-0 items-center justify-center gap-1.5">
         <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-        <span className="truncate text-[11px] text-zinc-600 dark:text-zinc-500">{label}</span>
+        <span className="truncate text-[11px] text-zinc-600 dark:text-zinc-400">{label}</span>
       </div>
       <div className="mb-1.5">
         <p className="truncate whitespace-nowrap text-xs font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 min-[360px]:text-sm">
           {formatMacro(eatenG)}
-          <span className="mx-0.5 font-normal text-zinc-500 dark:text-zinc-500">/</span>
+          <span className="mx-0.5 font-normal text-zinc-500 dark:text-zinc-400">/</span>
           {formatMacro(targetG)}
         </p>
-        <span className="block text-[11px] font-normal leading-none text-zinc-600 dark:text-zinc-500">גר׳</span>
+        <span className="block text-[11px] font-normal leading-none text-zinc-600 dark:text-zinc-400">גר׳</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
         <div
@@ -1704,7 +1719,7 @@ function WorkoutCard({
         <Dumbbell className="h-5 w-5 text-lime-700 dark:text-lime-400" />
         <h2 className="font-bold text-zinc-900 dark:text-zinc-100">{workoutPlan.title}</h2>
       </div>
-      <p className="mb-4 text-xs text-zinc-600 dark:text-zinc-500">{workoutPlan.description}</p>
+      <p className="mb-4 text-xs text-zinc-600 dark:text-zinc-400">{workoutPlan.description}</p>
 
       {workoutPlan.adaptationNotes && workoutPlan.adaptationNotes.length > 0 && (
         <details className="mb-4 rounded-xl border border-lime-400/20 bg-lime-400/5 p-3">
@@ -1761,7 +1776,7 @@ function WorkoutCard({
       </button>
 
       <div className="mb-4">
-        <div className="mb-1.5 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-500">
+        <div className="mb-1.5 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
           <span>{selectedDay.focus}</span>
           <span>
             {doneSets}/{totalSets} סטים הושלמו
@@ -1795,17 +1810,17 @@ function WorkoutCard({
                   <p className={`font-semibold ${isComplete ? 'text-lime-700 dark:text-lime-300' : 'text-zinc-900 dark:text-zinc-100'}`}>
                     {exercise.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-500">
+                  <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
                     {exercise.repsRange} חזרות &middot; מנוחה {getDefaultRestSeconds(exercise)} שנ׳
                     {!getLastSessionLog(progress, exercise.name, date) && previousByExercise.get(exercise.id) && (
-                      <span className="text-zinc-400 dark:text-zinc-600">
+                      <span className="text-zinc-400 dark:text-zinc-400">
                         {' '}
                         &middot; קודם: {previousByExercise.get(exercise.id)?.completedSets}/{exercise.sets} סטים (
                         {formatDateDisplay(previousByExercise.get(exercise.id)?.date ?? date)})
                       </span>
                     )}
                   </p>
-                  {exercise.notes && <p className="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">{exercise.notes}</p>}
+                  {exercise.notes && <p className="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">{exercise.notes}</p>}
                   {exercise.replacedFrom && (
                     <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-orange-400/10 px-1.5 py-0.5 text-[11px] font-medium text-orange-700 dark:text-orange-400">
                       <Sparkles className="h-3 w-3" />
@@ -1898,7 +1913,7 @@ function ExerciseThumbnail({ exercise, onClick }: { exercise: Exercise; onClick:
           </div>
         </>
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-zinc-500 dark:text-zinc-600">
+        <div className="flex h-full w-full items-center justify-center text-zinc-500 dark:text-zinc-400">
           <Dumbbell className="h-6 w-6" />
         </div>
       )}
@@ -2319,7 +2334,7 @@ function ProfileTab({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {rows.map(({ icon: Icon, label, value }) => (
             <div key={label} className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3.5">
-              <div className="mb-1.5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-500">
+              <div className="mb-1.5 flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                 <Icon className="h-3.5 w-3.5" />
                 <span className="text-[11px]">{label}</span>
               </div>
@@ -2341,7 +2356,7 @@ function ProfileTab({
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">מדריכים</h2>
-          <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-500">טיפים והסברים מקצועיים לתזונה, אימון והתאוששות</p>
+          <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">טיפים והסברים מקצועיים לתזונה, אימון והתאוששות</p>
         </div>
         <ChevronLeft className="h-5 w-5 shrink-0 text-zinc-400" />
       </button>
@@ -2352,15 +2367,15 @@ function ProfileTab({
         <h2 className="mb-3 font-bold text-zinc-900 dark:text-zinc-100">חישוב קלורי</h2>
         <div className="mb-4 grid grid-cols-3 gap-3 text-center">
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3">
-            <p className="text-xs text-zinc-600 dark:text-zinc-500">BMR</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">BMR</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{nutritionPlan.bmr}</p>
           </div>
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3">
-            <p className="text-xs text-zinc-600 dark:text-zinc-500">TDEE</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">TDEE</p>
             <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{nutritionPlan.tdee}</p>
           </div>
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3">
-            <p className="text-xs text-zinc-600 dark:text-zinc-500">יעד</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">יעד</p>
             <p className="text-lg font-bold text-lime-700 dark:text-lime-400">{nutritionPlan.targetCalories}</p>
           </div>
         </div>
@@ -2405,7 +2420,7 @@ function ProfileTab({
 
           {metrics.experience.focusAreas && metrics.experience.focusAreas.length > 0 && (
             <div className="mb-3">
-              <p className="mb-1.5 text-xs text-zinc-600 dark:text-zinc-500">נקודות לחיזוק</p>
+              <p className="mb-1.5 text-xs text-zinc-600 dark:text-zinc-400">נקודות לחיזוק</p>
               <div className="flex flex-wrap gap-1.5">
                 {metrics.experience.focusAreas.map((area) => (
                   <span key={area} className="rounded-md bg-white/60 dark:bg-zinc-900/60 px-2 py-1 text-[11px] text-zinc-700 dark:text-zinc-300">
@@ -2418,7 +2433,7 @@ function ProfileTab({
 
           {metrics.experience.injuries && metrics.experience.injuries.length > 0 && (
             <div>
-              <p className="mb-1.5 flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-500">
+              <p className="mb-1.5 flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400">
                 <AlertTriangle className="h-3 w-3" />
                 מגבלות / פציעות
               </p>
@@ -2430,7 +2445,7 @@ function ProfileTab({
                 ))}
               </div>
               {metrics.experience.injuryNotes && (
-                <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">{metrics.experience.injuryNotes}</p>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{metrics.experience.injuryNotes}</p>
               )}
             </div>
           )}
@@ -2467,9 +2482,9 @@ function ProfileTab({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-extrabold text-zinc-900 dark:text-zinc-100">התקנת האפליקציה במסך הבית 📲</span>
-          <span className="block text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">מדריך קצר לאייפון ולאנדרואיד, עם הדגמה שלב אחר שלב</span>
+          <span className="block text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">מדריך קצר לאייפון ולאנדרואיד, עם הדגמה שלב אחר שלב</span>
         </span>
-        <ChevronLeft className="h-5 w-5 shrink-0 text-zinc-500" />
+        <ChevronLeft className="h-5 w-5 shrink-0 text-zinc-500 dark:text-zinc-400" />
       </button>
 
       <div className="glass-card p-5 sm:p-6">
@@ -2477,7 +2492,7 @@ function ProfileTab({
           <HelpCircle className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">מדריך ועזרה</h2>
         </div>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           סיור קצר בכלים המרכזיים, והדרכה להתקנה על אייפון ומחשב, העברת נתונים בין מכשירים ושאלות נפוצות.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -2511,7 +2526,7 @@ function ProfileTab({
               <Database className="h-4 w-4 text-lime-700 dark:text-lime-400" />
               <h2 className="font-bold text-zinc-900 dark:text-zinc-100">גיבוי ושחזור נתונים 💾</h2>
             </div>
-            <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+            <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
               הגיבוי הוא קובץ אחד שמכיל הכול: פרופיל, תזונה, אימונים, שקילות, תמונות התקדמות וצעדים. אפשר לשחזר אותו במכשיר או בדפדפן אחר.
               לניתוח באקסל אפשר גם לייצא היסטוריה לקובץ CSV.
             </p>
@@ -2565,7 +2580,7 @@ function ProfileTab({
         <button
           type="button"
           onClick={onRequestReset}
-          className="btn-secondary text-red-400 hover:border-red-500/40 hover:bg-red-500/5"
+          className="btn-secondary text-red-700 hover:border-red-500/40 hover:bg-red-500/5 dark:text-red-400"
         >
           <RotateCcw className="h-4 w-4" />
           איפוס נתונים והתחלה מחדש
@@ -2600,10 +2615,10 @@ function ProfileTab({
 function MeasurementStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-3 text-center">
-      <p className="text-xs text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
         {value}
-        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-500">ס״מ</span>
+        <span className="mr-1 text-xs font-normal text-zinc-600 dark:text-zinc-400">ס״מ</span>
       </p>
     </div>
   );

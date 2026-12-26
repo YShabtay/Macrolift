@@ -166,7 +166,7 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
     return (
       <div>
         {controls}
-        <div className="flex h-64 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/30 dark:bg-zinc-900/30 text-sm text-zinc-600 dark:text-zinc-500">
+        <div className="flex h-64 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/30 dark:bg-zinc-900/30 text-sm text-zinc-600 dark:text-zinc-400">
           {logs.length > 0 ? 'אין שקילות בטווח הזמן שנבחר' : 'אין עדיין מספיק נתונים להצגת גרף'}
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
             {ticks.map((t) => (
               <span
                 key={t}
-                className="pointer-events-none absolute left-1 -translate-y-full pb-0.5 text-[11px] tabular-nums text-zinc-500 dark:text-zinc-500"
+                className="pointer-events-none absolute left-1 -translate-y-full pb-0.5 text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400"
                 style={{ top: `${tickYPct(t)}%` }}
               >
                 {t}
@@ -323,13 +323,13 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
                 style={{ left: `${clampedTooltipLeft}%`, top: `${active.yPct}%` }}
               >
                 <p className="font-bold text-zinc-900 dark:text-zinc-100">{active.weightKg} ק״ג</p>
-                <p className="text-zinc-600 dark:text-zinc-500">{formatDateDisplay(active.date)}</p>
+                <p className="text-zinc-600 dark:text-zinc-400">{formatDateDisplay(active.date)}</p>
                 {isWeeklyLine && activeWeek && <p className="whitespace-nowrap font-semibold text-lime-700 dark:text-lime-400">ממוצע השבוע: {activeWeek.weightKg}</p>}
               </div>
             )}
           </div>
 
-          <div className="relative mt-1.5 h-3 text-[11px] text-zinc-500 dark:text-zinc-600">
+          <div className="relative mt-1.5 h-3 text-[11px] text-zinc-500 dark:text-zinc-400">
             {points.map((p, i) =>
               labelIndices.has(i) ? (
                 <span
@@ -343,7 +343,7 @@ export default function WeightTrendChart({ logs, title }: WeightTrendChartProps)
             )}
           </div>
           {isWeeklyLine && (
-            <p dir="rtl" className="mt-2 text-center text-[11px] text-zinc-600 dark:text-zinc-500">
+            <p dir="rtl" className="mt-2 text-center text-[11px] text-zinc-600 dark:text-zinc-400">
               הקו: ממוצע שבועי · הנקודות: שקילות יומיות
             </p>
           )}

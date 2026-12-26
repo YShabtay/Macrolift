@@ -45,7 +45,7 @@ export default function BulkingPlanEditor({ draft, onChange, experienceYears }: 
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">משך תקופת המסה (חודשים)</label>
+        <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">משך תקופת המסה (חודשים)</label>
         <div className="flex flex-wrap gap-1.5">
           {BULKING_DURATION_OPTIONS.map((m) => (
             <button
@@ -76,7 +76,7 @@ export default function BulkingPlanEditor({ draft, onChange, experienceYears }: 
       </div>
 
       <div>
-        <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-500">
+        <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
           <Ruler className="h-3.5 w-3.5" />
           יעד עלייה בהיקפים (ס״מ)
         </label>
@@ -122,7 +122,7 @@ export default function BulkingPlanEditor({ draft, onChange, experienceYears }: 
 
       {rows.length > 0 && result.status === 'ok' && (
         <div className="flex flex-col gap-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 p-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
             <TrendingUp className="h-3.5 w-3.5" />
             תחזית גדילה ריאלית ל-{result.plan.durationMonths} חודשי מסה
           </p>
@@ -139,7 +139,7 @@ export default function BulkingPlanEditor({ draft, onChange, experienceYears }: 
               </span>
             </div>
           ))}
-          <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-500">
+          <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             התחזית מבוססת על קצב גדילה טבעי בעלייה נקייה (זרוע ~0.25-0.35, חזה/גב ~0.5-0.6, ירך ~0.5-0.7 ס״מ בחודש)
             ומותאמת לוותק האימונים שלך.
           </p>
@@ -152,7 +152,7 @@ export default function BulkingPlanEditor({ draft, onChange, experienceYears }: 
 function GainInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-500">{label}</span>
+      <span className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-400">{label}</span>
       <input
         type="number"
         inputMode="decimal"

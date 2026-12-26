@@ -53,7 +53,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
         </span>
         <div>
           <h1 className="mb-1 font-bold">משהו השתבש</h1>
-          <p className="max-w-sm text-sm leading-relaxed text-zinc-600 dark:text-zinc-500">
+          <p className="max-w-sm text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             קרתה תקלה בלתי צפויה. אפשר לרענן את האפליקציה (הנתונים נשמרים). אם התקלה חוזרת, איפוס הנתונים המקומיים יחזיר את האפליקציה לעבוד, אבל ימחק את המידע במכשיר.
           </p>
         </div>

@@ -80,7 +80,7 @@ export default function TransparencyModal({ metrics, nutritionPlan, variant = 'b
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-500 underline decoration-dotted underline-offset-2 transition hover:text-lime-700 dark:hover:text-lime-400"
+          className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400 underline decoration-dotted underline-offset-2 transition hover:text-lime-700 dark:hover:text-lime-400"
         >
           <GraduationCap className="h-3.5 w-3.5" />
           איך חישבנו את זה?
@@ -106,7 +106,7 @@ export default function TransparencyModal({ metrics, nutritionPlan, variant = 'b
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="סגירה"
-                  className="text-zinc-600 dark:text-zinc-500 transition hover:text-zinc-900 dark:hover:text-zinc-100"
+                  className="text-zinc-600 dark:text-zinc-400 transition hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   <X className="h-4 w-4" />
                 </button>

@@ -74,7 +74,7 @@ export default function WeeklyTrendNoteCard({ weightLogs, foodLog, metrics, prof
         <h3 className="font-bold text-zinc-900 dark:text-zinc-100">{describeTrendNote(note)}</h3>
       </div>
       <p className="text-sm font-semibold tabular-nums text-zinc-800 dark:text-zinc-200" dir="ltr">
-        {note.weeks.map((w) => w.averageKg).join(' → ')} <span className="text-xs font-normal text-zinc-500">ק״ג</span>
+        {note.weeks.map((w) => w.averageKg).join(' → ')} <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">ק״ג</span>
       </p>
       <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
         {note.eatMore ? 'כדאי להוסיף' : 'כדאי להוריד'} כ-{kcal} קק״ל ליום: היעד יהיה {preview.targetCalories.toLocaleString('he-IL')} קק״ל. אחרי השינוי הבדיקה מתחילה מחדש, ושווה לחכות כמה שבועות לפני שמשנים שוב.

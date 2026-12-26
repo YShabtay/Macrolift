@@ -12,7 +12,6 @@ import { saveBarcodePackSize } from '../services/barcodeLookup';
 import type { ServingUnit } from '../types/fitness';
 import { MEAL_LABELS } from '../utils/nutritionLog';
 
-const AUTO_AI_DELAY_MS = 900;
 const QUICK_GRAMS = [100, 150, 200];
 const QUICK_UNIT_COUNTS = [1, 2, 3];
 
@@ -30,7 +29,6 @@ export function FoodSearch({ onPick, clearSignal = 0 }: FoodSearchProps) {
   const [customFoods, setCustomFoods] = useState<FoodPer100g[]>([]);
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const attemptedRef = useRef<Set<string>>(new Set());
   const latestQueryRef = useRef('');
 
   useEffect(() => {
@@ -58,7 +56,6 @@ export function FoodSearch({ onPick, clearSignal = 0 }: FoodSearchProps) {
 
   async function runAiLookup(rawQuery: string) {
     const requested = normalizeFoodQuery(rawQuery);
-    attemptedRef.current.add(requested);
     setIsLookingUp(true);
     setAiError(null);
     try {
@@ -79,23 +76,14 @@ export function FoodSearch({ onPick, clearSignal = 0 }: FoodSearchProps) {
     latestQueryRef.current = normalizeFoodQuery(value);
   }
 
-  // Automatic fallback: once typing pauses on a query nothing local matches, ask AI (once per distinct query).
-  useEffect(() => {
-    if (!showNoResults || !hasGeminiApiKey || isLookingUp || attemptedRef.current.has(normalizedQuery)) return;
-    const timer = setTimeout(() => void runAiLookup(query), AUTO_AI_DELAY_MS);
-    return () => clearTimeout(timer);
-    // runAiLookup only closes over stable refs/setters; re-running on its identity would reset the debounce every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showNoResults, normalizedQuery, isLookingUp, query]);
-
   return (
     <div>
-      <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-500">
+      <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
         <Search className="h-3.5 w-3.5" />
         חיפוש מזון
       </p>
       <div className="relative">
-        <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+        <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
         <input
           ref={inputRef}
           type="text"
@@ -125,7 +113,7 @@ export function FoodSearch({ onPick, clearSignal = 0 }: FoodSearchProps) {
                     {food.name}
                     {food.fromAI && <Sparkles className="h-3 w-3 shrink-0 text-lime-700 dark:text-lime-400" aria-label="נשמר מחיפוש AI" />}
                   </span>
-                  <span className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     ח׳ {food.protein} · פ׳ {food.carbs} · ש׳ {food.fat}
                   </span>
                 </span>
@@ -146,7 +134,7 @@ export function FoodSearch({ onPick, clearSignal = 0 }: FoodSearchProps) {
       {aiError && <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{aiError}</p>}
 
       {showNoResults && !isLookingUp && !hasGeminiApiKey && (
-        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-500">
+        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
           לא נמצא במאגר. כדי לחפש כל מאכל באמצעות AI יש להגדיר מפתח Gemini, או להזין ידנית למטה.
         </p>
       )}
@@ -250,17 +238,17 @@ export function ServingPanel({ food, meal, date, onBack, onAdd, onDone, prefillA
           {food.name}
           {food.fromAI && <Sparkles className="h-4 w-4 text-lime-700 dark:text-lime-400" />}
         </h4>
-        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-500">
+        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
           ל-100 גרם: {food.calories} קק״ל · חלבון {food.protein} · פחמימה {food.carbs} · שומן {food.fat}
         </p>
         {food.fromAI && (
-          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-500">ערכים ממוצעים שהוערכו על ידי AI - נשמר במכשיר לחיפושים הבאים.</p>
+          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">ערכים ממוצעים שהוערכו על ידי AI - נשמר במכשיר לחיפושים הבאים.</p>
         )}
       </div>
 
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <label className="text-xs font-semibold text-zinc-600 dark:text-zinc-500">{selectedUnit ? `כמות (${selectedUnit.name})` : 'כמות בגרמים'}</label>
+          <label className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{selectedUnit ? `כמות (${selectedUnit.name})` : 'כמות בגרמים'}</label>
           {units && units.length > 0 && (
             <div role="group" aria-label="יחידת מידה" className="flex flex-wrap gap-1">
               {[{ name: '', label: 'גרם' }, ...units.map((u) => ({ name: u.name, label: u.name }))].map((opt) => (
@@ -377,10 +365,10 @@ export function ServingPanel({ food, meal, date, onBack, onAdd, onDone, prefillA
 function MacroCell({ label, value, unit, accent }: { label: string; value: number; unit?: string; accent?: boolean }) {
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-2.5">
-      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className={`text-base font-extrabold tabular-nums ${accent ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-900 dark:text-zinc-100'}`}>
         {value}
-        {unit && <span className="mr-0.5 text-[11px] font-medium text-zinc-500">{unit}</span>}
+        {unit && <span className="mr-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{unit}</span>}
       </p>
     </div>
   );

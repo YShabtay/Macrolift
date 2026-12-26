@@ -43,7 +43,7 @@ export default function PhotoSourceSheet({ title = 'הוספת תמונת ארו
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-500 dark:hover:bg-zinc-900"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
           >
             <X className="h-4 w-4" />
           </button>

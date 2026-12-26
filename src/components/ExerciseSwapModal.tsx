@@ -62,14 +62,14 @@ export default function ExerciseSwapModal({ exercise, onClose, onSwap }: Exercis
             </span>
             <div className="min-w-0">
               <h3 className="font-bold text-zinc-900 dark:text-zinc-100">החלפת תרגיל</h3>
-              <p className="truncate text-xs text-zinc-600 dark:text-zinc-500">{exercise.name}</p>
+              <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{exercise.name}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="shrink-0 text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="shrink-0 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -82,7 +82,7 @@ export default function ExerciseSwapModal({ exercise, onClose, onSwap }: Exercis
           </div>
 
           {alternatives.length === 0 ? (
-            <p className="py-6 text-center text-sm text-zinc-600 dark:text-zinc-500">
+            <p className="py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
               אין עדיין חלופות זמינות לתרגיל הזה.
             </p>
           ) : (
@@ -105,7 +105,7 @@ function AlternativeCard({ alternative, onSelect }: { alternative: ExerciseAlter
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold text-zinc-900 dark:text-zinc-100">{alternative.name}</p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-500">{alternative.nameEn}</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">{alternative.nameEn}</p>
         </div>
         <span className="shrink-0 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
           {EQUIPMENT_LABELS[alternative.equipment]}

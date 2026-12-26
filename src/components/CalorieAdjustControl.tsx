@@ -51,7 +51,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
       <button
         type="button"
         onClick={openModal}
-        className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-500 underline decoration-dotted underline-offset-2 transition hover:text-lime-700 dark:hover:text-lime-400"
+        className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400 underline decoration-dotted underline-offset-2 transition hover:text-lime-700 dark:hover:text-lime-400"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
         {current !== 0 ? `התאמה אישית ליעד: ${signed(current)} קק״ל` : 'התאמה ידנית של יעד הקלוריות'}
@@ -71,7 +71,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
                 <h3 id="calorie-adjust-title" className="font-bold text-zinc-900 dark:text-zinc-100">
                   התאמה ידנית של יעד הקלוריות
                 </h3>
-                <button type="button" onClick={() => setOpen(false)} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+                <button type="button" onClick={() => setOpen(false)} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -86,7 +86,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
                 </button>
                 <div className="min-w-[8rem] text-center">
                   <p className="text-3xl font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100">{preview.targetCalories.toLocaleString('he-IL')}</p>
-                  <p className="text-[11px] text-zinc-500">קק״ל ביום</p>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">קק״ל ביום</p>
                 </div>
                 <button type="button" onClick={() => nudge(STEP_KCAL)} disabled={candidate >= MAX_TARGET_ADJUSTMENT_KCAL} aria-label="תוספת של 50 קק״ל" className="btn-secondary h-11 w-11 justify-center p-0 disabled:opacity-30">
                   <Plus className="h-4 w-4" />
@@ -112,7 +112,7 @@ export default function CalorieAdjustControl({ metrics, onApply }: CalorieAdjust
                 <p className="text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">היעד לא ירד מתחת לחילוף החומרים הבסיסי, ולכן ההתאמה בפועל קטנה יותר.</p>
               )}
 
-              <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+              <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                 אחרי השינוי הבדיקה מתחילה מחדש: האפליקציה תשווה את הממוצע השבועי של המשקל אחרי 2-3 שבועות ותגיד אם ההתאמה הזיזה אותו. כדי שהבדיקה תהיה
                 אמינה צריך באמת לאכול את היעד החדש, ולשקול כמה פעמים בשבוע.
               </p>

@@ -218,7 +218,7 @@ export default function BarcodeScanner({ onFound, onClose }: BarcodeScannerProps
               <DecimalInput value={form.carbs} onValueChange={(v) => setForm((f) => ({ ...f, carbs: v }))} placeholder="פחמימה" aria-label="פחמימה ל-100 גרם" className={fieldClass} />
               <DecimalInput value={form.fat} onValueChange={(v) => setForm((f) => ({ ...f, fat: v }))} placeholder="שומן" aria-label="שומן ל-100 גרם" className={fieldClass} />
             </div>
-            <p className="text-center text-[11px] text-zinc-500">הערכים ל-100 גרם: קלוריות, חלבון, פחמימה, שומן</p>
+            <p className="text-center text-[11px] text-zinc-500 dark:text-zinc-400">הערכים ל-100 גרם: קלוריות, חלבון, פחמימה, שומן</p>
             {formError && <p className="text-center text-xs font-semibold text-amber-400">{formError}</p>}
             <div className="flex gap-2">
               <button type="button" onClick={() => void handleSaveMissing()} className="btn-primary flex-1 py-2.5 text-sm">

@@ -152,7 +152,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -160,7 +160,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
 
         <div className="flex flex-col gap-4 p-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">שם המנה</label>
+            <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">שם המנה</label>
             <input
               type="text"
               value={name}
@@ -171,7 +171,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
 
           {units && (
             <div role="group" aria-label="יחידת מידה" className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-500">הזנה לפי:</span>
+              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">הזנה לפי:</span>
               {[{ name: '' }, ...units].map((u) => (
                 <button
                   key={u.name || 'grams'}
@@ -192,7 +192,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
 
           {selectedUnit ? (
             <div>
-              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">כמות ({selectedUnit.name})</label>
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">כמות ({selectedUnit.name})</label>
               <DecimalInput
                 value={unitQtyText}
                 onValueChange={handleUnitQtyChange}
@@ -206,7 +206,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
             </div>
           ) : (
             <div>
-              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">משקל (גר׳)</label>
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">משקל (גר׳)</label>
               <DecimalInput
                 value={weightGrams}
                 onValueChange={changeWeight}
@@ -272,7 +272,7 @@ function NumberField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">{label}</label>
+      <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">{label}</label>
       <DecimalInput
         value={value}
         onValueChange={onChange}

@@ -90,11 +90,11 @@ export default function Academy() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">מדריכים</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">טיפים והסברים שיעזרו לך להבין את המספרים שמאחורי התוכנית</p>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">טיפים והסברים שיעזרו לך להבין את המספרים שמאחורי התוכנית</p>
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute inset-y-0 right-3 flex h-full w-4 items-center text-zinc-600 dark:text-zinc-500" />
+        <Search className="pointer-events-none absolute inset-y-0 right-3 flex h-full w-4 items-center text-zinc-600 dark:text-zinc-400" />
         <input
           type="text"
           value={query}
@@ -123,7 +123,7 @@ export default function Academy() {
 
       {filteredArticles.length === 0 ? (
         <div className="glass-card p-8 text-center">
-          <p className="text-sm text-zinc-600 dark:text-zinc-500">לא נמצאו מדריכים התואמים לחיפוש</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">לא נמצאו מדריכים התואמים לחיפוש</p>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -148,10 +148,10 @@ export default function Academy() {
                       <span className={`rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${EVIDENCE_STYLES[article.evidence]}`}>{EVIDENCE_LABELS[article.evidence]}</span>
                     </div>
                     <p className="font-bold text-zinc-900 dark:text-zinc-100">{article.title}</p>
-                    <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-500">{article.summary}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-400">{article.summary}</p>
                   </div>
                   <ChevronDown
-                    className={`mt-2 h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    className={`mt-2 h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
@@ -185,7 +185,7 @@ function ArticleSources({ article }: { article: GuideArticle }) {
     <div className="mt-1 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
       <p className="mb-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200">מקורות · {EVIDENCE_LABELS[article.evidence]}</p>
       {article.sources.length === 0 ? (
-        <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
           אין כאן מחקר בודד שעומד מאחורי הטענה: זה ידע פיזיולוגי ופרקטי מקובל.
         </p>
       ) : (
@@ -212,7 +212,7 @@ function SourcesCard() {
   return (
     <div className="glass-card p-4 sm:p-5">
       <h2 className="mb-2 text-sm font-bold text-zinc-900 dark:text-zinc-100">איך לקרוא את המדריכים</h2>
-      <p className="mb-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="mb-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
         כל מדריך מציין את רמת הראיות שמאחוריו ואת המקורות. בתחום הזה יש גם ויכוחים ואי-ודאות, ובמקום שהמחקר חלש או סותר כתבנו זאת. המדריכים הם מידע
         כללי ולא ייעוץ רפואי או תזונתי אישי. לחיפוש מחקרים נוספים:
       </p>

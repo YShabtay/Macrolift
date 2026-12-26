@@ -87,7 +87,7 @@ function WeekAverage({ summaries, today, compact = false }: { summaries: WeeklyW
     >
       {shown && (
         <>
-          <p className="text-xs text-zinc-600 dark:text-zinc-500">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             {isThisWeek ? 'ממוצע שבועי (השבוע הנוכחי)' : `ממוצע שבועי אחרון (${formatDateDisplay(shown.weekStart)} - ${formatDateDisplay(shown.weekEnd)})`}
           </p>
           <div className="flex items-center justify-between gap-2">
@@ -96,7 +96,7 @@ function WeekAverage({ summaries, today, compact = false }: { summaries: WeeklyW
           </div>
         </>
       )}
-      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{note}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{note}</p>
     </div>
   );
 }
@@ -139,17 +139,17 @@ function CompactCard({
       {todayLog ? (
         <div className="flex flex-1 flex-col justify-center gap-3">
           <div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-500">משקל היום</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">משקל היום</p>
             <p className="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">
               {todayLog.weightKg}
-              <span className="mr-1 text-sm font-normal text-zinc-600 dark:text-zinc-500">ק״ג</span>
+              <span className="mr-1 text-sm font-normal text-zinc-600 dark:text-zinc-400">ק״ג</span>
             </p>
           </div>
           <WeekAverage summaries={summaries} today={today} compact />
         </div>
       ) : (
         <div className="flex flex-1 flex-col justify-center gap-3">
-          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
             שקילת בוקר (בצום ולאחר התרוקנות נוזלים) נותנת את התמונה המדויקת ביותר
           </p>
           <div className="flex gap-2">
@@ -168,7 +168,7 @@ function CompactCard({
                 placeholder="משקל היום"
                 className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-lg text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
               />
-              <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-zinc-600 dark:text-zinc-500">
+              <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-zinc-600 dark:text-zinc-400">
                 ק״ג
               </span>
             </div>
@@ -190,7 +190,7 @@ function CompactCard({
 function TrendBadge({ delta }: { delta: number | null }) {
   if (delta === null) return null;
   if (delta === 0) {
-    return <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-500">ללא שינוי</span>;
+    return <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">ללא שינוי</span>;
   }
   const isDown = delta < 0;
   const Icon = isDown ? TrendingDown : TrendingUp;
@@ -289,13 +289,13 @@ function FullTracker({
           <Scale className="h-5 w-5 text-lime-700 dark:text-lime-400" />
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">שקילת בוקר</h2>
         </div>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           שקילת בוקר (בצום ולאחר התרוקנות נוזלים) נותנת את התמונה המדויקת ביותר. אפשר גם להזין רטרואקטיבית ימים שפוספסו.
         </p>
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
-            <Calendar className="pointer-events-none absolute inset-y-0 right-3 flex h-full items-center text-zinc-600 dark:text-zinc-500" />
+            <Calendar className="pointer-events-none absolute inset-y-0 right-3 flex h-full items-center text-zinc-600 dark:text-zinc-400" />
             <DateField
               value={formDate}
               max={today}
@@ -318,7 +318,7 @@ function FullTracker({
               placeholder="משקל"
               className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
             />
-            <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-zinc-600 dark:text-zinc-500">
+            <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-zinc-600 dark:text-zinc-400">
               ק״ג
             </span>
           </div>
@@ -354,7 +354,7 @@ function FullTracker({
                 >
                   <div className="flex items-center gap-3">
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-500 transition-transform ${
+                      className={`h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-400 transition-transform ${
                         expandedWeek === week.weekStart ? 'rotate-180' : ''
                       }`}
                     />
@@ -362,7 +362,7 @@ function FullTracker({
                       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                         {formatDateDisplay(week.weekStart)} - {formatDateDisplay(week.weekEnd)}
                       </p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                         {hasWeeklyAverage(week) ? `ממוצע של ${week.daysLogged} שקילות` : 'שקילה אחת - עוד לא ממוצע'}
                       </p>
                     </div>
@@ -387,7 +387,7 @@ function FullTracker({
                             type="button"
                             onClick={() => setEditingEntry(entry)}
                             aria-label="עריכה"
-                            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-lime-700 dark:hover:text-lime-400"
+                            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-lime-700 dark:hover:text-lime-400"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -395,7 +395,7 @@ function FullTracker({
                             type="button"
                             onClick={() => onDelete(entry.id)}
                             aria-label="מחיקה"
-                            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -412,7 +412,7 @@ function FullTracker({
 
       {logs.length === 0 && (
         <div className="glass-card p-8 text-center">
-          <p className="text-sm text-zinc-600 dark:text-zinc-500">עדיין אין שקילות. הזן/י את השקילה הראשונה למעלה כדי להתחיל לעקוב.</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">עדיין אין שקילות. הזן/י את השקילה הראשונה למעלה כדי להתחיל לעקוב.</p>
         </div>
       )}
 

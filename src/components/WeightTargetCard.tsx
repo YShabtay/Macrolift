@@ -140,7 +140,7 @@ export default function WeightTargetCard({ weightLogs, metrics, onSetTarget, onS
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">משקל יעד: {kg(progress.targetKg)} ק״ג</h3>
         </div>
         {!isEditing && (
-          <button type="button" onClick={startEditing} aria-label="עריכת משקל היעד" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={startEditing} aria-label="עריכת משקל היעד" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <Pencil className="h-4 w-4" />
           </button>
         )}
@@ -149,14 +149,14 @@ export default function WeightTargetCard({ weightLogs, metrics, onSetTarget, onS
       <div className="mt-3 flex items-end justify-between gap-2">
         <p className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
           {kg(progress.currentKg)}
-          <span className="font-medium text-zinc-500"> / {kg(progress.targetKg)} ק״ג</span>
+          <span className="font-medium text-zinc-500 dark:text-zinc-400"> / {kg(progress.targetKg)} ק״ג</span>
         </p>
         <p className="text-xs font-bold tabular-nums text-lime-700 dark:text-lime-400">נשארו {kg(progress.remainingKg)} ק״ג</p>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" role="progressbar" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" role="progressbar" aria-label="התקדמות אל משקל היעד" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-lime-400 transition-all duration-500" style={{ width: `${progress.percent}%` }} />
       </div>
-      <p className="mt-1 text-[11px] text-zinc-500">
+      <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
         {progress.currentBasis === 'week-average' ? 'ממוצע 7 הימים האחרונים' : progress.currentBasis === 'latest' ? 'השקילה האחרונה (אין שקילות מהשבוע האחרון)' : 'משקל הפרופיל (עדיין אין שקילות)'}
       </p>
 
@@ -167,7 +167,7 @@ export default function WeightTargetCard({ weightLogs, metrics, onSetTarget, onS
       )}
       {progress.eta && <p className="mt-3 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">{describeEta(progress.eta)}</p>}
       {metrics.goal === 'gain_muscle' && progress.direction === 'gain' && (
-        <p className="mt-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="mt-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
           היעד הוא מספר על המשקל. בעלייה במסה חלק מהמשקל הוא שומן, ולכן כדאי לעקוב גם אחרי ההיקפים.
         </p>
       )}

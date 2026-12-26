@@ -191,7 +191,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
             <div className="absolute flex flex-col items-center">
               {/* One number: everything counted toward the target (walked today + any credit carried in). */}
               <span className="text-2xl font-extrabold tracking-tight text-lime-700 dark:text-lime-400">{displaySteps.toLocaleString()}</span>
-              <span className="text-[11px] text-zinc-600 dark:text-zinc-500">{displayGoal > 0 ? `מתוך ${displayGoal.toLocaleString()}` : 'השבוע כבר הושלם'}</span>
+              <span className="text-[11px] text-zinc-600 dark:text-zinc-400">{displayGoal > 0 ? `מתוך ${displayGoal.toLocaleString()}` : 'השבוע כבר הושלם'}</span>
             </div>
           </div>
           {hasCredit && (
@@ -250,7 +250,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
 
           <StepsSummary weekly={isWeekly ? weekly : null} surplus={isWeekly && walksMore && isToday ? surplus : null} surplusChoice={surplusChoice} onSetSurplusChoice={onSetSurplusChoice} mode={stepMode} weightKg={weightKg} baseGoal={baseGoalSteps} stepsOnDay={selectedSteps} isToday={isToday} bankKcal={bankKcal} bankDebtKcal={bankDebtKcal} appliedKcal={appliedKcal} onClearRebalanceSteps={onClearRebalanceSteps} />
 
-          <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-500">
+          <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
             <Flame className="h-3.5 w-3.5 text-orange-700 dark:text-orange-400" />
             נשרפו כ-{caloriesBurned} קק״ל מהליכה {isToday ? 'היום' : dateLabel}
           </div>
@@ -262,9 +262,9 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
       </div>
 
       <div className="mt-5 border-t border-zinc-200 dark:border-zinc-800 pt-4">
-        <p className="mb-2 text-xs text-zinc-600 dark:text-zinc-500">7 הימים האחרונים - לחצו על יום כדי לראות או לתקן את הצעדים שלו</p>
+        <p className="mb-2 text-xs text-zinc-600 dark:text-zinc-400">7 הימים האחרונים - לחצו על יום כדי לראות או לתקן את הצעדים שלו</p>
         {inCalorieMode && (
-          <p className="mb-2 text-[11px] leading-relaxed text-zinc-500">
+          <p className="mb-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             כל יום נמדד מול {baseGoalSteps.toLocaleString('he-IL')}. המספר מעל העמודה הוא הקלוריות שהצעדים של אותו יום הוסיפו (+) או הורידו (−) מהבנק (קק״ל): יום קצר מקזז קודם מהימים העודפים.
           </p>
         )}
@@ -274,7 +274,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
               key={d.date}
               type="button"
               onClick={() => setSelectedDate(d.date)}
-              aria-label={`צעדים ב${describeDate(d.date, today)}: ${d.steps.toLocaleString()}`}
+              aria-label={`צעדים ב${describeDate(d.date, today)}: ${d.steps > 0 ? d.steps.toLocaleString() : 'אין נתונים'}`}
               aria-pressed={d.date === selectedDate}
               className={`flex flex-1 flex-col items-center gap-1 rounded-lg p-1 transition ${
                 d.date === selectedDate ? 'bg-lime-400/10 ring-1 ring-lime-400/50' : 'hover:bg-zinc-100 dark:hover:bg-zinc-900'
@@ -288,7 +288,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
               ) : inCalorieMode && d.date === today && stepBonusKcal(d.steps, baseGoalSteps, weightKg) > 0 ? (
                 <span className="text-[11px] font-extrabold tabular-nums text-lime-700 dark:text-lime-400">+{stepBonusKcal(d.steps, baseGoalSteps, weightKg)}</span>
               ) : (
-                <span className="text-[11px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-500">
+                <span className="text-[11px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
                   {d.steps > 0 ? (d.steps >= 1000 ? `${(d.steps / 1000).toFixed(1)}k` : d.steps) : '-'}
                 </span>
               )}
@@ -298,7 +298,7 @@ export default function StepsTracker({ stepLogs, baseGoalSteps, goalMode, weekly
                   style={{ height: d.steps > 0 ? `${Math.min(Math.max((d.steps / historyMax) * 100, 6), 100)}%` : '0%' }}
                 />
               </div>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-600">{WEEKDAY_LETTERS[d.weekday]}</span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{WEEKDAY_LETTERS[d.weekday]}</span>
             </button>
           ))}
         </div>
@@ -377,7 +377,7 @@ function StepsSummary({
       {weekly && weekly.averageBefore !== null && (
         <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
           ממוצע עד {isToday ? 'אתמול' : 'אז'}: <span className="tabular-nums">{fmt(weekly.averageBefore)}</span> ליום
-          <span className="font-normal text-zinc-500"> · יעד {fmt(baseGoal)}</span>
+          <span className="font-normal text-zinc-500 dark:text-zinc-400"> · יעד {fmt(baseGoal)}</span>
         </p>
       )}
       {mode === 'balance_steps' && weekly && (
@@ -413,7 +413,7 @@ function StepsSummary({
             </p>
           )}
           {surplus && onSetSurplusChoice && <StepSurplusPrompt surplus={surplus} choice={surplusChoice} onChoose={onSetSurplusChoice} />}
-          <p className="mt-0.5 text-[11px] text-zinc-500">
+          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
             {surplusChoice === 'kcal' ? 'תקציב הקלוריות להיום: יעד הבסיס, ועוד הקלוריות מהעודף שהועבר.' : 'תקציב הקלוריות להיום רגיל: יעד הבסיס, בלי תוספת מצעדים.'}
           </p>
         </>
@@ -438,7 +438,7 @@ function StepsSummary({
               {fmt(appliedKcal)} קק״ל מהצעדים כבר קיזזו את עודף הקלוריות של השבוע, ולכן לא נוספו לתקציב היום.
             </p>
           )}
-          <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">
+          <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             יעד הצעדים היומי נשאר {fmt(baseGoal)}. קלוריות מצעדים מעל היעד מקזזות קודם עודף קלורי של השבוע, ורק מה שנשאר מתווסף לתקציב היום. קלוריות שלא נוצלו מתגלגלות לימים הבאים באותו שבוע, ויום שהסתיים מתחת ליעד מקזז מהבנק קודם.
           </p>
         </>
@@ -514,7 +514,7 @@ function StepModeToggle({ mode, onChange }: { mode: StepMode; onChange: (mode: S
             }`}
           >
             <span className="text-sm font-extrabold">{o.label}</span>
-            <span className={`text-[11px] leading-tight ${selected ? 'text-zinc-800' : 'text-zinc-500'}`}>{o.hint}</span>
+            <span className={`text-[11px] leading-tight ${selected ? 'text-zinc-800' : 'text-zinc-500 dark:text-zinc-400'}`}>{o.hint}</span>
           </button>
         );
       })}

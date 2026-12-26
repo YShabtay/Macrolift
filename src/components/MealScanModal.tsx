@@ -110,7 +110,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
             </span>
             <h3 className="font-bold text-zinc-900 dark:text-zinc-100">סריקת ארוחה חכמה</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -141,7 +141,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
               <AlertTriangle className="h-8 w-8 text-orange-700 dark:text-orange-400" />
               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">הניתוח נכשל</p>
-              <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">{errorMessage}</p>
+              <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{errorMessage}</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setRetryToken((t) => t + 1)} className="btn-primary text-xs">
                   <RotateCw className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">שם המנה</label>
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">שם המנה</label>
               <input
                 type="text"
                 value={name}
@@ -184,7 +184,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
 
             {result.breakdown.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-500">מרכיבים שזוהו</p>
+                <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">מרכיבים שזוהו</p>
                 <div className="flex flex-col gap-1.5">
                   {result.breakdown.map((b, i) => (
                     <div
@@ -192,7 +192,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
                       className="flex items-center justify-between gap-2 rounded-lg bg-white/60 dark:bg-zinc-900/60 px-3 py-2 text-xs"
                     >
                       <span className="min-w-0 truncate text-zinc-800 dark:text-zinc-200">
-                        {b.item} <span className="text-zinc-500 dark:text-zinc-500">· {b.amount}</span>
+                        {b.item} <span className="text-zinc-500 dark:text-zinc-400">· {b.amount}</span>
                       </span>
                       <span className="shrink-0 text-zinc-600 dark:text-zinc-400">
                         {b.calories} קק״ל · {b.protein}ח׳
@@ -204,7 +204,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
             )}
 
             <div>
-              <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-500">לאיזו ארוחה לשייך?</p>
+              <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">לאיזו ארוחה לשייך?</p>
               <div className="grid grid-cols-4 gap-2">
                 {MEAL_ORDER.map((m) => (
                   <button
@@ -242,7 +242,7 @@ export default function MealScanModal({ meal: initialMeal, file, date, onClose, 
 function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">{label}</label>
+      <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">{label}</label>
       <DecimalInput
         value={value}
         onValueChange={onChange}
@@ -257,7 +257,7 @@ function MissingApiKeyNotice() {
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
       <AlertTriangle className="h-8 w-8 text-orange-700 dark:text-orange-400" />
       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">סריקת AI לא מחוברת</p>
-      <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   שירות ה-AI אינו זמין כרגע. נסו שוב מאוחר יותר.
                 </p>
     </div>

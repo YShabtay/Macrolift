@@ -16,7 +16,7 @@ interface TargetFocusPickerProps {
 export default function TargetFocusPicker({ value, onChange, compact = false }: TargetFocusPickerProps) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">מיקוד והעדפת אימון</label>
+      <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">מיקוד והעדפת אימון</label>
       <div role="radiogroup" aria-label="מיקוד והעדפת אימון" className="flex flex-col gap-2">
         {TARGET_FOCUS_OPTIONS.map((option) => {
           const selected = value === option.value;
@@ -34,7 +34,7 @@ export default function TargetFocusPicker({ value, onChange, compact = false }: 
               }`}
             >
               <span className={`block text-sm font-bold ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-800 dark:text-zinc-200'}`}>{option.label}</span>
-              <span className="mt-0.5 block text-[11px] leading-snug text-zinc-600 dark:text-zinc-500">{option.hint}</span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">{option.hint}</span>
             </button>
           );
         })}

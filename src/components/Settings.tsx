@@ -62,7 +62,7 @@ export default function Settings({ metrics, currentSplit, onApplyProgram, isCust
           <SlidersHorizontal className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">עדכון זמינות ותוכנית אימונים</h2>
         </div>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           שינוי ימי האימון השבועיים יבנה מיד תוכנית אימון מחדש (כולל כל ההתאמות האישיות שלך), ויעדכן את חישוב ה-TDEE
           ויעד הקלוריות בהתאם לתדירות החדשה.
         </p>

@@ -41,10 +41,10 @@ function Choice({ selected, onClick, title, hint, icon: Icon }: { selected: bool
           : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600'
       }`}
     >
-      {Icon && <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-500'}`} />}
+      {Icon && <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-500 dark:text-zinc-400'}`} />}
       <span className="min-w-0">
         <span className={`block text-sm font-bold ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-800 dark:text-zinc-200'}`}>{title}</span>
-        <span className="mt-0.5 block text-[11px] leading-snug text-zinc-600 dark:text-zinc-500">{hint}</span>
+        <span className="mt-0.5 block text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">{hint}</span>
       </span>
     </button>
   );
@@ -53,7 +53,7 @@ function Choice({ selected, onClick, title, hint, icon: Icon }: { selected: bool
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">{label}</p>
       <div role="radiogroup" aria-label={label} className="flex flex-col gap-2">
         {children}
       </div>

@@ -157,7 +157,7 @@ export default function ProgressPhotos({
           <Camera className="h-5 w-5 text-lime-700 dark:text-lime-400" />
           <h2 className="font-bold text-zinc-900 dark:text-zinc-100">תמונות התקדמות</h2>
         </div>
-        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           תיעוד ויזואלי חודשי עוזר לראות שינויים שהמשקל לבדו לא תמיד מספר.
         </p>
 
@@ -211,7 +211,7 @@ export default function ProgressPhotos({
       <div className="glass-card p-5 sm:p-6">
         <h3 className="mb-4 font-bold text-zinc-900 dark:text-zinc-100">ציר זמן</h3>
         {sortedPhotos.length === 0 ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-500">עדיין לא הועלו תמונות. התמונה הראשונה שלך תופיע כאן.</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">עדיין לא הועלו תמונות. התמונה הראשונה שלך תופיע כאן.</p>
         ) : (
           <div dir="rtl" className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
             {sortedPhotos.map((photo) => {
@@ -267,7 +267,7 @@ export default function ProgressPhotos({
                   {(() => {
                     const info = getPhotoWeight(viewingPhoto, weightLogs);
                     return info.kg !== undefined ? (
-                      <p className="text-xs text-zinc-600 dark:text-zinc-500">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
                         {info.isExact ? '' : '≈ '}
                         {info.kg} ק״ג{info.isExact ? '' : ' (משוער)'}
                       </p>
@@ -487,11 +487,11 @@ function BeforeAfterComparison({
 
       <div className="mt-4 flex items-center justify-center gap-6 rounded-xl border border-lime-400/20 bg-lime-400/5 p-4 text-center">
         <div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-500">שינוי משקל</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">שינוי משקל</p>
           <p
             className={`text-2xl font-extrabold ${
               weightChange === null
-                ? 'text-zinc-600 dark:text-zinc-500'
+                ? 'text-zinc-600 dark:text-zinc-400'
                 : weightChange.tone === 'positive'
                   ? 'text-lime-700 dark:text-lime-400'
                   : weightChange.tone === 'warning'
@@ -501,11 +501,11 @@ function BeforeAfterComparison({
           >
             {weightDelta === null ? 'אין נתון' : `${weightDelta > 0 ? '+' : ''}${weightDelta} ק״ג`}
           </p>
-          {weightChange && <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-500">({weightChange.qualifier})</p>}
+          {weightChange && <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">({weightChange.qualifier})</p>}
         </div>
         <div className="h-10 w-px bg-zinc-200 dark:bg-zinc-800" />
         <div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-500">ימים שחלפו</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">ימים שחלפו</p>
           <p className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">{dayDelta}</p>
         </div>
       </div>
@@ -600,13 +600,13 @@ function PhotoManageBar({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          {label && <p className="text-[11px] font-semibold text-zinc-500">{label}</p>}
+          {label && <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{label}</p>}
           <p className={`text-xs font-medium ${embedded ? 'text-zinc-200' : 'text-zinc-800 dark:text-zinc-200'}`}>{formatDateLong(photo.date)}</p>
           {weight.kg !== undefined && (
             <p className="text-xs font-bold text-lime-700 dark:text-lime-400">
               {weight.isExact ? '' : '≈ '}
               {weight.kg} ק״ג
-              {!weight.isExact && <span className="mr-1 text-[11px] font-normal text-zinc-500">(משוער)</span>}
+              {!weight.isExact && <span className="mr-1 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">(משוער)</span>}
             </p>
           )}
         </div>
@@ -615,7 +615,7 @@ function PhotoManageBar({
             type="button"
             onClick={() => onEdit(photo)}
             aria-label="עריכת תאריך ומשקל"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-lime-400/10 hover:text-lime-500"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 transition hover:bg-lime-400/10 hover:text-lime-500"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -623,7 +623,7 @@ function PhotoManageBar({
             type="button"
             onClick={() => onDelete(photo)}
             aria-label="מחיקת תמונה"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-red-500/10 hover:text-red-500"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 transition hover:bg-red-500/10 hover:text-red-500"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -663,7 +663,7 @@ function PhotoManageBar({
                 setDraft('');
               }}
               aria-label="ביטול"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800"
             >
               <X className="h-4 w-4" />
             </button>
@@ -700,7 +700,7 @@ function PhotoSelect({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-500">{label}</label>
+      <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}

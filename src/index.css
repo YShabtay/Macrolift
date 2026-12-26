@@ -76,6 +76,28 @@
     @apply bg-white dark:bg-zinc-900;
   }
 
+  /* The floating coach button never sits on top of a popup. */
+  body:has([aria-modal='true']) .coach-fab {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    body:has(input:focus, textarea:focus) .coach-fab {
+      display: none;
+    }
+  }
+
+  /* A finger needs more than the drawn X: the touch area grows without moving anything. */
+  @media (pointer: coarse) {
+    button[aria-label='סגירה']:not(.absolute):not(.fixed) {
+      position: relative;
+    }
+    button[aria-label='סגירה']::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+    }
+  }
+
   .neon-border {
     @apply border border-lime-500/30 shadow-glow;
   }

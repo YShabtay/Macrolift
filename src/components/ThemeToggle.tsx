@@ -31,7 +31,7 @@ export function ThemeToggleSetting() {
         </span>
         <div>
           <p className="font-bold text-zinc-900 dark:text-zinc-100">מצב תצוגה</p>
-          <p className="text-xs text-zinc-600 dark:text-zinc-500">{isDark ? 'מצב כהה פעיל' : 'מצב בהיר פעיל'}</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">{isDark ? 'מצב כהה פעיל' : 'מצב בהיר פעיל'}</p>
         </div>
       </div>
       <div className="flex overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">

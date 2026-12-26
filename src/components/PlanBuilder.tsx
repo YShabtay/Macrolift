@@ -137,13 +137,13 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
             </span>
             <h3 className="truncate font-extrabold text-zinc-900 dark:text-zinc-100">בניית תוכנית אימון</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה ללא שמירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה ללא שמירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
-          <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">שם התוכנית</label>
+          <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">שם התוכנית</label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -194,7 +194,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
             <div className="mt-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">שם האימון</label>
+                  <label className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">שם האימון</label>
                   <input
                     value={selected.dayLabel}
                     onChange={(e) => updateDay(selected.id, (d) => ({ ...d, dayLabel: e.target.value }))}
@@ -203,7 +203,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">מיקוד (אופציונלי)</label>
+                  <label className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">מיקוד (אופציונלי)</label>
                   <input
                     value={selected.focus}
                     onChange={(e) => updateDay(selected.id, (d) => ({ ...d, focus: e.target.value }))}
@@ -216,7 +216,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
 
               {days.some((d) => d.id !== selected.id && d.exercises.length > 0) && (
                 <div className="mt-3">
-                  <label className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-500">העתק תרגילים מאימון אחר</label>
+                  <label className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">העתק תרגילים מאימון אחר</label>
                   <select
                     value=""
                     onChange={(e) => {
@@ -234,7 +234,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                         </option>
                       ))}
                   </select>
-                  <p className="mt-1 text-[11px] text-zinc-500">{selected.exercises.length === 0 ? 'התרגילים יועתקו לאימון הזה, ואפשר לשנות אותם אחר כך.' : 'התרגילים יתווספו אחרי התרגילים שכבר יש באימון הזה.'}</p>
+                  <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">{selected.exercises.length === 0 ? 'התרגילים יועתקו לאימון הזה, ואפשר לשנות אותם אחר כך.' : 'התרגילים יתווספו אחרי התרגילים שכבר יש באימון הזה.'}</p>
                 </div>
               )}
 
@@ -244,7 +244,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{exercise.name}</p>
-                        <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                           {MUSCLE_LABELS[exercise.muscleGroup]} &bull; {EQUIPMENT_LABELS[exercise.equipment]}
                         </p>
                       </div>
@@ -266,7 +266,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                     </div>
                     <div className="mt-2 grid grid-cols-3 items-end gap-2">
                       <div>
-                        <p className="mb-1 text-[11px] font-semibold text-zinc-500">סטים</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">סטים</p>
                         <div className="flex items-center justify-between rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900">
                           <button
                             type="button"
@@ -290,7 +290,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                         </div>
                       </div>
                       <div>
-                        <p className="mb-1 text-[11px] font-semibold text-zinc-500">חזרות</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">חזרות</p>
                         <input
                           value={exercise.repsRange}
                           onChange={(e) => updateExercise(selected.id, exercise.id, { repsRange: e.target.value.slice(0, 20) })}
@@ -300,7 +300,7 @@ export default function PlanBuilder({ plan, onSave, onClose }: PlanBuilderProps)
                         />
                       </div>
                       <div>
-                        <p className="mb-1 text-[11px] font-semibold text-zinc-500">מנוחה</p>
+                        <p className="mb-1 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">מנוחה</p>
                         <select
                           value={exercise.restSeconds}
                           onChange={(e) => updateExercise(selected.id, exercise.id, { restSeconds: Number(e.target.value) })}
@@ -396,7 +396,7 @@ function IconButton({ label, onClick, disabled, danger, children }: { label: str
       disabled={disabled}
       aria-label={label}
       className={`flex h-8 w-8 items-center justify-center rounded-lg transition disabled:opacity-30 ${
-        danger ? 'text-zinc-500 hover:bg-red-500/10 hover:text-red-500' : 'text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+        danger ? 'text-zinc-500 dark:text-zinc-400 hover:bg-red-500/10 hover:text-red-500' : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
       }`}
     >
       {children}
@@ -453,7 +453,7 @@ function ExercisePicker({ existingNames, onAdd, onClose }: { existingNames: Set<
 
         <div className="p-3 pb-0">
           <div className="relative">
-            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -487,7 +487,7 @@ function ExercisePicker({ existingNames, onAdd, onClose }: { existingNames: Set<
               <li key={item.name} className="flex items-center justify-between gap-2 border-b border-zinc-200/70 py-2 dark:border-zinc-800/70">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{item.name}</p>
-                  <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {MUSCLE_LABELS[item.muscleGroup]} &bull; {EQUIPMENT_LABELS[item.equipment]}
                   </p>
                 </div>
@@ -505,7 +505,7 @@ function ExercisePicker({ existingNames, onAdd, onClose }: { existingNames: Set<
               </li>
             );
           })}
-          {results.length === 0 && <li className="py-6 text-center text-sm text-zinc-600 dark:text-zinc-500">לא נמצא תרגיל. אפשר להוסיף תרגיל משלך למטה.</li>}
+          {results.length === 0 && <li className="py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">לא נמצא תרגיל. אפשר להוסיף תרגיל משלך למטה.</li>}
         </ul>
 
         <div className="border-t border-zinc-200 dark:border-zinc-800 p-3">

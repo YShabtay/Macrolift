@@ -80,7 +80,7 @@ export default function PrivacyTermsModal({ onClose }: PrivacyTermsModalProps) {
             </span>
             <h3 className="font-extrabold text-zinc-900 dark:text-zinc-100">פרטיות ותנאי שימוש</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -100,7 +100,7 @@ export default function PrivacyTermsModal({ onClose }: PrivacyTermsModalProps) {
               </section>
             ))}
           </div>
-          <p className="mt-4 text-[11px] text-zinc-500">עודכן לאחרונה: דצמבר 2026.</p>
+          <p className="mt-4 text-[11px] text-zinc-500 dark:text-zinc-400">עודכן לאחרונה: דצמבר 2026.</p>
         </div>
 
         <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">

@@ -619,8 +619,8 @@ function CalorieRing({ target, eaten, remaining, covered, dayClosed }: { target:
         <span className={`text-2xl font-extrabold ${isOver ? 'text-orange-700 dark:text-orange-400' : 'text-lime-700 dark:text-lime-400'}`}>
           {formatMacro(Math.abs(remaining))}
         </span>
-        <span className="text-[11px] leading-tight text-zinc-600 dark:text-zinc-500">{isOver ? 'חריגה קק״ל' : dayClosed ? 'נחסכו קק״ל' : 'נשארו קק״ל'}</span>
-        <span className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-600">
+        <span className="text-[11px] leading-tight text-zinc-600 dark:text-zinc-400">{isOver ? 'חריגה קק״ל' : dayClosed ? 'נחסכו קק״ל' : 'נשארו קק״ל'}</span>
+        <span className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
           {formatMacro(eaten)}/{formatMacro(target)}
         </span>
       </div>
@@ -714,7 +714,7 @@ function MealSection({
             <MealIcon className="h-4 w-4" />
           </span>
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">{MEAL_LABELS[meal]}</h3>
-          {mealCalories > 0 && <span className="text-xs text-zinc-600 dark:text-zinc-500">{mealCalories} קק״ל</span>}
+          {mealCalories > 0 && <span className="text-xs text-zinc-600 dark:text-zinc-400">{mealCalories} קק״ל</span>}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <button
@@ -740,7 +740,7 @@ function MealSection({
 
       {entries.length === 0 ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="text-xs text-zinc-500 dark:text-zinc-600">לא נרשמו פריטים</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">לא נרשמו פריטים</p>
           {yesterdayEntries.length > 0 && (
             <button
               type="button"
@@ -758,7 +758,7 @@ function MealSection({
             <div key={entry.id} className="flex items-center justify-between rounded-lg bg-white/60 dark:bg-zinc-900/60 px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 break-words text-sm font-medium text-zinc-800 dark:text-zinc-200">{getEntryTitle(entry)}</p>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                   {entry.quantity} &bull; {formatMacro(entry.calories)} קק״ל &bull; {formatMacro(entry.proteinG)}ח׳ {formatMacro(entry.fatG)}ש׳{' '}
                   {formatMacro(entry.carbsG)}פ׳
                 </p>
@@ -770,7 +770,7 @@ function MealSection({
                   aria-label={findFavorite(favoriteFoods, entry) ? `הסרת ${getEntryTitle(entry)} מהמועדפים` : `הוספת ${getEntryTitle(entry)} למועדפים`}
                   aria-pressed={!!findFavorite(favoriteFoods, entry)}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-amber-500/10 ${
-                    findFavorite(favoriteFoods, entry) ? 'text-amber-500' : 'text-zinc-600 dark:text-zinc-500 hover:text-amber-500'
+                    findFavorite(favoriteFoods, entry) ? 'text-amber-500' : 'text-zinc-600 dark:text-zinc-400 hover:text-amber-500'
                   }`}
                 >
                   <Star className={`h-3.5 w-3.5 ${findFavorite(favoriteFoods, entry) ? 'fill-current' : ''}`} />
@@ -779,15 +779,15 @@ function MealSection({
                   type="button"
                   onClick={() => onEdit(entry)}
                   aria-label={`עריכת ${getEntryTitle(entry)}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-lime-400/10 hover:text-lime-600 dark:hover:text-lime-400"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 transition hover:bg-lime-400/10 hover:text-lime-600 dark:hover:text-lime-400"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onDelete(entry.id)}
-                  aria-label="מחיקה"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                  aria-label={`מחיקת ${getEntryTitle(entry)}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -841,7 +841,7 @@ function MealSection({
             <button
               type="button"
               onClick={() => setIsNamingMeal(true)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-zinc-600 transition hover:text-lime-700 dark:text-zinc-500 dark:hover:text-lime-400"
+              className="flex items-center gap-1 text-[11px] font-semibold text-zinc-600 transition hover:text-lime-700 dark:text-zinc-400 dark:hover:text-lime-400"
             >
               <BookmarkPlus className="h-3.5 w-3.5" />
               שמור כארוחה קבועה
@@ -856,7 +856,7 @@ function MealSection({
 function MacroTotal({ dotClass, label, grams }: { dotClass: string; label: string; grams: number }) {
   return (
     <span className="flex items-center gap-1">
-      <span aria-hidden="true" className="text-zinc-400 dark:text-zinc-600">&bull;</span>
+      <span aria-hidden="true" className="text-zinc-400 dark:text-zinc-400">&bull;</span>
       <span aria-hidden="true" className={`h-2 w-2 rounded-full ${dotClass}`} />
       {formatMacro(grams)}ג׳ {label}
     </span>
@@ -958,7 +958,7 @@ function AddFoodModal({
       >
         <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 p-4">
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">הוספת מזון - {MEAL_LABELS[meal]}</h3>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -1043,7 +1043,7 @@ function AddFoodModal({
           />
 
           <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4">
-            <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-500">פריטים נפוצים</p>
+            <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">פריטים נפוצים</p>
             <div className="grid grid-cols-2 gap-2">
               {QUICK_FOODS.map((item) => (
                 <button
@@ -1053,7 +1053,7 @@ function AddFoodModal({
                   className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 p-2.5 text-right transition hover:border-lime-400/50"
                 >
                   <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{item.name}</p>
-                  <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-500">
+                  <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
                     {item.quantity} &middot; {item.calories} קק״ל
                   </p>
                 </button>
@@ -1062,7 +1062,7 @@ function AddFoodModal({
           </div>
 
           <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-500">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
               <UtensilsCrossed className="h-3.5 w-3.5" />
               הזנה ידנית
             </p>

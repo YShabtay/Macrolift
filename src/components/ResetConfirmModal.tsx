@@ -32,7 +32,7 @@ export default function ResetConfirmModal({ onConfirm, onClose }: ResetConfirmMo
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="shrink-0 text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="shrink-0 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>

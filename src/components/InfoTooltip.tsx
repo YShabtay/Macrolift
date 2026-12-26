@@ -22,7 +22,7 @@ export default function InfoTooltip({ title, text }: InfoTooltipProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`מידע נוסף: ${title}`}
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-500 transition hover:text-lime-700 dark:hover:text-lime-400"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 transition hover:text-lime-700 dark:hover:text-lime-400"
       >
         <Info className="h-4 w-4" />
       </button>
@@ -43,7 +43,7 @@ export default function InfoTooltip({ title, text }: InfoTooltipProps) {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="סגירה"
-                  className="shrink-0 text-zinc-600 dark:text-zinc-500 transition hover:text-zinc-900 dark:hover:text-zinc-100"
+                  className="shrink-0 text-zinc-600 dark:text-zinc-400 transition hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   <X className="h-4 w-4" />
                 </button>

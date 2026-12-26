@@ -49,7 +49,7 @@ export default function RestTimer() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-zinc-600 dark:text-zinc-500">{isDone ? 'המנוחה הסתיימה' : 'מנוחה'}</p>
+          <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{isDone ? 'המנוחה הסתיימה' : 'מנוחה'}</p>
           <p className="break-words text-sm font-bold leading-tight text-zinc-900 dark:text-zinc-100">{label}</p>
         </div>
 

@@ -134,7 +134,7 @@ export default function WorkoutMode({ day, progress, date, onCompleteSet, onUndo
                   ? 'border-lime-400 bg-lime-400 text-zinc-950'
                   : i === currentIndex && !isExerciseDone
                     ? 'border-lime-400 text-lime-700 dark:text-lime-400'
-                    : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
+                    : 'border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400'
               }`}
             >
               {i < completed ? <Check className="h-4 w-4" /> : i + 1}

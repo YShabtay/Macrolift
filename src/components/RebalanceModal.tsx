@@ -60,7 +60,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
             </span>
             <h3 className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100">איזון שבועי חכם ⚖️</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -77,7 +77,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
           {weekDays.length > 0 && (
             <table className="mt-1 w-full text-[11px] tabular-nums">
               <thead>
-                <tr className="text-zinc-500">
+                <tr className="text-zinc-500 dark:text-zinc-400">
                   <th className="py-0.5 text-start font-semibold">יום</th>
                   <th className="py-0.5 text-start font-semibold">אכלת</th>
                   <th className="py-0.5 text-start font-semibold">יעד</th>
@@ -200,7 +200,7 @@ export default function RebalanceModal({ options, coverage, weekDays, baseStepGo
               </button>
             </>
           ) : (
-            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
               {canWalkMore ? 'השבוע מסתיים היום, ולכן אין ימים לפזר עליהם. אפשר לאזן בתנועה או להמשיך כרגיל.' : 'השבוע מסתיים היום, ולכן אין ימים לפזר עליהם. אפשר להמשיך כרגיל.'}
             </p>
           )}

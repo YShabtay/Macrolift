@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useId } from 'react';
 import { ArrowRight, Check, ChevronLeft, Dumbbell, Eye, EyeOff, FileUp, Loader2, Lock, LogIn, Mail, Smartphone, Sparkles, User, X, Zap } from 'lucide-react';
 import { hashPassword, loadUsers, setSessionUserId } from '../utils/authStorage';
 import type { AuthUser } from '../utils/authStorage';
@@ -275,8 +275,8 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4 pb-[max(env(safe-area-inset-bottom),2.5rem)] pt-[max(env(safe-area-inset-top),3.5rem)] text-zinc-900 dark:text-zinc-100">
-      <div className="fixed left-4 top-[max(env(safe-area-inset-top),1rem)] z-30">
+    <div className="relative flex min-h-svh items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4 pb-[max(env(safe-area-inset-bottom),2.5rem)] pt-[max(env(safe-area-inset-top),3.5rem)] text-zinc-900 dark:text-zinc-100">
+      <div className="absolute left-4 top-[max(env(safe-area-inset-top),1rem)] z-30">
         <ThemeToggleButton />
       </div>
       <div className="w-full max-w-sm animate-slide-up">
@@ -299,7 +299,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
           </span>
           <span>
             <span className="block text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">MacroLift</span>
-            <span className="mt-1 block text-sm text-zinc-600 dark:text-zinc-500">כושר ותזונה אישית, בנוי בשבילך</span>
+            <span className="mt-1 block text-sm text-zinc-600 dark:text-zinc-400">כושר ותזונה אישית, בנוי בשבילך</span>
           </span>
         </button>
 
@@ -323,7 +323,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
 
         {localProfiles.length > 0 && (
           <div className="mb-4 flex flex-col gap-2">
-            <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-500">פרופילים שמורים במכשיר</p>
+            <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">פרופילים שמורים במכשיר</p>
             {localProfiles.map((p) => (
               <button
                 key={p.id}
@@ -337,7 +337,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   </span>
                   <span className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{p.fullName}</span>
                 </span>
-                <ChevronLeft className="h-4 w-4 shrink-0 text-zinc-500" />
+                <ChevronLeft className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
               </button>
             ))}
           </div>
@@ -367,8 +367,9 @@ export default function Auth({ onAuthenticated }: AuthProps) {
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 {mode === 'register' && (
-                  <Field icon={User} label="שם מלא">
+                  <Field icon={User} label="שם מלא" htmlFor="auth-name">
                     <input
+                      id="auth-name"
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
@@ -379,8 +380,9 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                 )}
 
                 {mode === 'login' && (
-                  <Field icon={Mail} label="מייל (או שם משתמש ישן)">
+                  <Field icon={Mail} label="מייל (או שם משתמש ישן)" htmlFor="auth-username">
                     <input
+                      id="auth-username"
                       type="text"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -395,8 +397,9 @@ export default function Auth({ onAuthenticated }: AuthProps) {
 
                 {mode === 'register' && (
                   <div>
-                    <Field icon={Mail} label="כתובת מייל">
+                    <Field icon={Mail} label="כתובת מייל" htmlFor="auth-email">
                       <input
+                      id="auth-email"
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))}
@@ -451,7 +454,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                         <li
                           key={rule.key}
                           className={`flex items-center gap-1 text-[11px] font-medium transition-colors ${
-                            rule.isValid ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-500 dark:text-zinc-500'
+                            rule.isValid ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-500 dark:text-zinc-400'
                           }`}
                         >
                           {rule.isValid ? (
@@ -507,14 +510,14 @@ export default function Auth({ onAuthenticated }: AuthProps) {
 
                 <div className="my-1 flex items-center gap-3">
                   <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-600">או</span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">או</span>
                   <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
                 </div>
 
                 <button
                   type="button"
                   disabled
-                  className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-3 text-sm font-semibold text-zinc-500 dark:text-zinc-500 opacity-60"
+                  className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-3 text-sm font-semibold text-zinc-500 dark:text-zinc-400 opacity-60"
                 >
                   <GoogleIcon />
                   המשך עם Google
@@ -564,12 +567,12 @@ export default function Auth({ onAuthenticated }: AuthProps) {
               </>
             )}
           </button>
-          <p className="text-center text-[11px] leading-relaxed text-zinc-500">
+          <p className="text-center text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             אורח ושחזור מגיבוי נשמרים על המכשיר בלבד, ללא שרת וללא סיסמה.
           </p>
         </div>
 
-        <p className="mt-5 text-center text-sm text-zinc-600 dark:text-zinc-500">
+        <p className="mt-5 text-center text-sm text-zinc-600 dark:text-zinc-400">
           {mode === 'login' ? (
             <>
               אין לך חשבון עדיין?{' '}
@@ -600,18 +603,21 @@ export default function Auth({ onAuthenticated }: AuthProps) {
 function Field({
   icon: Icon,
   label,
+  htmlFor,
   children,
 }: {
   icon: typeof User;
   label: string;
+  /** The id of the input this names. */
+  htmlFor: string;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+      <label htmlFor={htmlFor} className="mb-2 flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
         <Icon className="h-4 w-4 text-lime-700 dark:text-lime-400" />
         {label}
-      </div>
+      </label>
       {children}
     </div>
   );
@@ -632,10 +638,12 @@ function PasswordField({
   onToggleShow: () => void;
   autoComplete?: string;
 }) {
+  const id = useId();
   return (
-    <Field icon={Lock} label={label}>
+    <Field icon={Lock} label={label} htmlFor={id}>
       <div className="relative">
         <input
+          id={id}
           type={show ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -648,7 +656,7 @@ function PasswordField({
           onClick={onToggleShow}
           tabIndex={-1}
           aria-label={show ? 'הסתר סיסמה' : 'הצג סיסמה'}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>

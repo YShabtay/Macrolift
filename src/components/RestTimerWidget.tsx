@@ -168,7 +168,7 @@ export default function RestTimerWidget() {
           </div>
 
           {mode === 'countdown' && (
-            <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+            <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
               <input
                 type="checkbox"
                 checked={keepAliveOn}

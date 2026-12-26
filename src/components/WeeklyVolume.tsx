@@ -38,13 +38,13 @@ export default function WeeklyVolume({ plan, className = '' }: WeeklyVolumeProps
               </div>
               <span className={`min-w-[5.5rem] text-left font-bold tabular-nums ${style.text}`}>
                 {row.sets}
-                {row.target && <span className="font-medium text-zinc-500 dark:text-zinc-500"> / {row.target.min}-{row.target.max}</span>}
+                {row.target && <span className="font-medium text-zinc-500 dark:text-zinc-400"> / {row.target.min}-{row.target.max}</span>}
               </span>
             </li>
           );
         })}
       </ul>
-      <p className="mt-3 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="mt-3 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
         סטים בשבוע לכל שריר מול הטווח המקובל (הפס האפור). שרירים קטנים מקבלים עבודה גם מהתרגילים הגדולים, ולכן הטווח שלהם נמוך יותר.
       </p>
     </div>

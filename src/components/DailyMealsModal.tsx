@@ -79,7 +79,7 @@ export default function DailyMealsModal({ entries, onUpdate, onDelete, onClose }
                   type="button"
                   onClick={onClose}
                   aria-label="סגירה"
-                  className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -95,7 +95,7 @@ export default function DailyMealsModal({ entries, onUpdate, onDelete, onClose }
 
             <div className="flex-1 overflow-y-auto p-4">
               {sortedEntries.length === 0 ? (
-                <p className="py-10 text-center text-sm text-zinc-600 dark:text-zinc-500">
+                <p className="py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">
                   עדיין לא נרשמו ארוחות היום.
                 </p>
               ) : (
@@ -142,7 +142,7 @@ function MealRow({
       <div className="mb-2.5 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-semibold text-zinc-900 dark:text-zinc-100">{getEntryTitle(entry)}</p>
-          <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-500">
+          <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
             {MEAL_LABELS[entry.meal]}
             {entry.time && ` · ${entry.time}`}
             {entry.weightGrams != null && ` · ${entry.weightGrams} גר׳`}

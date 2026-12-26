@@ -41,7 +41,7 @@ export default function AutoBackupCard({ userId, refreshKey, onRestore }: AutoBa
         <History className="h-4 w-4 text-lime-700 dark:text-lime-400" />
         <h2 className="font-bold text-zinc-900 dark:text-zinc-100">גיבויים אוטומטיים במכשיר</h2>
       </div>
-      <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="mb-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
         האפליקציה שומרת לבד עותק מהנתונים פעם ביום (7 הימים האחרונים), וגם לפני איפוס או שחזור. הם מגנים מפני מחיקה בטעות או תקלה, אבל
         נשמרים באותו דפדפן, ולכן לא מחליפים גיבוי לקובץ: אם מנקים את כל נתוני האתר, הם נמחקים יחד עם האפליקציה. תמונות התקדמות נשמרות רק
         בעותקים שלפני איפוס או שחזור.
@@ -56,9 +56,9 @@ export default function AutoBackupCard({ userId, refreshKey, onRestore }: AutoBa
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
-                    {formatSnapshotDate(s.createdAt)} <span className="text-[11px] font-semibold text-zinc-500">· {SNAPSHOT_REASON_LABELS[s.reason]}</span>
+                    {formatSnapshotDate(s.createdAt)} <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">· {SNAPSHOT_REASON_LABELS[s.reason]}</span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-500">{describeSnapshot(s)}</p>
+                  <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">{describeSnapshot(s)}</p>
                 </div>
                 {confirmId !== s.id && (
                   <button type="button" onClick={() => setConfirmId(s.id)} disabled={busyId !== null} className="btn-secondary shrink-0 px-3 py-1.5 text-xs">

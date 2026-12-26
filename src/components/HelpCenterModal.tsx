@@ -118,7 +118,7 @@ export default function HelpCenterModal({ onClose }: HelpCenterModalProps) {
             </span>
             <h3 className="font-bold text-zinc-900 dark:text-zinc-100">מרכז עזרה ומדריך מכשירים</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -158,7 +158,7 @@ export default function HelpCenterModal({ onClose }: HelpCenterModalProps) {
                       className="flex w-full items-center justify-between gap-3 p-3.5 text-right"
                     >
                       <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{item.title}</span>
-                      <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {isOpen && <p className="border-t border-zinc-200 dark:border-zinc-800 p-3.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{item.body}</p>}
                   </div>

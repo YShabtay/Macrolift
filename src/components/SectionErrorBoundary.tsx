@@ -47,7 +47,7 @@ export default class SectionErrorBoundary extends Component<SectionErrorBoundary
         <button type="button" onClick={() => this.setState({ error: null, isRecovering: false })} className="btn-secondary text-sm">
           נסו שוב
         </button>
-        <p dir="ltr" className="max-w-full break-words text-[11px] text-zinc-500">
+        <p dir="ltr" className="max-w-full break-words text-[11px] text-zinc-500 dark:text-zinc-400">
           {this.props.section}: {error.message}
         </p>
       </div>

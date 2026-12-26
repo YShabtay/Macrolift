@@ -267,7 +267,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="פתיחת המאמן הדיגיטלי"
-        className={`fixed left-4 z-40 ${
+        className={`coach-fab fixed left-4 z-40 ${
           isRestTimerShown ? 'bottom-[calc(12.5rem+env(safe-area-inset-bottom))] md:bottom-36' : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-6'
         } ${isScrollingDown ? 'max-md:pointer-events-none max-md:translate-y-3 max-md:opacity-0' : ''} flex h-14 w-14 items-center justify-center rounded-full bg-lime-400 text-zinc-950 shadow-xl transition-[bottom,transform,opacity] hover:scale-105 hover:bg-lime-500 active:scale-95 md:left-6`}
       >
@@ -294,7 +294,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
                   </span>
                   <div>
                     <h3 className="font-bold text-zinc-900 dark:text-zinc-100">המאמן הדיגיטלי שלך</h3>
-                    <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-500">
+                    <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                       <span className="relative flex h-2 w-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-75" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-lime-500" />
@@ -321,7 +321,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="סגירה"
-                  className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 dark:text-zinc-400 transition hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -444,7 +444,7 @@ export default function AICoachDrawer({ appState, userId, onAddFood }: AICoachDr
                         <Send className="h-4 w-4 -scale-x-100" />
                       </button>
                     </div>
-                    <p className="mt-1.5 text-center text-[11px] leading-snug text-zinc-500">
+                    <p className="mt-1.5 text-center text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
                       תשובות ה-AI עלולות לטעות ואינן ייעוץ רפואי. השאלות והתמונות נשלחות ל-Google.
                     </p>
                   </div>
@@ -546,7 +546,7 @@ function MealScanCard({
               className="flex items-center justify-between gap-2 rounded-lg bg-white/60 dark:bg-zinc-900/60 px-2.5 py-1.5 text-xs"
             >
               <span className="min-w-0 truncate text-zinc-800 dark:text-zinc-200">
-                {b.item} <span className="text-zinc-500 dark:text-zinc-500">· {b.amount}</span>
+                {b.item} <span className="text-zinc-500 dark:text-zinc-400">· {b.amount}</span>
               </span>
               <span className="shrink-0 text-zinc-600 dark:text-zinc-400">{b.calories} קק״ל</span>
             </div>
@@ -554,7 +554,7 @@ function MealScanCard({
         </div>
       )}
 
-      <p className="text-xs text-zinc-600 dark:text-zinc-500">
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">
         אחרי הארוחה הזו יישארו לך היום{' '}
         <span className="font-semibold text-zinc-800 dark:text-zinc-300">
           {formatMacro(remainingAfter.calories)} קק״ל ו-{formatMacro(remainingAfter.proteinG)} גר׳ חלבון
@@ -603,7 +603,7 @@ function MissingApiKeyNotice() {
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
       <AlertTriangle className="h-8 w-8 text-orange-700 dark:text-orange-400" />
       <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">המאמן הדיגיטלי לא מחובר</p>
-      <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+      <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   שירות ה-AI אינו זמין כרגע. נסו שוב מאוחר יותר.
                 </p>
     </div>

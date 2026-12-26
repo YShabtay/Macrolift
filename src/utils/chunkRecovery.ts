@@ -1,4 +1,32 @@
 const RETRY_FLAG = 'chunk_retry';
+const SCREEN_KEY = 'macrolift-screen';
+const UPDATED_KEY = 'macrolift-updated';
+
+/** Notes the screen being opened, so a reload for a new version can come back to it. */
+export function rememberScreen(screen: string): void {
+  try {
+    sessionStorage.setItem(SCREEN_KEY, screen);
+  } catch {
+    // Storage blocked: the reload lands on the first screen.
+  }
+}
+
+/** The screen to return to when the app has just reloaded itself for a new version, else null. */
+export function screenToReturnTo(): string | null {
+  try {
+    return sessionStorage.getItem(UPDATED_KEY) ? sessionStorage.getItem(SCREEN_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearScreenToReturnTo(): void {
+  try {
+    sessionStorage.removeItem(UPDATED_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+}
 /** How long the app must run without a chunk error before the one-retry allowance is restored. */
 const STABLE_AFTER_MS = 10_000;
 
@@ -26,6 +54,7 @@ export function tryRecoverFromChunkError(): boolean {
   try {
     if (sessionStorage.getItem(RETRY_FLAG)) return false;
     sessionStorage.setItem(RETRY_FLAG, 'true');
+    sessionStorage.setItem(UPDATED_KEY, 'true');
   } catch {
     return false; // Can't remember the attempt, so don't risk looping.
   }

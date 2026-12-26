@@ -165,10 +165,10 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
             </span>
             <div>
               <h3 className="font-extrabold text-zinc-900 dark:text-zinc-100">התקנה במסך הבית 📲</h3>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-500">חוויה מלאה, בלי סרגל דפדפן</p>
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400">חוויה מלאה, בלי סרגל דפדפן</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -254,7 +254,7 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
             </p>
           )}
 
-          <p className="mb-2 mt-4 text-xs font-semibold text-zinc-600 dark:text-zinc-500">
+          <p className="mb-2 mt-4 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
             {tab === 'android' && installPrompt ? 'או ידנית, בשלושה צעדים:' : 'איך עושים את זה:'}
           </p>
 
@@ -301,7 +301,7 @@ export default function PwaInstallModal({ appState, onClose }: PwaInstallModalPr
           </ol>
 
           {!isInCloud && (
-            <p className="mt-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+            <p className="mt-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
               שימו לב: הנתונים נשמרים בנפרד בדפדפן ובאפליקציה שבמסך הבית. אם כבר התחלתם לתעד בדפדפן, ייצאו גיבוי (פרופיל ← גיבוי נתונים) ושחזרו אותו באפליקציה.
             </p>
           )}

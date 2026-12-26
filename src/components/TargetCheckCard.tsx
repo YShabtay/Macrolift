@@ -108,7 +108,7 @@ export default function TargetCheckCard({ weightLogs, foodLog, metrics, profileC
         <div className="min-w-0">
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">בדיקת התקדמות לפי המשקל</h3>
           {variant === 'card' && (
-            <p className="mt-0.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+            <p className="mt-0.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
               אחרי שבועיים עד שלושה של שקילות, האפליקציה משווה את הממוצע השבועי של המשקל לקצב שהמטרה שלך דורשת, ומציעה לתקן את היעד אם יש פער.
             </p>
           )}
@@ -155,7 +155,7 @@ export default function TargetCheckCard({ weightLogs, foodLog, metrics, profileC
               >
                 <Plus className="h-4 w-4" />
               </button>
-              <span className="text-xs text-zinc-600 dark:text-zinc-500">קק״ל ביום</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">קק״ל ביום</span>
             </div>
           )}
 

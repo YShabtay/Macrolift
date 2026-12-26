@@ -81,7 +81,7 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
         </span>
         <div>
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">כיול אישי של הקלוריות</h3>
-          <p className="mt-0.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+          <p className="mt-0.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
             הנוסחה מעריכה כמה אתה שורף לפי הממוצע של אנשים, ובפועל זה יכול להיות שונה בכ-10%. המשקל שלך מראה מה באמת קורה: אם אתה אוכל כמות קבועה והמשקל לא זז, זו
             התחזוקה שלך.
           </p>
@@ -110,7 +110,7 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
             />
             <Stat label="שריפה לפי התיעוד" value={observation.observedTdee.toLocaleString('he-IL')} unit="קק״ל ביום" />
           </div>
-          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
             הנוסחה מעריכה {formulaTdee.toLocaleString('he-IL')} קק״ל ביום{currentAdjustment !== 0 ? `, ועם ההתאמה שלך ${nutritionPlan.tdee.toLocaleString('he-IL')}` : ''}. ההערכה לפי 8 השבועות
             האחרונים מדויקת בערך ל-±{observation.uncertaintyKcal} קק״ל{holdUntil ? '.' : `, לכן ההצעה מתקרבת אליה רק בחלקה (${Math.round(suggestion.trust * 100)}%).`}
           </p>
@@ -153,7 +153,7 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-zinc-500">
+      <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
         ההערכה נמדדת בקלוריות כפי שאתה מתעד אותן. אנשים נוטים לרשום קצת פחות ממה שאכלו, ולכן מה שחשוב הוא לתעד באותה דרך כל יום: אז היעד מתאים בדיוק לדרך התיעוד שלך. שקילות עקביות באותה שעה משפרות אותה. התאמה לא עולה על 500 קק״ל.
       </p>
 
@@ -172,9 +172,9 @@ export default function CalibrationCard({ foodLog, weightLogs, metrics, nutritio
 function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white/60 p-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
-      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{label}</p>
       <p className="text-lg font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100">{value}</p>
-      <p className="text-[11px] text-zinc-500">{unit}</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{unit}</p>
     </div>
   );
 }

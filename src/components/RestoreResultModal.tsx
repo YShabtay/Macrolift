@@ -64,7 +64,7 @@ export default function RestoreResultModal({ result, onClose }: RestoreResultMod
         ) : (
           <>
             <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{result.message}</p>
-            <p className="text-xs leading-relaxed text-zinc-500">
+            <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
               הנתונים הקיימים במכשיר לא שונו. ודאו שזהו קובץ גיבוי של MacroLift שהורד מהאפליקציה.
             </p>
           </>

@@ -42,7 +42,7 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -53,7 +53,7 @@ export default function BulkWeightModal({ onImport, onClose }: BulkWeightModalPr
             <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
               הדבק כאן נתונים מאקסל, Google Sheets או רשימת טקסט (כל שורה: תאריך ומשקל).
             </p>
-            <div className="mt-2 flex flex-col gap-0.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-500">
+            <div className="mt-2 flex flex-col gap-0.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
               <p>פורמטים נתמכים, שורה לכל שקילה:</p>
               <p dir="ltr" className="font-mono">
                 15/03/2026 68.2

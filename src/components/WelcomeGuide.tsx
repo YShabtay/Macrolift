@@ -48,7 +48,7 @@ function LocalDataIllustration() {
         <path d="M22.5 66v-3a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#18181b" strokeWidth="2" strokeLinecap="round" />
       </Phone>
       {/* Cloud, crossed out */}
-      <g transform="translate(40 36)" className="text-zinc-400 dark:text-zinc-500">
+      <g transform="translate(40 36)" className="text-zinc-400 dark:text-zinc-400">
         <path
           d="M22 52a15 15 0 0 1-1-30 20 20 0 0 1 38-3 14 14 0 0 1 2 33z"
           fill="none"
@@ -59,7 +59,7 @@ function LocalDataIllustration() {
         />
         <path d="M6 62 76 8" stroke="#ef4444" strokeWidth="4" strokeLinecap="round" />
       </g>
-      <path d="M128 70h-24" stroke="currentColor" className="text-zinc-400 dark:text-zinc-500" strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" />
+      <path d="M128 70h-24" stroke="currentColor" className="text-zinc-400 dark:text-zinc-400" strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -96,7 +96,7 @@ function HomeScreenIllustration() {
         <rect x="28" y="60" width="16" height="16" rx="4.5" fill={LIME} />
         <path d="M32 71v-6M40 71v-6M31 68h10" stroke="#18181b" strokeWidth="2.2" strokeLinecap="round" />
       </Phone>
-      <g className="text-zinc-400 dark:text-zinc-500" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <g className="text-zinc-400 dark:text-zinc-400" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d="M228 70h-18M214 65l-5 5 5 5" />
         <path d="M124 70h-18M110 65l-5 5 5 5" />
       </g>
@@ -126,7 +126,7 @@ function BackupIllustration() {
         <rect x="9" y="36" width="26" height="6" rx="3" className="fill-zinc-200 dark:fill-zinc-700" />
         <path d="M26 56v18M19 67l7 7 7-7" fill="none" stroke={LIME} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </Phone>
-      <g className="text-zinc-400 dark:text-zinc-500" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <g className="text-zinc-400 dark:text-zinc-400" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d="M228 72h-26M208 67l-5 5 5 5" />
         <path d="M130 72h-26M110 67l-5 5 5 5" />
       </g>
@@ -222,10 +222,10 @@ export default function WelcomeGuide({ onClose }: WelcomeGuideProps) {
     >
       <div className="glass-card neon-border flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-b-none shadow-glow animate-slide-up sm:rounded-b-2xl">
         <div className="flex items-center justify-between px-4 pt-4">
-          <span className="text-[11px] font-semibold text-zinc-500">
+          <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
             {index + 1} מתוך {cards.length}
           </span>
-          <button type="button" onClick={onClose} className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} className="tap flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
             דלג
             <X className="h-3.5 w-3.5" />
           </button>

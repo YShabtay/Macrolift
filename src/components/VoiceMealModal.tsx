@@ -158,7 +158,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
             type="button"
             onClick={closeModal}
             aria-label="סגירה"
-            className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -234,7 +234,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
           <div className="flex flex-col items-center gap-4 p-8 text-center">
             <Loader2 className="h-8 w-8 animate-spin text-lime-700 dark:text-lime-400" />
             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">מפענח מה אכלת ומחשב ערכים תזונתיים...</p>
-            <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">"{transcript}"</p>
+            <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">"{transcript}"</p>
           </div>
         )}
 
@@ -244,14 +244,14 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
             {isMissingKey ? (
               <>
                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">ניתוח AI לא מחובר</p>
-                <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+                <p className="max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   שירות ה-AI אינו זמין כרגע. נסו שוב מאוחר יותר.
                 </p>
               </>
             ) : (
               <>
                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">הניתוח נכשל</p>
-                <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">{errorMessage}</p>
+                <p className="max-w-xs text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{errorMessage}</p>
               </>
             )}
             <div className="flex gap-2">
@@ -270,7 +270,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
 
         {stage === 'review' && (
           <div className="flex flex-col gap-4 p-4">
-            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
               {rows.length === 1 ? 'זיהינו פריט אחד' : `זיהינו ${rows.length} פריטים`}. אפשר לתקן משקל או למחוק פריט לפני השמירה.
             </p>
 
@@ -284,7 +284,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{s.unitLabel ?? row.item.name}</p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                         {s.grams > 0 ? `${s.grams} גרם • ` : ''}{s.calories} קק״ל • {s.protein}ח׳ {s.fat}ש׳ {s.carbs}פ׳
                       </p>
                     </div>
@@ -295,13 +295,13 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
                         onValueChange={(text) => setRows((prev) => prev.map((r, i) => (i === index ? { ...r, gramsInput: text } : r)))}
                         className="w-16 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-center text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
                       />
-                      <span className="text-[11px] text-zinc-600 dark:text-zinc-500">גר׳</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-zinc-400">גר׳</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setRows((prev) => prev.filter((_, i) => i !== index))}
                       aria-label={`מחק ${row.item.name}`}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-red-500/10 hover:text-red-500"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 transition hover:bg-red-500/10 hover:text-red-500"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -309,7 +309,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
                 );
               })}
               {rows.length === 0 && (
-                <p className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-center text-xs text-zinc-600 dark:text-zinc-500">
+                <p className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-center text-xs text-zinc-600 dark:text-zinc-400">
                   כל הפריטים נמחקו. אפשר להקליט מחדש.
                 </p>
               )}
@@ -323,7 +323,7 @@ export default function VoiceMealModal({ meal: initialMeal, date, onClose, onCon
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-500">לאיזו ארוחה לשייך?</p>
+              <p className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">לאיזו ארוחה לשייך?</p>
               <div className="grid grid-cols-4 gap-2">
                 {MEAL_ORDER.map((m) => (
                   <button
@@ -367,7 +367,7 @@ function Total({ label, value, unit }: { label: string; value: number; unit?: st
         {value}
         {unit && <span className="text-[11px] font-semibold">{unit}</span>}
       </p>
-      <p className="text-[11px] text-zinc-600 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{label}</p>
     </div>
   );
 }

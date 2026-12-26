@@ -48,13 +48,13 @@ export default function WeightEditModal({ entry, takenDates, today, onSave, onDe
           <h3 id="weight-edit-title" className="font-bold text-zinc-900 dark:text-zinc-100">
             עריכת שקילה
           </h3>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="סגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">תאריך</label>
+          <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">תאריך</label>
           <DateField
             value={date}
             max={today}
@@ -65,7 +65,7 @@ export default function WeightEditModal({ entry, takenDates, today, onSave, onDe
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">משקל (ק״ג)</label>
+          <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">משקל (ק״ג)</label>
           <input
             type="number"
             inputMode="decimal"
@@ -84,7 +84,7 @@ export default function WeightEditModal({ entry, takenDates, today, onSave, onDe
 
         {replacesAnother && <p className="text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">כבר יש שקילה בתאריך הזה. השמירה תחליף אותה.</p>}
 
-        <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">הממוצע השבועי, הגרף, משקל היעד והבדיקות מתעדכנים לפי השקילה החדשה.</p>
+        <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">הממוצע השבועי, הגרף, משקל היעד והבדיקות מתעדכנים לפי השקילה החדשה.</p>
 
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={save} disabled={!canSave} className="btn-primary text-sm disabled:opacity-40">

@@ -86,7 +86,7 @@ export default function WorkoutCalendar({
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">לוח שנה ותכנון אימונים</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-500">שבצו את התוכנית שלכם לאורך השבוע ועקבו אחרי מה שכבר בוצע</p>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">שבצו את התוכנית שלכם לאורך השבוע ועקבו אחרי מה שכבר בוצע</p>
       </div>
 
       <FixedWeekCard key={fixedWeek?.join('') ?? 'off'} workoutPlan={workoutPlan} fixedWeek={fixedWeek} onSetFixedWeek={onSetFixedWeek} />
@@ -140,7 +140,7 @@ export default function WorkoutCalendar({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-zinc-600 dark:text-zinc-500 sm:gap-2">
+        <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 sm:gap-2">
           {WEEKDAY_LETTERS.map((w) => (
             <div key={w} className="py-1">
               {w}
@@ -203,7 +203,7 @@ function FixedWeekCard({
           <Repeat className="h-4 w-4 text-lime-700 dark:text-lime-400" />
           סידור שבועי קבוע
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-500">
+        <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           {fixedWeek
             ? 'פעיל: הלוח מתמלא לבד בכל שבוע. יום בודד אפשר לשנות בלחיצה עליו בלוח.'
             : 'בחרו פעם אחת את ימי האימון, והלוח יתמלא לבד בכל שבוע. שאר הימים יסומנו כמנוחה.'}
@@ -237,7 +237,7 @@ function FixedWeekCard({
       )}
 
       {isChanged && days.length > 0 && (
-        <p className="text-[11px] leading-relaxed text-zinc-500">השמירה מחליפה את השיבוץ מהיום והלאה. אימונים שכבר בוצעו ואימונים מותאמים נשארים.</p>
+        <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">השמירה מחליפה את השיבוץ מהיום והלאה. אימונים שכבר בוצעו ואימונים מותאמים נשארים.</p>
       )}
 
       {isChanged && days.length > 0 && (
@@ -296,11 +296,11 @@ function DayCell({
           <Dumbbell className="h-2.5 w-2.5" />
         </span>
       ) : isRest ? (
-        <Moon className="h-2.5 w-2.5 text-zinc-500 dark:text-zinc-600" />
+        <Moon className="h-2.5 w-2.5 text-zinc-500 dark:text-zinc-400" />
       ) : label ? (
         <>
           <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 sm:hidden" />
-          <span className="hidden max-w-full truncate text-[11px] text-zinc-600 dark:text-zinc-500 sm:block">{label}</span>
+          <span className="hidden max-w-full truncate text-[11px] text-zinc-600 dark:text-zinc-400 sm:block">{label}</span>
         </>
       ) : (
         <span className="h-1.5 w-1.5 sm:hidden" />
@@ -362,7 +362,7 @@ function SchedulerModal({
       >
         <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 p-4">
           <h3 className="font-bold text-zinc-900 dark:text-zinc-100">שיבוץ ל-{formatDateDisplay(date)}</h3>
-          <button type="button" onClick={onClose} aria-label="ביטול וסגירה" className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+          <button type="button" onClick={onClose} aria-label="ביטול וסגירה" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -381,10 +381,10 @@ function SchedulerModal({
                     : 'border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
               >
-                <Dumbbell className={`h-4 w-4 shrink-0 ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-600 dark:text-zinc-500'}`} />
+                <Dumbbell className={`h-4 w-4 shrink-0 ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-600 dark:text-zinc-400'}`} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm font-bold ${selected ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-800 dark:text-zinc-200'}`}>{day.dayLabel}</p>
-                  <p className="truncate text-xs text-zinc-600 dark:text-zinc-500">{day.focus}</p>
+                  <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{day.focus}</p>
                 </div>
                 {selected && <Check className="h-4 w-4 shrink-0 text-lime-700 dark:text-lime-400" />}
               </button>
@@ -400,7 +400,7 @@ function SchedulerModal({
                 : 'border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 hover:border-zinc-300 dark:hover:border-zinc-700'
             }`}
           >
-            <Moon className={`h-4 w-4 shrink-0 ${stagedDayId === REST_DAY_ID ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-600 dark:text-zinc-500'}`} />
+            <Moon className={`h-4 w-4 shrink-0 ${stagedDayId === REST_DAY_ID ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-600 dark:text-zinc-400'}`} />
             <span className={`text-sm font-bold ${stagedDayId === REST_DAY_ID ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-800 dark:text-zinc-200'}`}>
               יום מנוחה
             </span>
@@ -416,7 +416,7 @@ function SchedulerModal({
                 : 'border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 hover:border-zinc-300 dark:hover:border-zinc-700'
             }`}
           >
-            <Edit3 className={`h-4 w-4 shrink-0 ${showCustomInput ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-600 dark:text-zinc-500'}`} />
+            <Edit3 className={`h-4 w-4 shrink-0 ${showCustomInput ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-600 dark:text-zinc-400'}`} />
             <span className={`text-sm font-bold ${showCustomInput ? 'text-lime-700 dark:text-lime-400' : 'text-zinc-800 dark:text-zinc-200'}`}>
               אימון מותאם
             </span>

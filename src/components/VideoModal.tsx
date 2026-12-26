@@ -113,7 +113,7 @@ export default function VideoModal({ exercise, onClose }: VideoModalProps) {
               </span>
               <div>
                 <p className="text-base font-bold text-zinc-900 dark:text-zinc-100">מדריך טכניקה לתרגיל</p>
-                <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-500" dir="ltr">
+                <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400" dir="ltr">
                   {nameEn}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default function VideoModal({ exercise, onClose }: VideoModalProps) {
                 {MUSCLE_GROUP_LABELS[exercise.muscleGroup]}
               </span>
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-500">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
               {exercise.sets} סטים &middot; {exercise.repsRange} חזרות &middot; מנוחה {exercise.restSeconds} שנ׳
             </p>
           </div>
@@ -178,7 +178,7 @@ export default function VideoModal({ exercise, onClose }: VideoModalProps) {
               </a>
             )}
             {videoId && (
-              <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-zinc-600 underline dark:text-zinc-500">
+              <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-zinc-600 underline dark:text-zinc-400">
                 הסרטון לא נטען? חיפוש ביוטיוב
               </a>
             )}

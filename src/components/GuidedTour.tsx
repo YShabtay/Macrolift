@@ -175,7 +175,7 @@ export default function GuidedTour({ steps, onNavigate, onClose }: GuidedTourPro
             type="button"
             onClick={onClose}
             aria-label="סגירת הסיור"
-            className="shrink-0 rounded-md p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="shrink-0 rounded-md p-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -187,7 +187,7 @@ export default function GuidedTour({ steps, onNavigate, onClose }: GuidedTourPro
           {steps.map((s, i) => (
             <span key={s.id} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-lime-400' : 'w-1.5 bg-zinc-300 dark:bg-zinc-700'}`} />
           ))}
-          <span dir="rtl" className="mr-auto text-[11px] font-semibold text-zinc-500">
+          <span dir="rtl" className="mr-auto text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
             שלב {index + 1} מתוך {steps.length}
           </span>
         </div>
@@ -204,7 +204,7 @@ export default function GuidedTour({ steps, onNavigate, onClose }: GuidedTourPro
             </button>
           )}
           {!isLast && (
-            <button type="button" onClick={onClose} className="tap mr-auto text-xs font-semibold text-zinc-500 underline hover:text-zinc-800 dark:hover:text-zinc-200">
+            <button type="button" onClick={onClose} className="tap mr-auto text-xs font-semibold text-zinc-500 dark:text-zinc-400 underline hover:text-zinc-800 dark:hover:text-zinc-200">
               דלג
             </button>
           )}

@@ -126,7 +126,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
             type="button"
             onClick={onClose}
             aria-label="סגירה"
-            className="text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -134,7 +134,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
 
         <div className="flex flex-col gap-4 p-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">מין</label>
+            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">מין</label>
             <div className="grid grid-cols-2 gap-2">
               {(['male', 'female'] as const).map((g) => (
                 <button
@@ -198,7 +198,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
           </label>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">ימי אימון בשבוע</label>
+            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">ימי אימון בשבוע</label>
             <div className="grid grid-cols-5 gap-2">
               {TRAINING_DAYS_OPTIONS.map((d) => (
                 <button
@@ -242,7 +242,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">מטרה ראשית</label>
+            <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">מטרה ראשית</label>
             <div className="grid grid-cols-2 gap-2">
               {GOAL_OPTIONS.map(({ value, label }) => (
                 <button
@@ -284,7 +284,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
             {targetCheck?.error && <p className="mt-1.5 text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">{targetCheck.error}</p>}
             {targetCheck?.ok && targetCheck.warning && <p className="mt-1.5 text-[11px] leading-relaxed text-orange-700 dark:text-orange-400">{targetCheck.warning}</p>}
             {targetCheck === null && (
-              <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-500">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                 היעד נבדק על הממוצע השבועי, לא על שקילה בודדת. אפשר להשאיר ריק.
               </p>
             )}
@@ -292,7 +292,7 @@ export default function EditProfileModal({ metrics, currentWeightKg, onSave, onC
 
           {goal === 'gain_muscle' && (
             <div className="animate-fade-in">
-              <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">קצב</label>
+              <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">קצב</label>
               <div className="grid grid-cols-2 gap-2">
                 {GOAL_INTENSITY_OPTIONS.map(({ value, label }) => (
                   <button
@@ -358,7 +358,7 @@ function NumberField({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-500">{label}</label>
+      <label className="mb-1.5 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">{label}</label>
       <input
         type="number"
         inputMode="numeric"

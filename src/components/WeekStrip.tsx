@@ -61,9 +61,9 @@ export default function WeekStrip({ selectedDate, today, getDay, onSelect }: Wee
                 isSelected ? 'bg-lime-400 text-zinc-950' : 'hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
               }`}
             >
-              <span className={`text-[11px] font-semibold ${isSelected ? 'text-zinc-800' : 'text-zinc-500'}`}>{WEEKDAY_LETTERS[i]}</span>
+              <span className={`text-[11px] font-semibold ${isSelected ? 'text-zinc-800' : 'text-zinc-500 dark:text-zinc-400'}`}>{WEEKDAY_LETTERS[i]}</span>
               <span className={`text-sm font-extrabold tabular-nums ${isSelected ? '' : 'text-zinc-900 dark:text-zinc-100'}`}>{Number(date.slice(8))}</span>
-              <span className={`text-[11px] font-semibold tabular-nums ${isSelected ? 'text-zinc-800' : 'text-zinc-500'}`}>{day.kcal !== null ? day.kcal : '-'}</span>
+              <span className={`text-[11px] font-semibold tabular-nums ${isSelected ? 'text-zinc-800' : 'text-zinc-500 dark:text-zinc-400'}`}>{day.kcal !== null ? day.kcal : '-'}</span>
               <span aria-hidden="true" className={`h-1 w-1 rounded-full ${isSelected ? 'bg-zinc-900' : DOT[day.status]}`} />
             </button>
           );
