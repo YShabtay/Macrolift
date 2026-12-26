@@ -117,10 +117,11 @@ Most tracking apps share the same weaknesses:
 - Meal photo analysis and voice-to-meal parsing.
 
 **Product & reliability**
-- Optional accounts (email and password): the data is saved to the cloud and follows the person between devices, with a password reset by a code sent by e-mail. Without an account everything stays on the device, and progress photos stay there either way.
+- Optional accounts (email and password): the data is saved to the cloud and follows the person between devices, with a password reset by a code sent by e-mail. Without an account everything stays on the device, and progress photos stay there either way. People who already have data are offered an account once.
+- "Keep me signed in" is on by default; without it, closing the site signs out. A sign-in ended by the server (a password change on another device) leads back to the opening screen with an explanation, while a missing connection never signs anyone out. With an account the backup reminders stop and the backup tools are tucked away.
 - Installable PWA with offline support, an install guide for iOS/Android, and background update checks with a "new version" prompt. A new version found right after the app opens is applied without asking, and the profile shows the running build and has a "check for update" button that compares it with the live one and can force the update (service worker and caches only, never the saved data).
 - Defensive data layer: schema versioning and migrations, sanitising of stored data on boot, per-screen error boundaries, and a recovery path if a chunk fails to load.
-- Backup reminders, JSON export/import and CSV export.
+- JSON export/import and CSV export, with backup reminders for people without an account.
 - Automatic on-device safety copies in IndexedDB (daily, last 7 days, plus a copy before every reset, import or restore). They are offered for restore when the app opens with its data missing, reset can be undone in one tap, and a list in the profile restores any copy. Same-origin by design: they protect against mistakes and bugs, not against clearing all site data.
 
 ---
@@ -158,6 +159,8 @@ src/services/     Storage, Gemini clients, barcode lookup
 src/utils/        Pure logic: nutrition model, volume, trends, migrations
 src/hooks/        Reusable hooks (install banner, visual viewport, ...)
 src/data/         Workout templates, muscle labels and the local food database
+supabase/         Database tables and row level security for the optional accounts
+tests/            Tests of the serverless proxy
 ```
 
 ---
@@ -188,6 +191,8 @@ npm test
 | Home programs (`homeWorkoutTemplates`, `programSelection`) | Every equipment/level/frequency combination: only owned equipment, big muscles in an effective weekly range, no session overloading one muscle, swap options that suit the equipment |
 | Workout weeks (`workoutStats`, `streaks`) | The counter wrapping after the plan's sessions (1/3, 2/3, 3/3, then 1/3), a limit that follows the plan, an unfinished or finished week reading 0 after its 7 days, future dates ignored, a Sun/Tue/Thu week followed by a Sat/Mon/Wed week keeps the streak, a short latest block does not break it but a missed block does, one missed session forgiven |
 | Weekly summary (`weeklySummary`) | Step average over the finished days with a missing day as 0 (today's partial count left out), calories and protein averaged over finished days, the calorie target being the days' real targets (step calories of the chosen mode included), weight as the weekly average and its change from the last week's average |
+| Cloud sync (`syncEngine`) | A second device receiving the data, photos never uploaded and kept on the device, no download when nothing changed, asking instead of overwriting when both sides changed or a device with its own data joins, an untouched device taking the cloud copy |
+| AI proxy (`geminiProxy`) | The site's own requests let through; another site, a missing Origin or a garbled one refused |
 | Exercise videos (`exerciseVideos`) | Every video id in the built-in gym and home programs is a well-formed YouTube id, every exercise has a technique video except those listed on purpose, and an exercise added from the plan builder's library gets its video too |
 | Session length (`sessionDuration`) | The plan's sessions timed from their own sets and rests (45 s of work per set plus the rest, a 5-minute warm-up), longer for more sets or longer rests, averaged over the plan's sessions, an hour when there is no plan, kept between 25 and 90 minutes, and the training calories scaling with it |
 | Goal periods (`phases`) | One open period derived from the goal when none were saved, a goal change closing the open period the day before and starting a new one today (or changing a period that started today), the weigh-ins and photos of one period (a photo from before it as the starting point), the period's weekly-average story, overlapping or malformed periods rejected, and stored or restored data cleaned |
@@ -221,6 +226,15 @@ npm run dev
 3. Set a quota or budget for the key in Google Cloud / AI Studio.
 
 Without a key the app still works; only the AI features are unavailable.
+
+### Accounts (Supabase)
+
+The app is built against the author's own Supabase project (its URL and publishable key are public by design and live in `src/services/cloud.ts`). To use your own:
+
+1. Create a project and run [`supabase/setup.sql`](supabase/setup.sql) in its SQL editor.
+2. Turn off *Confirm email* under *Authentication*.
+3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY`, and put the same URL in the `connect-src` of the content security policy in `vercel.json`.
+4. For password reset, configure a custom SMTP sender and put `{{ .Token }}` in the *Reset password* e-mail template.
 
 ---
 
