@@ -23,7 +23,7 @@ function getEnergyExplanation(metrics: UserMetrics, nutritionPlan: NutritionPlan
     sessionMinutes: metrics.sessionMinutes,
   });
   const adjustment = Math.round(metrics.tdeeAdjustmentKcal ?? 0);
-  const parts = `חילוף החומרים שלך במנוחה (BMR) הוא ${nutritionPlan.bmr} קק״ל ליום. החיים הרגילים של אדם פעיל במידה קלה, כולל הליכה בסיסית, מוסיפים ${energy.baseKcal}. עוד כ-${energy.stepsKcal} מהליכה מעל 4,000 צעדים (הממוצע שלך: ${metrics.averageDailySteps.toLocaleString('he-IL')}), וכ-${energy.trainingKcal} ליום מ-${metrics.trainingDaysPerWeek} אימוני כוח בשבוע${metrics.sessionMinutes ? ` (כ-${metrics.sessionMinutes} דקות כל אחד, לפי הסטים והמנוחות של התוכנית שלך)` : ''}.`;
+  const parts = `חילוף החומרים שלך במנוחה (BMR) הוא ${nutritionPlan.bmr} קק״ל ליום. יחד עם החיים הרגילים (אדם פעיל במידה קלה, כולל הליכה בסיסית) זה עולה ל-${energy.baseKcal}. עוד כ-${energy.stepsKcal} מהליכה מעל 4,000 צעדים (הממוצע שלך: ${metrics.averageDailySteps.toLocaleString('he-IL')}), וכ-${energy.trainingKcal} ליום מ-${metrics.trainingDaysPerWeek} אימוני כוח בשבוע${metrics.sessionMinutes ? ` (כ-${metrics.sessionMinutes} דקות כל אחד, לפי הסטים והמנוחות של התוכנית שלך)` : ''}.`;
   const personal = adjustment !== 0 ? ` בנוסף יש התאמה אישית (${adjustment > 0 ? 'תוספת' : 'הפחתה'} של ${Math.abs(adjustment)} קק״ל), לפי מה שאכלת ואיך המשקל שלך השתנה.` : '';
   return `${parts}${personal} אנחנו מעריכים שאתה שורף בממוצע ${nutritionPlan.tdee} קק״ל ביום (TDEE) - זו נקודת הייחוס לחישוב היעד הקלורי שלך. זו הערכה: חילוף החומרים של אנשים שונה בכ-10%, ולכן מומלץ לבדוק אותה מול המשקל שלך (ראה "כיול אישי" בעמוד ההתקדמות).`;
 }
@@ -46,12 +46,15 @@ function getGoalExplanation(metrics: UserMetrics, nutritionPlan: NutritionPlan):
     }
     case 'lose_weight': {
       const rangeNote = range
-        ? ` מכיוון שהתחזוקה היא הערכה, הטווח הוא ${rangeText} קק״ל, והיעד מתחיל בקצה הגבוה שלו, כדי שהירידה תהיה מתונה ובטוחה לשריר גם אם התחזוקה שלך גבוהה מההערכה. אחרי שבועיים, אם הממוצע השבועי של המשקל לא יורד, אפשר לרדת לכיוון הקצה הנמוך.`
+        ? ` מכיוון שהתחזוקה היא הערכה, הטווח הוא ${rangeText} קק״ל, והיעד מתחיל בקצה הגבוה שלו, כדי שהירידה תהיה מתונה גם אם התחזוקה שלך גבוהה מההערכה. לכן ההפרש מההערכה קטן מהגירעון המתוכנן (${offset}). אחרי שבועיים, אם הממוצע השבועי של המשקל לא יורד, אפשר לרדת לכיוון הקצה הנמוך.`
         : '';
-      return `בחרת בירידה במשקל – גירעון של כ-${offset} קק״ל ביום מתחת לתחזוקה (ולא מתחת לחילוף החומרים הבסיסי שלך), קצב שנחשב בטוח ובר-קיימא לירידה בשומן תוך שמירה מרבית על מסת השריר.${rangeNote}`;
+      const gap = nutritionPlan.tdee - nutritionPlan.targetCalories;
+      const gapText = gap > 0 ? `היעד שלך נמוך ב-${gap} קק״ל ביום מהערכת התחזוקה` : 'היעד שלך בגובה הערכת התחזוקה';
+      const safety = getLowIntakeWarning(metrics) ? '' : ' זה קצב מתון, ששומר על מסת השריר.';
+      return `בחרת בירידה במשקל. ${gapText}, והוא לא יורד מתחת לחילוף החומרים הבסיסי שלך ולא מתחת למינימום של האפליקציה.${safety}${rangeNote}`;
     }
     case 'recomp':
-      return `בחרת בשיפור הרכב גוף – גירעון קל של כ-${offset} קק״ל (כ-5% מתחת לתחזוקה) מאפשר ירידה הדרגתית בשומן תוך שמירה על מסת השריר, בשילוב אימוני כוח וחלבון גבוה.${range ? ` הטווח הוא ${rangeText} קק״ל.` : ''}`;
+      return `בחרת בשיפור הרכב גוף – גירעון קל של כ-${Math.max(0, nutritionPlan.tdee - nutritionPlan.targetCalories)} קק״ל (עד כ-5% מתחת לתחזוקה) מאפשר ירידה הדרגתית בשומן תוך שמירה על מסת השריר, בשילוב אימוני כוח וחלבון גבוה.${range ? ` הטווח הוא ${rangeText} קק״ל.` : ''}`;
     case 'maintain':
     default:
       return `בחרת בשמירה על המשקל – היעד הקלורי שלך נקבע לפי התחזוקה (TDEE), כדי לשמר את המשקל הנוכחי תוך שיפור הרגלים ואיכות התזונה.${range ? ` הטווח הוא ${rangeText} קק״ל.` : ''}`;

@@ -217,7 +217,7 @@ interface DashboardProps {
   onClearStepRebalance: () => void;
   userId: string;
   onRestoreSnapshot: (snapshot: Snapshot) => Promise<boolean>;
-  onReset: () => void | Promise<void>;
+  onReset: (deleteCopies: boolean) => void | Promise<void>;
   onLogout: () => void;
 }
 
@@ -1329,13 +1329,14 @@ function NutritionCard({
   const remainingCalories = targetCalories - eaten.calories;
   const isOver = remainingCalories < 0;
   const isCovered = isOver && coverage.isCovered;
+  const isClosed = !isOver && coverage.isDayClosed;
   const progressPercent = targetCalories > 0 ? Math.min((eaten.calories / targetCalories) * 100, 100) : 0;
 
   return (
     <div className="glass-card flex flex-col p-5 transition hover:border-lime-400/30 hover:shadow-glow sm:p-6">
       <div className="mb-4 flex items-center gap-2">
         <Flame className="h-5 w-5 text-orange-700 dark:text-orange-400" />
-        <h2 className="font-bold text-zinc-900 dark:text-zinc-100">{isCovered ? 'היעד היומי' : isOver ? 'חריגה מהיעד' : 'נשארו להיום'}</h2>
+        <h2 className="font-bold text-zinc-900 dark:text-zinc-100">{isCovered ? 'היעד היומי' : isOver ? 'חריגה מהיעד' : isClosed ? 'היום סגור' : 'נשארו להיום'}</h2>
       </div>
 
       {isCovered ? (
@@ -1354,7 +1355,7 @@ function NutritionCard({
             {formatMacro(Math.abs(remainingCalories))}
           </p>
           <p className="text-xs text-zinc-600 dark:text-zinc-500">
-            {isOver ? 'קק״ל מעל היעד' : 'קק״ל שנותרו'} · נצרכו {formatMacro(eaten.calories)} מתוך {formatMacro(targetCalories)} קק״ל
+            {isOver ? 'קק״ל מעל היעד' : isClosed ? 'קק״ל נחסכו' : 'קק״ל שנותרו'} · נצרכו {formatMacro(eaten.calories)} מתוך {formatMacro(targetCalories)} קק״ל
           </p>
 
         </>

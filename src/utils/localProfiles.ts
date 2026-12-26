@@ -89,6 +89,11 @@ export async function ensureGuestSession(): Promise<string> {
   return GUEST_USER_ID;
 }
 
+/** Whether this device already has its guest profile (so its owner already went through the opening confirmation). */
+export async function hasGuestProfile(): Promise<boolean> {
+  return (await storageService.getUsers()).some((u) => u.id === GUEST_USER_ID);
+}
+
 /** One-tap entry: opens the guest profile (creating it the first time). */
 export function startGuestSession(): Promise<string> {
   return ensureGuestSession();

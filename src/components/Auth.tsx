@@ -5,7 +5,8 @@ import type { AuthUser } from '../utils/authStorage';
 import { ThemeToggleButton } from './ThemeToggle';
 import Toast from './Toast';
 import { startDemoSession } from '../utils/demoData';
-import { isLocalProfile, openLocalProfile, restoreProfileFromBackup, startGuestSession } from '../utils/localProfiles';
+import MedicalDisclaimerModal from './MedicalDisclaimerModal';
+import { hasGuestProfile, isLocalProfile, openLocalProfile, restoreProfileFromBackup, startGuestSession } from '../utils/localProfiles';
 import RestoreResultModal, { type RestoreResult } from './RestoreResultModal';
 import WelcomeScreen from './WelcomeScreen';
 import { cloudSignIn, cloudSignUp, CloudError, PASSWORD_RESET_READY } from '../services/cloud';
@@ -113,7 +114,15 @@ export default function Auth({ onAuthenticated }: AuthProps) {
     }
   }
 
-  async function handleGuestStart() {
+  const [isGuestDisclaimerOpen, setIsGuestDisclaimerOpen] = useState(false);
+
+  async function handleGuestStart(confirmed = false) {
+    // A new guest sees the same health notice and age confirmation as the questionnaire ends with.
+    if (!confirmed && !(await hasGuestProfile())) {
+      setIsGuestDisclaimerOpen(true);
+      return;
+    }
+    setIsGuestDisclaimerOpen(false);
     setIsGuestLoading(true);
     try {
       onAuthenticated(await startGuestSession());
@@ -221,6 +230,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   // Shared by both views: the hidden file picker for restoring a backup, the result dialog and the toast.
   const overlays = (
     <>
+      {isGuestDisclaimerOpen && <MedicalDisclaimerModal onConfirm={() => void handleGuestStart(true)} onCancel={() => setIsGuestDisclaimerOpen(false)} />}
       <input ref={restoreInputRef} type="file" accept="application/json,.json" className="hidden" onChange={handleRestoreFile} />
       {restoreOutcome && (
         <RestoreResultModal

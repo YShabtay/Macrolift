@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { useDialog } from '../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 
 interface ResetConfirmModalProps {
-  onConfirm: () => void;
+  /** `deleteCopies`: also drop the automatic copies kept on the device, so nothing can be restored. */
+  onConfirm: (deleteCopies: boolean) => void;
   onClose: () => void;
 }
 
 export default function ResetConfirmModal({ onConfirm, onClose }: ResetConfirmModalProps) {
   const dialogRef = useDialog(onClose);
+  const [deleteCopies, setDeleteCopies] = useState(false);
   return createPortal(
     <div ref={dialogRef}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/85 p-4 backdrop-blur-sm animate-fade-in"
@@ -36,14 +39,19 @@ export default function ResetConfirmModal({ onConfirm, onClose }: ResetConfirmMo
         </div>
 
         <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-          כל היסטוריית האימונים והשקילות, יומן התזונה, תמונות ההתקדמות ומדידות ההיקפים - <b>יימחקו לצמיתות</b> מהמכשיר
-          הזה (ואם מחובר חשבון, גם מהענן), ושאלון ה-Onboarding ייפתח מחדש. פעולה זו אינה הפיכה.
+          כל היסטוריית האימונים והשקילות, יומן התזונה, תמונות ההתקדמות ומדידות ההיקפים <b>יימחקו</b> מהמכשיר הזה (ואם מחובר
+          חשבון, גם מהענן), ושאלון הפתיחה ייפתח מחדש. לפני המחיקה נשמר במכשיר עותק, כדי שאפשר יהיה לבטל.
         </p>
+
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+          <input type="checkbox" checked={deleteCopies} onChange={(e) => setDeleteCopies(e.target.checked)} className="mt-0.5 h-4 w-4 accent-red-500" />
+          <span className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">למחוק גם את העותקים השמורים במכשיר. אז אי אפשר לבטל.</span>
+        </label>
 
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={() => onConfirm(deleteCopies)}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-600 active:scale-95"
           >
             <Trash2 className="h-4 w-4" />

@@ -4,6 +4,8 @@ import { sanitizeDecimalText } from '../utils/decimalInput';
 type DecimalInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'inputMode'> & {
   value: string;
   onValueChange: (value: string) => void;
+  /** Keeps a typed minus or letters, so the form can say they are wrong instead of silently dropping them. */
+  allowInvalid?: boolean;
 };
 
 /**
@@ -12,7 +14,7 @@ type DecimalInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'v
  * dot, converting a typed comma to a dot, so the stored text always works with Number().
  * Forced LTR so a trailing dot isn't drawn on the wrong side of the digits inside the RTL page.
  */
-export default function DecimalInput({ value, onValueChange, ...rest }: DecimalInputProps) {
+export default function DecimalInput({ value, onValueChange, allowInvalid = false, ...rest }: DecimalInputProps) {
   return (
     <input
       {...rest}
@@ -21,7 +23,7 @@ export default function DecimalInput({ value, onValueChange, ...rest }: DecimalI
       autoComplete="off"
       dir="ltr"
       value={value}
-      onChange={(e) => onValueChange(sanitizeDecimalText(e.target.value))}
+      onChange={(e) => onValueChange(allowInvalid ? e.target.value.replace(/[,٫]/g, '.') : sanitizeDecimalText(e.target.value))}
     />
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pencil, Trophy } from 'lucide-react';
 import type { Exercise, SetLog, SetProgressEntry } from '../types/fitness';
 import DecimalInput from './DecimalInput';
-import { parseDecimal } from '../utils/decimalInput';
+import { parseStrictNumber } from '../utils/entryInput';
 import { BAR_KG, buildWarmupSets, getPlatesPerSide } from '../utils/plates';
 import { getSetDefaults, MAX_SET_REPS, MAX_SET_WEIGHT_KG, parseRepsUpperBound, type SessionLog } from '../utils/setLogs';
 
@@ -19,13 +19,24 @@ interface ExerciseSetsProps {
 }
 
 const parseWeight = (text: string): number | undefined => {
-  const n = parseDecimal(text);
-  return n === null ? undefined : Math.min(n, MAX_SET_WEIGHT_KG);
+  const n = parseStrictNumber(text);
+  return text.trim() === '' || Number.isNaN(n) ? undefined : n;
 };
 const parseReps = (text: string): number | undefined => {
-  const n = parseDecimal(text);
-  return n === null ? undefined : Math.min(Math.round(n), MAX_SET_REPS);
+  const n = parseWeight(text);
+  return n === undefined ? undefined : Math.round(n);
 };
+
+/** Why the typed weight / reps can't be saved, or null. */
+function getSetError(weight: string, reps: string): string | null {
+  const bad = (text: string, max: number) => {
+    const n = parseStrictNumber(text);
+    return Number.isNaN(n) || n > max;
+  };
+  if (bad(weight, MAX_SET_WEIGHT_KG)) return `משקל: מספר בין 0 ל-${MAX_SET_WEIGHT_KG}`;
+  if (bad(reps, MAX_SET_REPS)) return `חזרות: מספר בין 0 ל-${MAX_SET_REPS}`;
+  return null;
+}
 
 const toText = (n: number | undefined): string => (n === undefined ? '' : String(n));
 
@@ -55,6 +66,7 @@ export default function ExerciseSets({ exercise, entry, lastSession, onToggle, o
   const values = draft && draft.key === draftKey ? draft : { key: draftKey, ...defaults };
 
   const currentLog: SetLog = { weightKg: parseWeight(values.weight), reps: parseReps(values.reps) };
+  const setError = getSetError(values.weight, values.reps);
   const isBarbell = exercise.equipment === 'barbell';
   const plates = getPlatesPerSide(currentLog.weightKg ?? 0);
   const warmups = isBarbell && currentIndex === 0 ? buildWarmupSets(currentLog.weightKg ?? 0) : [];
@@ -71,7 +83,11 @@ export default function ExerciseSets({ exercise, entry, lastSession, onToggle, o
             <button
               key={i}
               type="button"
-              onClick={() => onToggle(i, i >= completed ? currentLog : undefined)}
+              onClick={() => {
+                // Unticking is always allowed; ticking waits until the typed numbers make sense.
+                if (i >= completed && setError) return;
+                onToggle(i, i >= completed ? currentLog : undefined);
+              }}
               aria-label={`סט ${i + 1} מתוך ${exercise.sets} - ${exercise.name}`}
               aria-pressed={setDone}
               className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition active:scale-90 ${
@@ -93,6 +109,7 @@ export default function ExerciseSets({ exercise, entry, lastSession, onToggle, o
             <DecimalInput
               value={values.weight}
               onValueChange={(weight) => setDraft({ ...values, weight })}
+              allowInvalid
               placeholder="0"
               aria-label={`משקל בק״ג לסט ${currentIndex + 1} - ${exercise.name}`}
               className="h-9 w-16 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
@@ -101,12 +118,18 @@ export default function ExerciseSets({ exercise, entry, lastSession, onToggle, o
             <DecimalInput
               value={values.reps}
               onValueChange={(reps) => setDraft({ ...values, reps })}
+              allowInvalid
               placeholder="0"
               aria-label={`חזרות לסט ${currentIndex + 1} - ${exercise.name}`}
               className="h-9 w-14 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
             />
             <span className="text-[11px] text-zinc-500">חזרות</span>
           </div>
+          {setError && (
+            <p role="alert" className="mt-1.5 text-[11px] font-semibold text-orange-700 dark:text-orange-400">
+              {setError}
+            </p>
+          )}
           {isBarbell && currentLog.weightKg !== undefined && currentLog.weightKg > BAR_KG && (
             <div className="mt-1.5 text-[11px] text-zinc-600 dark:text-zinc-400">
               <p>
@@ -191,14 +214,15 @@ function EditSetRow({ index, set, onChange }: { index: number; set: SetLog; onCh
   const [reps, setReps] = useState(toText(set.reps));
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span className="w-10 shrink-0 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">סט {index + 1}</span>
       <DecimalInput
         value={weight}
         onValueChange={(text) => {
           setWeight(text);
-          onChange({ weightKg: parseWeight(text), reps: parseReps(reps) });
+          if (!getSetError(text, reps)) onChange({ weightKg: parseWeight(text), reps: parseReps(reps) });
         }}
+        allowInvalid
         placeholder="0"
         aria-label={`תיקון משקל סט ${index + 1}`}
         className="h-9 w-16 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
@@ -208,13 +232,15 @@ function EditSetRow({ index, set, onChange }: { index: number; set: SetLog; onCh
         value={reps}
         onValueChange={(text) => {
           setReps(text);
-          onChange({ weightKg: parseWeight(weight), reps: parseReps(text) });
+          if (!getSetError(weight, text)) onChange({ weightKg: parseWeight(weight), reps: parseReps(text) });
         }}
+        allowInvalid
         placeholder="0"
         aria-label={`תיקון חזרות סט ${index + 1}`}
         className="h-9 w-14 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
       />
       <span className="text-[11px] text-zinc-500">חזרות</span>
+      {getSetError(weight, reps) && <span role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">{getSetError(weight, reps)}</span>}
     </div>
   );
 }

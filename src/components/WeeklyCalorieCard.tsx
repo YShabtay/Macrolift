@@ -4,7 +4,7 @@ import { formatDateDisplay } from '../utils/weightCalculations';
 import { MAX_CARRY_KCAL } from '../utils/weekCarry';
 
 /** The week's calorie budget at a glance, and (for the current week) a gentle pace for today. Information only: the daily target is unchanged. */
-export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKcal = null, balanceKcal = null, hideCarryNote = false }: { budget: WeeklyCalorieBudget; /** Hides the line about what earlier weeks left, once it has been dealt with on an earlier day of this week. */ hideCarryNote?: boolean; /** False while looking at yesterday (still being filled in): the wording says "this day" instead of "today". */ isToday?: boolean; /** For a week that is over: what it left on the balance of the week after it (positive = not eaten, negative = owed). */ carriedOutKcal?: number | null; /** Eaten minus target for the week up to the day, with what the earlier weeks left taken into account (negative = under). */ balanceKcal?: number | null }) {
+export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKcal = null, balanceKcal = null, hideCarryNote = false, dayClosed = false }: { budget: WeeklyCalorieBudget; /** Today was marked as done eating, so there is nothing to recommend any more. */ dayClosed?: boolean; /** Hides the line about what earlier weeks left, once it has been dealt with on an earlier day of this week. */ hideCarryNote?: boolean; /** False while looking at yesterday (still being filled in): the wording says "this day" instead of "today". */ isToday?: boolean; /** For a week that is over: what it left on the balance of the week after it (positive = not eaten, negative = owed). */ carriedOutKcal?: number | null; /** Eaten minus target for the week up to the day, with what the earlier weeks left taken into account (negative = under). */ balanceKcal?: number | null }) {
   const percent = budget.weeklyTarget > 0 ? Math.min(Math.round((budget.eaten / budget.weeklyTarget) * 100), 100) : 0;
   const isOver = budget.remaining < 0;
 
@@ -57,7 +57,7 @@ export default function WeeklyCalorieCard({ budget, isToday = true, carriedOutKc
             ` ${(budget.remaining - carriedOutKcal).toLocaleString()} קק״ל נוספים לא עברו הלאה: קלוריות מצעדים שלא נוצלו פגות בסוף השבוע, ומה שמעל ${MAX_CARRY_KCAL} קק״ל נחתך.`}
         </p>
       )}
-      {budget.pace && shouldShowPace(budget.pace) && (
+      {!dayClosed && budget.pace && shouldShowPace(budget.pace) && (
         <p className="mt-3 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
           <span className="font-bold">{isToday ? 'מומלץ להיום' : 'מומלץ ליום הזה'}: {budget.pace.kcal.toLocaleString()} קק״ל</span>
           {budget.pace.kcal !== budget.pace.target && <span className="text-zinc-500"> (היעד היומי {budget.pace.target.toLocaleString()})</span>}

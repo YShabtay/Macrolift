@@ -7,6 +7,7 @@ import { COMMON_FOODS } from '../data/commonFoods';
 import { storageService } from '../services/storageService';
 import { getEntryError } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
+import { getMacroMismatch, gramsFromQuantity, parseStrictNumber } from '../utils/entryInput';
 import { scaleEntryToWeight } from '../utils/entryScaling';
 import { findServingUnitsByName, formatServingQuantity, formatUnitCount, unitsToGrams } from '../utils/servingUnits';
 
@@ -19,7 +20,9 @@ interface EditMealModalProps {
 export default function EditMealModal({ entry, onSave, onClose }: EditMealModalProps) {
   const dialogRef = useDialog(onClose);
   const [name, setName] = useState(entry.name);
-  const [weightGrams, setWeightGrams] = useState(entry.weightGrams != null ? String(entry.weightGrams) : '');
+  // An entry saved with only an amount text ("100") still opens with its weight.
+  const originalWeight = entry.weightGrams ?? gramsFromQuantity(entry.quantity);
+  const [weightGrams, setWeightGrams] = useState(originalWeight != null ? String(originalWeight) : '');
   const [calories, setCalories] = useState(String(entry.calories));
   const [proteinG, setProteinG] = useState(String(entry.proteinG));
   const [carbsG, setCarbsG] = useState(String(entry.carbsG));
@@ -29,7 +32,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
 
   function followWeight(grams: number) {
     if (valuesEditedByHand) return;
-    const scaled = scaleEntryToWeight(entry, grams);
+    const scaled = scaleEntryToWeight({ ...entry, weightGrams: originalWeight }, grams);
     if (!scaled) return;
     setCalories(String(scaled.calories));
     setProteinG(String(scaled.proteinG));
@@ -85,7 +88,6 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
     if (selectedUnit && Number.isFinite(q) && q > 0) changeWeight(String(unitsToGrams(q, selectedUnit)));
   }
 
-  const originalWeight = entry.weightGrams;
   const currentWeight = Number(weightGrams);
   const canRecalculateByWeight =
     originalWeight !== undefined &&
@@ -97,7 +99,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
 
   /** For values the user changed by hand: put them back to the weight's ratio. */
   function handleRecalculateByWeight() {
-    const scaled = scaleEntryToWeight(entry, currentWeight);
+    const scaled = scaleEntryToWeight({ ...entry, weightGrams: originalWeight }, currentWeight);
     if (!canRecalculateByWeight || !scaled) return;
     setCalories(String(scaled.calories));
     setProteinG(String(scaled.proteinG));
@@ -107,10 +109,11 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
   }
 
   function handleSave() {
-    const cal = Number(calories);
+    const cal = parseStrictNumber(calories);
+    const macros = { proteinG: parseStrictNumber(proteinG), fatG: parseStrictNumber(fatG), carbsG: parseStrictNumber(carbsG) };
     const invalid = !name.trim()
       ? 'יש להזין שם מזון'
-      : getEntryError({ calories: cal, proteinG: Number(proteinG) || 0, fatG: Number(fatG) || 0, carbsG: Number(carbsG) || 0, weightGrams: weightGrams.trim() ? Number(weightGrams) : undefined });
+      : getEntryError({ calories: cal, ...macros, weightGrams: weightGrams.trim() ? parseStrictNumber(weightGrams) : undefined });
     setError(invalid);
     if (invalid) return;
 
@@ -129,9 +132,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
           ? entry.unitLabel
           : undefined,
       calories: cal,
-      proteinG: Number(proteinG) || 0,
-      carbsG: Number(carbsG) || 0,
-      fatG: Number(fatG) || 0,
+      ...macros,
     });
     onClose();
   }
@@ -209,6 +210,7 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
               <DecimalInput
                 value={weightGrams}
                 onValueChange={changeWeight}
+                allowInvalid
                 placeholder="לא צויין"
                 className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-lime-400"
               />
@@ -236,6 +238,11 @@ export default function EditMealModal({ entry, onSave, onClose }: EditMealModalP
             <NumberField label="שומן (גר׳)" value={fatG} onChange={changeValue(setFatG)} valueClassName="text-yellow-700 dark:text-yellow-400" />
           </div>
 
+          {getMacroMismatch(parseStrictNumber(calories), parseStrictNumber(proteinG), parseStrictNumber(fatG), parseStrictNumber(carbsG)) && (
+            <p role="status" className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
+              {getMacroMismatch(parseStrictNumber(calories), parseStrictNumber(proteinG), parseStrictNumber(fatG), parseStrictNumber(carbsG))}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">
               {error}
@@ -269,6 +276,7 @@ function NumberField({
       <DecimalInput
         value={value}
         onValueChange={onChange}
+        allowInvalid
         className={`w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-center text-sm font-bold outline-none focus:border-lime-400 ${valueClassName}`}
       />
     </div>

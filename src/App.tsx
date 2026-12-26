@@ -385,7 +385,7 @@ export default function App() {
     setAppState((prev) => (prev && !prev.foodLog.some((f) => f.id === entry.id) ? { ...prev, foodLog: [...prev.foodLog, entry] } : prev));
   }
 
-  async function handleReset() {
+  async function handleReset(deleteCopies = false) {
     cancelRestTimer();
     setDeletedFood(null);
     try {
@@ -394,7 +394,11 @@ export default function App() {
       setResetError(RESET_OFFLINE);
       return;
     }
-    if (userId && appState) {
+    if (userId && deleteCopies) {
+      await snapshotStore.removeAllFor(userId).catch(() => {});
+      setUndoResetSnapshot(null);
+      markSnapshotsDismissed(userId);
+    } else if (userId && appState) {
       // Copy first, then delete: if the copy can't be written the reset still proceeds (the user confirmed it), just without undo.
       const copy = await snapshotStore.saveSafety(userId, appState, 'before-reset').catch(() => null);
       setUndoResetSnapshot(copy);

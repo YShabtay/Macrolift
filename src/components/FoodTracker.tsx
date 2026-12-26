@@ -52,10 +52,10 @@ import VoiceMealModal from './VoiceMealModal';
 import Toast from './Toast';
 import { getEntryError } from '../utils/foodLimits';
 import DecimalInput from './DecimalInput';
+import { getMacroMismatch, getQuantityError, gramsFromQuantity, parseStrictNumber } from '../utils/entryInput';
 import EditMealModal from './EditMealModal';
 import PwaInstallBanner from './PwaInstallBanner';
 import { useInstallBanner } from '../hooks/useInstallBanner';
-import { parseDecimal } from '../utils/decimalInput';
 import { calculateRemaining, getEntriesForDate, getEntryTitle, getMealForCurrentTime, MEAL_LABELS, MEAL_ORDER, sumTotals } from '../utils/nutritionLog';
 import { formatDateDisplay, getWeekStart, parseIsoDate } from '../utils/weightCalculations';
 import { formatMacro } from '../utils/formatMacro';
@@ -100,6 +100,8 @@ interface FoodTrackerProps {
 }
 
 const SETTLEMENT_WEEKDAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+/** A week over or under by less than this is rounding, not a real difference. */
+const ROUNDING_KCAL = 10;
 const settlementDayName = (date: string) => `${SETTLEMENT_WEEKDAYS[parseIsoDate(date).getDay()]} ${formatDateDisplay(date)}`;
 
 /** What happened to a day's calories in the week's balance: which later day used its savings, or which savings covered its overshoot, and what is still open. */
@@ -401,8 +403,8 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
               const n = (v: number) => Math.abs(v).toLocaleString('he-IL');
               const dayWord = isToday ? 'היום סגור' : 'היום הזה נסגר';
               if (coverage.closableKcal <= 0) return `${dayWord}.`;
-              if (before > 0 && after <= 0) return `${dayWord}: ${n(coverage.closableKcal)} קק״ל שלא אכלת קוזזו מהעודף (שהיה ${n(before)}), והשבוע ${after === 0 ? 'מאוזן' : `${n(after)} קק״ל מתחת ליעד`}.`;
-              if (before > 0) return `${dayWord}: ${n(coverage.closableKcal)} קק״ל שלא אכלת קוזזו מהעודף. העודף השבועי ירד מ-${n(before)} ל-${n(after)} קק״ל.`;
+              if (before >= ROUNDING_KCAL && after < ROUNDING_KCAL) return `${dayWord}: ${n(coverage.closableKcal)} קק״ל שלא אכלת קוזזו מהעודף (שהיה ${n(before)}), והשבוע ${after > -ROUNDING_KCAL ? 'מאוזן' : `${n(after)} קק״ל מתחת ליעד`}.`;
+              if (before >= ROUNDING_KCAL) return `${dayWord}: ${n(coverage.closableKcal)} קק״ל שלא אכלת קוזזו מהעודף. העודף השבועי ירד מ-${n(before)} ל-${n(after)} קק״ל.`;
               return `${dayWord}: ${n(coverage.closableKcal)} קק״ל שלא אכלת נספרו כחיסכון בשבוע.`;
             })()}
           </p>
@@ -416,7 +418,7 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
 
       {!isToday && coverage.isDayClosed && <DaySettlement day={weekLedger.days[selectedDate]} selectedDate={selectedDate} />}
 
-      <WeeklyCalorieCard budget={calorieBudget} isToday={isToday} hideCarryNote={carryDebtSettled} balanceKcal={coverage.carryInKcal !== 0 ? coverage.weekOverSoFarKcal : null} carriedOutKcal={calorieBudget.isCurrentWeek ? null : (adjustmentFor(shiftDate(calorieBudget.weekEnd, 1), 'day')?.carryInKcal ?? 0)} />
+      <WeeklyCalorieCard budget={calorieBudget} isToday={isToday} dayClosed={isToday && coverage.isDayClosed} hideCarryNote={carryDebtSettled} balanceKcal={coverage.carryInKcal !== 0 ? coverage.weekOverSoFarKcal : null} carriedOutKcal={calorieBudget.isCurrentWeek ? null : (adjustmentFor(shiftDate(calorieBudget.weekEnd, 1), 'day')?.carryInKcal ?? 0)} />
 
 
       <button
@@ -924,17 +926,17 @@ function AddFoodModal({
   }
 
   function handleManualAdd() {
-    // An empty field counts as 0; a lone "." is not a number.
-    const cal = calories.trim() === '' ? 0 : parseDecimal(calories);
-    const values = { calories: cal ?? NaN, proteinG: parseDecimal(proteinG) ?? 0, fatG: parseDecimal(fatG) ?? 0, carbsG: parseDecimal(carbsG) ?? 0 };
-    const error = !name.trim() ? 'יש להזין שם מזון' : getEntryError(values);
+    const values = { calories: parseStrictNumber(calories), proteinG: parseStrictNumber(proteinG), fatG: parseStrictNumber(fatG), carbsG: parseStrictNumber(carbsG) };
+    const error = !name.trim() ? 'יש להזין שם מזון' : (getQuantityError(quantity) ?? getEntryError(values));
     setManualError(error);
     if (error) return;
+    const grams = gramsFromQuantity(quantity);
     addAndStay({
       date,
       meal,
       name: name.trim(),
-      quantity: quantity.trim() || '1 מנה',
+      quantity: grams !== undefined ? `${grams} גרם` : quantity.trim() || '1 מנה',
+      ...(grams !== undefined ? { weightGrams: grams } : {}),
       ...values,
     });
     setName('');
@@ -1086,28 +1088,37 @@ function AddFoodModal({
                 <DecimalInput
                   value={calories}
                   onValueChange={setCalories}
+                  allowInvalid
                   placeholder="קק״ל"
                   className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-center text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none focus:border-lime-400"
                 />
                 <DecimalInput
                   value={proteinG}
                   onValueChange={setProteinG}
+                  allowInvalid
                   placeholder="חלבון"
                   className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-center text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none focus:border-lime-400"
                 />
                 <DecimalInput
                   value={fatG}
                   onValueChange={setFatG}
+                  allowInvalid
                   placeholder="שומן"
                   className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-center text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none focus:border-lime-400"
                 />
                 <DecimalInput
                   value={carbsG}
                   onValueChange={setCarbsG}
+                  allowInvalid
                   placeholder="פחמימה"
                   className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-center text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none focus:border-lime-400"
                 />
               </div>
+              {getMacroMismatch(parseStrictNumber(calories), parseStrictNumber(proteinG), parseStrictNumber(fatG), parseStrictNumber(carbsG)) && (
+                <p role="status" className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
+                  {getMacroMismatch(parseStrictNumber(calories), parseStrictNumber(proteinG), parseStrictNumber(fatG), parseStrictNumber(carbsG))}
+                </p>
+              )}
               {manualError && (
                 <p role="alert" className="text-[11px] font-semibold text-orange-700 dark:text-orange-400">
                   {manualError}

@@ -6,9 +6,11 @@ import PrivacyTermsModal from './PrivacyTermsModal';
 
 interface MedicalDisclaimerModalProps {
   onConfirm: () => void;
+  /** Offers a way back, where there is somewhere to go back to. */
+  onCancel?: () => void;
 }
 
-export default function MedicalDisclaimerModal({ onConfirm }: MedicalDisclaimerModalProps) {
+export default function MedicalDisclaimerModal({ onConfirm, onCancel }: MedicalDisclaimerModalProps) {
   const dialogRef = useDialog();
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   return createPortal(
@@ -37,6 +39,11 @@ export default function MedicalDisclaimerModal({ onConfirm }: MedicalDisclaimerM
         <button type="button" onClick={onConfirm} className="btn-primary">
           הבנתי, אני בן/בת 18 ומעלה ומאשר/ת
         </button>
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="py-1 text-sm font-semibold text-zinc-600 dark:text-zinc-400">
+            חזרה
+          </button>
+        )}
       </div>
       {isPrivacyOpen && <PrivacyTermsModal onClose={() => setIsPrivacyOpen(false)} />}
     </div>,
