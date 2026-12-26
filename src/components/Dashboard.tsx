@@ -291,7 +291,7 @@ const TOUR_STEPS: TourStep[] = [
     tab: 'profile',
     target: 'backup',
     title: 'גיבוי נתונים (JSON)',
-    body: 'המידע שלכם נשמר רק במכשיר הזה. "גיבוי נתונים" יוצר קובץ JSON שאפשר להעביר למכשיר אחר ולשחזר שם, ובכך גם מגנים על המידע אם משנים טלפון או מנקים את הדפדפן.',
+    body: 'בלי חשבון המידע נשמר רק במכשיר הזה, ותמונות ההתקדמות נשארות בו גם עם חשבון. "גיבוי נתונים" יוצר קובץ JSON שאפשר להעביר למכשיר אחר ולשחזר שם, ובכך גם מגנים על המידע אם משנים טלפון או מנקים את הדפדפן.',
   },
 ];
 
@@ -726,6 +726,7 @@ function DashboardTab({
 
       {isBackupReminderVisible && (
         <BackupReminder
+          hasPhotos={appState.progressPhotos.length > 0}
           daysSinceBackup={getLastBackupAt() === null ? null : daysSinceTimestamp(getLastBackupAt() ?? 0)}
           onBackup={async () => {
             const result = await exportBackup(appState);
