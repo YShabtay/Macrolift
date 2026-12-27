@@ -63,8 +63,7 @@ import UpdatePrompt from './components/UpdatePrompt';
 import CloudConflictModal from './components/CloudConflictModal';
 import { CloudContext, useCloudSync } from './hooks/useCloudSync';
 import StandaloneRestorePrompt from './components/StandaloneRestorePrompt';
-import { hasSeenStandaloneWelcome, hasSeenWelcomeGuide, isStandalone, markStandaloneWelcomeSeen, markWelcomeGuideSeen } from './utils/pwaInstall';
-import WelcomeGuide from './components/WelcomeGuide';
+import { hasSeenStandaloneWelcome, isStandalone, markStandaloneWelcomeSeen } from './utils/pwaInstall';
 import PullToRefresh from './components/PullToRefresh';
 import type { RebalanceChoice } from './components/RebalanceModal';
 import { applyRebalanceChoice, getActiveAdjustment } from './utils/weeklyBalance';
@@ -155,7 +154,6 @@ export default function App() {
   const [userId, setUserId] = useState<string | null>(null);
   const [appState, setAppState] = useState<AppState | null>(null);
   const [isStandaloneWelcomeOpen, setIsStandaloneWelcomeOpen] = useState(false);
-  const [isWelcomeGuideOpen, setIsWelcomeGuideOpen] = useState(false);
   /** An automatic snapshot offered because the device's data looks lost, and the pre-reset copy offered for undo. */
   const [restoreOffer, setRestoreOffer] = useState<Snapshot | null>(null);
   const [undoResetSnapshot, setUndoResetSnapshot] = useState<Snapshot | null>(null);
@@ -198,8 +196,6 @@ export default function App() {
           if (offer) setRestoreOffer(offer);
           // First launch of the installed app on a device with no profile yet: offer to load a backup instead of showing an empty app.
           else if (isStandalone() && !hasSeenStandaloneWelcome()) setIsStandaloneWelcomeOpen(true);
-          // A brand-new device in a browser: the short introduction (data stays on the device, install first, how to back up).
-          else if (!hasSeenWelcomeGuide()) setIsWelcomeGuideOpen(true);
         }
       } catch (err) {
         setBootError(err instanceof Error ? err : new Error(String(err)));
@@ -867,14 +863,6 @@ export default function App() {
         <UpdatePrompt />
         <Auth onAuthenticated={handleAuthenticated} />
         {restorePrompt}
-        {isWelcomeGuideOpen && (
-          <WelcomeGuide
-            onClose={() => {
-              markWelcomeGuideSeen();
-              setIsWelcomeGuideOpen(false);
-            }}
-          />
-        )}
         {isStandaloneWelcomeOpen && (
           <StandaloneRestorePrompt
             onRestored={(restoredUserId) => {

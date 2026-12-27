@@ -68,7 +68,7 @@ export default function WelcomeScreen({
           <span className="text-lime-400">במקום אחד</span>
         </h1>
         <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-300">
-          מעקב קלוריות, אימונים וצעדים. בלי חשבון הנתונים נשארים במכשיר; עם חשבון הם נשמרים גם בענן.
+          מתעדים ארוחה בצילום או בכתיבה, עוקבים אחרי אימונים ומשקל, ושואלים מאמן דיגיטלי. הכול בעברית.
         </p>
 
         {notice && (
@@ -101,7 +101,7 @@ export default function WelcomeScreen({
             disabled={isGuestLoading}
             className="flex items-center justify-between rounded-2xl bg-lime-400 py-2 pe-2 ps-6 text-zinc-950 shadow-[0_10px_30px_-10px_rgba(163,230,53,0.7)] transition active:scale-[0.98] disabled:opacity-70"
           >
-            <span className="text-base font-extrabold">{isGuestLoading ? 'יוצר פרופיל...' : hasGuest ? 'המשך כאורח' : 'התחל כאורח'}</span>
+            <span className="text-base font-extrabold">{isGuestLoading ? 'יוצר פרופיל...' : hasGuest ? 'המשך כאורח' : 'התחל בחינם'}</span>
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-950 text-lime-400">
               {isGuestLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowLeft className="h-5 w-5" />}
             </span>
@@ -134,7 +134,7 @@ export default function WelcomeScreen({
             {isDemoLoading ? 'טוען נתוני דמו...' : 'רוצה להתרשם קודם? נסו משתמש דמו'}
           </button>
           <p className="text-[11px] leading-relaxed text-zinc-400">
-            אורח ושחזור נשמרים במכשיר בלבד. חשבון שומר גם בענן, בלי תמונות.{' '}
+            בלי חשבון הנתונים נשמרים במכשיר בלבד. חשבון שומר גם בענן, בלי תמונות.{' '}
             <button type="button" onClick={() => setIsPrivacyOpen(true)} className="underline underline-offset-2 hover:text-zinc-200">
               פרטיות ותנאי שימוש
             </button>

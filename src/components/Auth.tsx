@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useId } from 'react';
-import { ArrowRight, Check, ChevronLeft, Dumbbell, Eye, EyeOff, FileUp, Loader2, Lock, LogIn, Mail, Smartphone, Sparkles, User, X, Zap } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, Dumbbell, Eye, EyeOff, Lock, LogIn, Mail, User, X } from 'lucide-react';
 import { hashPassword, loadUsers, setSessionUserId } from '../utils/authStorage';
 import type { AuthUser } from '../utils/authStorage';
 import { ThemeToggleButton } from './ThemeToggle';
@@ -44,10 +44,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [confirmTouched, setConfirmTouched] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,8 +54,6 @@ export default function Auth({ onAuthenticated }: AuthProps) {
   const [isRestoring, setIsRestoring] = useState(false);
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [restoreOutcome, setRestoreOutcome] = useState<{ result: RestoreResult; userId: string | null } | null>(null);
-  const [usersLoaded, setUsersLoaded] = useState(false);
-  const [accountCount, setAccountCount] = useState(0);
   const [localProfiles, setLocalProfiles] = useState<AuthUser[]>([]);
   const restoreInputRef = useRef<HTMLInputElement>(null);
 
@@ -68,32 +63,25 @@ export default function Auth({ onAuthenticated }: AuthProps) {
     let cancelled = false;
     loadUsers().then((users) => {
       if (cancelled) return;
-      setAccountCount(users.length);
       setLocalProfiles(users.filter(isLocalProfile));
       if (users.length === 0) setMode('register');
-      setUsersLoaded(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const isFreshDevice = usersLoaded && accountCount === 0;
-
   const passwordRules = getPasswordRules(password);
   const isPasswordValid = passwordRules.every((r) => r.isValid);
   const passwordStrength = getPasswordStrength(passwordRules);
-  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
   const isEmailValid = EMAIL_REGEX.test(email.trim());
-  const isRegisterFormValid = fullName.trim().length >= 2 && isEmailValid && isPasswordValid && passwordsMatch;
+  const isRegisterFormValid = fullName.trim().length >= 2 && isEmailValid && isPasswordValid;
 
   function resetFields() {
     setFullName('');
     setUsername('');
     setEmail('');
     setPassword('');
-    setConfirmPassword('');
-    setConfirmTouched(false);
     setError(null);
   }
 
@@ -220,10 +208,6 @@ export default function Auth({ onAuthenticated }: AuthProps) {
       setError(PASSWORD_RULE_ERRORS[failedRule.key]);
       return;
     }
-    if (password !== confirmPassword) {
-      setError('הסיסמאות אינן תואמות');
-      return;
-    }
     await enterWithAccount(() => cloudSignUp(email.trim().toLowerCase(), password, fullName.trim()));
   }
 
@@ -307,18 +291,6 @@ export default function Auth({ onAuthenticated }: AuthProps) {
           <p role="status" className="mb-4 rounded-2xl border border-orange-400/40 bg-orange-400/10 p-4 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
             {SESSION_ENDED_NOTICE}
           </p>
-        )}
-
-        {isFreshDevice && (
-          <div className="mb-4 flex items-start gap-3 rounded-2xl border border-lime-400/30 bg-lime-400/5 p-4">
-            <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-lime-700 dark:text-lime-400" />
-            <div>
-              <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">ברוכים הבאים! 👋</p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                אין עדיין נתונים שמורים במכשיר או בדפדפן הזה. יש לכם חשבון? התחברו. אפשר גם להירשם, לשחזר מקובץ גיבוי, או להתנסות מיד כאורח.
-              </p>
-            </div>
-          </div>
         )}
 
         {localProfiles.length > 0 && (
@@ -446,9 +418,9 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   />
                 )}
 
-                {mode === 'register' && password && (
+                {mode === 'register' && (
                   <div className="-mt-2">
-                    <PasswordStrengthBar strength={passwordStrength} />
+                    {password && <PasswordStrengthBar strength={passwordStrength} />}
                     <ul className="mt-2.5 grid grid-cols-2 gap-1.5">
                       {passwordRules.map((rule) => (
                         <li
@@ -469,32 +441,6 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   </div>
                 )}
 
-                {mode === 'register' && (
-                  <div>
-                    <PasswordField
-                      label="אימות סיסמה"
-                      value={confirmPassword}
-                      onChange={(v) => {
-                        setConfirmPassword(v);
-                        setConfirmTouched(true);
-                      }}
-                      show={showConfirmPassword}
-                      onToggleShow={() => setShowConfirmPassword((s) => !s)}
-                      autoComplete="new-password"
-                    />
-                    {confirmTouched && confirmPassword && (
-                      <p
-                        className={`mt-1.5 flex items-center gap-1 text-[11px] font-medium ${
-                          passwordsMatch ? 'text-lime-700 dark:text-lime-400' : 'text-red-600 dark:text-red-400'
-                        }`}
-                      >
-                        {passwordsMatch ? <Check className="h-3 w-3 shrink-0" /> : <X className="h-3 w-3 shrink-0" />}
-                        {passwordsMatch ? 'הסיסמאות תואמות' : 'הסיסמאות אינן תואמות'}
-                      </p>
-                    )}
-                  </div>
-                )}
-
                 {mode === 'register' && <RememberMeCheckbox checked={remember} onChange={setRemember} />}
 
                 {error && <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
@@ -508,68 +454,7 @@ export default function Auth({ onAuthenticated }: AuthProps) {
                   {mode === 'login' ? 'התחברות' : 'יצירת חשבון'}
                 </button>
 
-                <div className="my-1 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">או</span>
-                  <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                </div>
-
-                <button
-                  type="button"
-                  disabled
-                  className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-3 text-sm font-semibold text-zinc-500 dark:text-zinc-400 opacity-60"
-                >
-                  <GoogleIcon />
-                  המשך עם Google
-                  <span className="mr-1 rounded-full bg-zinc-200 dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-                    בקרוב
-                  </span>
-                </button>
               </form>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-2.5">
-          <button
-            type="button"
-            onClick={() => restoreInputRef.current?.click()}
-            disabled={isRestoring}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-lime-400/60 bg-lime-400/10 py-3.5 text-sm font-bold text-lime-700 transition hover:bg-lime-400/20 disabled:cursor-not-allowed disabled:opacity-60 dark:text-lime-400"
-          >
-            {isRestoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-            {isRestoring ? 'טוען את הגיבוי...' : 'כניסה באמצעות קובץ גיבוי (Restore JSON) 📥'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleGuestStart()}
-            disabled={isGuestLoading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-3.5 text-sm font-bold text-zinc-800 transition hover:border-lime-400/50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-zinc-200"
-          >
-            {isGuestLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4 text-lime-700 dark:text-lime-400" />}
-            {isGuestLoading ? 'יוצר פרופיל...' : 'המשך כאורח (התחלה מהירה)'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDemoLogin}
-            disabled={isDemoLoading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-lime-400/50 bg-lime-400/5 py-3.5 text-sm font-bold text-lime-700 transition hover:bg-lime-400/10 disabled:cursor-not-allowed disabled:opacity-60 dark:text-lime-400"
-          >
-            {isDemoLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                טוען נתוני דמו...
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                כניסה מיידית כמשתמש דמו (התרשמות מהירה)
-              </>
-            )}
-          </button>
-          <p className="text-center text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-            אורח ושחזור מגיבוי נשמרים על המכשיר בלבד, ללא שרת וללא סיסמה.
-          </p>
         </div>
 
         <p className="mt-5 text-center text-sm text-zinc-600 dark:text-zinc-400">
@@ -685,19 +570,5 @@ function PasswordStrengthBar({ strength }: { strength: PasswordStrength }) {
       </div>
       <p className={`mt-1 text-[11px] font-semibold ${config.textColor}`}>חוזק סיסמה: {config.label}</p>
     </div>
-  );
-}
-
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 18 18" className="h-4 w-4 shrink-0" aria-hidden="true">
-      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.09-1.8 2.73v2.27h2.92c1.71-1.57 2.68-3.88 2.68-6.64z" />
-      <path
-        fill="#34A853"
-        d="M9 18c2.43 0 4.47-.8 5.96-2.17l-2.92-2.27c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.34C2.44 15.98 5.48 18 9 18z"
-      />
-      <path fill="#FBBC05" d="M3.97 10.71c-.18-.54-.28-1.11-.28-1.71s.1-1.17.28-1.71V4.95H.96A8.996 8.996 0 000 9c0 1.45.35 2.83.96 4.05l3.01-2.34z" />
-      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.95l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58z" />
-    </svg>
   );
 }

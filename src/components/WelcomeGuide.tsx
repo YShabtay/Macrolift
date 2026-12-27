@@ -199,7 +199,7 @@ export default function WelcomeGuide({ onClose }: WelcomeGuideProps) {
         <ol className="list-decimal space-y-1.5 pe-5 ps-0 marker:font-bold marker:text-lime-600 dark:marker:text-lime-400">
           <li>בפרופיל: &quot;ייצוא גיבוי נתונים לקובץ&quot;. מתקבל קובץ אחד עם כל המידע.</li>
           <li>שלחו אותו לעצמכם (AirDrop, וואטסאפ, או שמרו בקבצים).</li>
-          <li>במכשיר החדש או באפליקציה שבמסך הבית: &quot;כניסה באמצעות קובץ גיבוי&quot;, וכל המידע חוזר.</li>
+          <li>במכשיר החדש או באפליקציה שבמסך הבית: &quot;שחזור מגיבוי&quot;, וכל המידע חוזר.</li>
           <li>כדאי לגבות מדי פעם, כמו גיבוי של תמונות.</li>
         </ol>
       ),
