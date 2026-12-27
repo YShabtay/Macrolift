@@ -301,8 +301,9 @@ export default function App() {
   const [resetError, setResetError] = useState<string | null>(null);
 
   async function handleAuthenticated(newUserId: string) {
-    setUserId(newUserId);
+    // Both are set together, so the account sync that starts with the profile already has its data.
     const loaded = await loadState(newUserId);
+    setUserId(newUserId);
     setAppState(loaded);
     if (!hasMeaningfulData(loaded)) setRestoreOffer(pickRestorableSnapshot(await snapshotStore.list(newUserId), newUserId));
   }

@@ -14,6 +14,8 @@ export interface CloudConflict {
 
 export interface CloudControls {
   status: CloudStatus;
+  /** True until it is known whether the open profile has an account. */
+  isChecking: boolean;
   email: string;
   isAdmin: boolean;
   connect(mode: 'register' | 'login', email: string, password: string): Promise<void>;
@@ -22,10 +24,14 @@ export interface CloudControls {
 
 export const CloudContext = createContext<CloudControls | null>(null);
 
-/** Whether the open profile is kept in an account, so there is no need to nag about backups. 'offline' counts: it catches up later. */
+/**
+ * Whether the open profile is kept in an account, so there is no need to nag about backups. 'offline' counts: it catches up later. So does the
+ * moment before it is known, or the nag flashes at someone who has an account.
+ */
 export function useIsInCloud(): boolean {
-  const status = useContext(CloudContext)?.status;
-  return status === 'saved' || status === 'syncing' || status === 'offline';
+  const cloud = useContext(CloudContext);
+  if (!cloud) return false;
+  return cloud.isChecking || cloud.status === 'saved' || cloud.status === 'syncing' || cloud.status === 'offline';
 }
 
 const DEBOUNCE_MS = 2500;
@@ -42,6 +48,7 @@ export function useCloudSync(
   const [status, setStatus] = useState<CloudStatus>('unlinked');
   const [email, setEmail] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
   const [conflict, setConflict] = useState<CloudConflict | null>(null);
   const [linkVersion, setLinkVersion] = useState(0);
 
@@ -135,11 +142,16 @@ export function useCloudSync(
     setStatus('unlinked');
     setEmail('');
     setIsAdmin(false);
+    // Forgotten between profiles, so signing back in to the same one is looked up again before anything is asked of it.
+    setCheckedUserId(null);
     if (!userId) return;
     void (async () => {
-      const cloudId = await linkedCloudId(userId);
-      if (cancelled || !cloudId) return;
+      const cloudId = await linkedCloudId(userId).catch(() => null);
+      if (cancelled) return;
+      setCheckedUserId(userId);
+      if (!cloudId) return;
       account.current = { userId, cloudId };
+      setStatus('syncing');
       const user = await cloudCurrentUser().catch(() => null);
       if (cancelled) return;
       if (user?.id !== cloudId) {
@@ -239,6 +251,6 @@ export function useCloudSync(
     checkRole();
     return sync();
   }, [checkRole, sync]);
-  const controls: CloudControls = { status, email, isAdmin, connect, syncNow };
+  const controls: CloudControls = { status, isChecking: userId !== null && checkedUserId !== userId, email, isAdmin, connect, syncNow };
   return { controls, conflict, resolveConflict, signOut, removeCloudCopy };
 }
