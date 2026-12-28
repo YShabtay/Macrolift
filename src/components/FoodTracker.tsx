@@ -239,9 +239,6 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
     return false;
   }, [calorieBudget, selectedDate, foodLog, nutritionPlan, adjustmentFor]);
 
-  // How much of what is left today may be left uneaten without going under the minimum.
-  const skippableKcal = Math.max(0, Math.min(coverage.closableKcal, Math.round(targets.calories - coverage.minimumKcal)));
-
   return (
     <div className="flex flex-col gap-5">
       <HeroCarousel
@@ -366,15 +363,6 @@ export default function FoodTracker({ closedFoodDays, onSetDayClosed, onSetToday
               ? `⚖️ עודף של ${getOpenRebalanceDebtKcal(coverage).toLocaleString('he-IL')} קק״ל השבוע • לאפשרויות האיזון`
               : '⚖️ איזון שבועי פעיל • לשינוי בדשבורד'}
           </span>
-          {!coverage.isDayClosed && skippableKcal >= 10 && (
-            <span className="text-[11px] font-semibold opacity-90">
-              עוד לא אכלת {coverage.closableKcal.toLocaleString('he-IL')} קק״ל מהיעד של היום, והם עדיין לא נספרים כחיסכון.{' '}
-              {skippableKcal < coverage.closableKcal ? `אם תשאיר ${skippableKcal.toLocaleString('he-IL')} מהם` : 'אם לא תאכל אותם'}
-              {coverage.weekOverSoFarKcal - skippableKcal > 0
-                ? `, העודף יירד ל-${(coverage.weekOverSoFarKcal - skippableKcal).toLocaleString('he-IL')} קק״ל.`
-                : `, השבוע ייסגר ${Math.abs(coverage.weekOverSoFarKcal - skippableKcal).toLocaleString('he-IL')} קק״ל מתחת ליעד.`}
-            </span>
-          )}
         </button>
       )}
       {isToday && !coverage.isDayClosed && coverage.todayOffsetKcal > 0 && (
